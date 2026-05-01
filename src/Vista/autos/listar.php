@@ -3,44 +3,41 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Lista de Autos</title>
+    <title>Lista de Usuarios</title>
 </head>
 
 <body>
-    <h1>Lista de Autos </h1>
+    <h1>Lista de Usuarios </h1>
     <?php
+    
+use App\Config\Settings;
 
-    use App\Config\Settings;
-
-    if (!empty($autos)): ?>
+    if (!empty($usuarios)): ?>
         <table border="1" cellpadding="5">
             <thead>
                 <tr>
                     <th>Id</th>
-                    <th>Patente</th>
-                    <th>Modelo</th>
-                    <th>Estado</th>
-                    <th>Ver Detalle</th>
+                    <th>Nombre</th>
+                    <th>Email</th>
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($autos as $auto): ?>
+                <?php foreach ($usuarios as $usuario): ?>
                     <tr>
-                        <td><?= htmlspecialchars($auto->getId()) ?></td>
-                        <td><?= htmlspecialchars($auto->getPatente()) ?></td>
-                        <td><?= $auto->getModelo() ?></td>
-                        <td><?= $auto->getEstado() ?></td>
+                        <td><?= htmlspecialchars($usuario->getId()) ?></td>
+                        <td><?= htmlspecialchars($usuario->getNombre()) ?></td>
+                        <td><?= htmlspecialchars($usuario->getEmail()) ?></td>
                         <td>
-                            <a href="<?= Settings::getUrlBase()  ?>auto/detalle_controller.php?id=<?= $auto->getId() ?>">Ver detalles</a>
+                            <a href="/index.php/autos/detalle/<?= $usuario->getId() ?>">Ver detalles</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>
     <?php else: ?>
-        <p>No hay autos registrados.</p>
+        <p>No hay usuarios registrados.</p>
     <?php endif; ?>
-    <p><a href="<?= Settings::getUrlBase()  ?>">Volver al menú</a></p>
+    <p><a href="/index.php">Volver al menú</a></p>
 </body>
 
 </html>

@@ -11,11 +11,13 @@ use App\Config\Settings; ?>
 </head>
 
 <body>
-    <h1>index</h1>
-    <?= $nombre; ?>
-    <a href="<?= Settings::getUrlBase()  ?>autos/listar">listar Autos</a>
-    <a href="<?= Settings::getUrlBase()  ?>productos/ver/5/verde">test</a>
-    <a href="<?= Settings::getUrlBase()  ?>usuarios/ver/5">listar usuarios</a>
+    <h1>Bienvenido a la tarea 4</h1>
+    <p>
+        <a href="<?= Settings::getUrlBase() ?>usuarios/nuevo" class="btn">Nuevo</a>
+        <a href="<?= Settings::getUrlBase() ?>usuarios/editar/5" class="btn">Editar</a>
+        <a href="<?= Settings::getUrlBase()  ?>usuarios/crear" class="btn">Crear</a>
+        <a href="<?= Settings::getUrlBase()  ?>usuarios/actualizar" class="btn">Actualizar</a>
+    </p>
 </body>
 
 </html>

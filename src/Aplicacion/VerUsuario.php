@@ -2,17 +2,15 @@
 
 namespace App\Aplicacion;
 
-use App\Infraestructura\UsuarioRepositorio;
-
 class VerUsuario
 {
-    private $repo;
-    public function __construct(UsuarioRepositorio $repo)
+    private $repositorio;
+    public function __construct($repositorio)
     {
-        $this->repo = $repo;
+        $this->repositorio = $repositorio;
     }
     public function ejecutar($id)
     {
-        return $this->repo->obtenerPorId($id);
+        return $this->repositorio->obtenerPorId($id);
     }
 }

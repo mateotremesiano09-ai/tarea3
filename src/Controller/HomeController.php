@@ -14,7 +14,8 @@ class HomeController
         // echo "Estás en el home de " . Settings::DB_HOST;
         // echo " Versión: " . Settings::getUrlBase();
         $nombre = "juan";
-        View::render('home/index', ['nombre' => $nombre]);
+        $email = "juan@example.com";
+        View::render('home/index', ['nombre' => $nombre, 'email' => $email]);
 
         //cargo la vista
         // http: //localhost:8080/index.php/productos/ver/5/verde

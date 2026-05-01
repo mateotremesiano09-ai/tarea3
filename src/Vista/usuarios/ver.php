@@ -4,48 +4,50 @@
 <head>
     <meta charset="UTF-8">
     <title>Lista de Usuarios</title>
-</head>
-
 <body>
-    <h1>Lista de Usuarios </h1>
-    <?php
+    <div class="contenedor">
+        <h1>Lista de Usuarios</h1>
 
-    use App\Config\Settings;
+        <div class="btn-nuevo" style="text-align: left;">
+            <a class="boton" href="/index.php/usuarios/nuevo">Nuevo Usuario</a>
+        </div>
 
-    if (!empty($usuarios)): ?>
-        <table border="1" cellpadding="5">
-            <thead>
-                <tr>
-                    <th>Id</th>
-                    <th>Nombre</th>
-                    <th>Email</th>
-                    <th>Rol</th>
-
-                </tr>
-            </thead>
-
-            <tbody>
-                <?php foreach ($usuarios as $usuario): ?>
+        <?php if (!empty($usuarios)): ?>
+            <table>
+                <thead>
                     <tr>
-                        <td><?= htmlspecialchars($usuario->getId()) ?></td>
-                        <td><?= htmlspecialchars($usuario->getNombre()) ?></td>
-                        <td><?= htmlspecialchars($usuario->getEmail()) ?></td>
-                        <td><?= htmlspecialchars($usuario->getRol()) ?></td>
-
-
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Acciones</th>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
+                </thead>
+                <tbody>
+                    <?php foreach ($usuarios as $usuario): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($usuario->getId()) ?></td>
+                            <td><?= htmlspecialchars($usuario->getNombre()) ?></td>
+                            <td><?= htmlspecialchars($usuario->getEmail()) ?></td>
+                            <td>
+                                <div class="acciones">
+                                    <a class="enlace-accion enlace-editar" href="/index.php/usuarios/editar/<?= $usuario->getId() ?>">Editar</a>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php else: ?>
+            <div class="mensaje">
+                No hay usuarios registrados.
+            </div>
+        <?php endif; ?>
 
+        <div style="text-align:center;">
+            <a class="boton" href="<?= \App\Config\Settings::getUrlBase() ?>">Volver al menú</a>
+        </div>
+    </div>
 
-
-
-
-        </table>
-    <?php else: ?>
-        <p>No hay autos registrados.</p>
-    <?php endif; ?>
-    <p><a href="<?= Settings::getUrlBase()  ?>">Volver al menú</a></p>
 </body>
 
 </html>

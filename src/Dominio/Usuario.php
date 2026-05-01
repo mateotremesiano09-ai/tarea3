@@ -2,84 +2,104 @@
 
 namespace App\Dominio;
 
-use App\Core\Conexion;
-use PDOException;
-
-class Usuario
+class Usuario implements \JsonSerializable
 {
-    public $id;
-    public $nombre;
-    public $email;
-    public $rol;
-    public function __construct($id, $nombre, $email, $rol)
-    {
-        $this->id = $id;
-        $this->nombre = $nombre;
-        $this->email = $email;
-        $this->rol = $rol;
-    }
-    public function obtenerNombreMayusculas()
-    {
-        return strtoupper($this->nombre);
-    }
-    public static function listar(): array
-    {
-        $pdo = null;
-        $stmt = null;
-        try {
-            $pdo = Conexion::getPDOConnection();
-            $sql = "SELECT id, nombre, email, rol FROM usuarios";
-            $stmt = $pdo->query($sql);
-            while ($row = $stmt->fetch()) {
-                $usuario = self::arrayToUsuario($row);
-                $usuarios[] = $usuario;
-            }
-            //retornar los usuarios
-            return $usuarios;
-        } catch (PDOException $e) {
-            error_log("Error al obtener usuarios: " . $e->getMessage());
-            return [];
-        } finally {
-            $stmt = null;
-            $pdo = null;
-        }
-    }
-    private static function arrayToUsuario(array $row): Usuario
-    {
-        return new Usuario(
-            id: $row['id'],
-            nombre: $row['nombre'],
-            email: $row['email'],
-            rol: $row['rol']
+    public function __construct(
+        private string $nombre,
+        private string $email,
+        private int $version = 0,
+        private ?int $id = null
+    ) {}
+
+    /**
+     * Factory Method para crear una instancia nueva de Usuario.
+     * Útil para cuando recibes datos de un formulario o request.
+     */
+    public static function crear(
+        string $nombre,
+        string $email
+    ): self {
+        $instancia = new self(
+            nombre: $nombre,
+            email: $email
         );
+        $instancia->validar();
+        return $instancia;
     }
 
     /**
-     * Get the value of id
+     * Factory Method para reconstruir desde datos de BD.
      */
-    public function getId()
+    public static function desdeArreglo(array $row): self
+    {
+        return new self(
+            nombre: $row['nombre'],
+            email: $row['email'],
+            version: $row['version'] ?? 0,
+            id: $row['id'] ?? null
+        );
+    }
+
+    public function validar(): void
+    {
+        if (empty(trim($this->nombre))) {
+            throw new \Exception("El nombre no puede estar vacío.");
+        }
+        
+        if (!filter_var($this->email, FILTER_VALIDATE_EMAIL)) {
+            throw new \Exception("El email no es válido.");
+        }
+    }
+
+    // Getters
+    public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getNombre()
+    public function getNombre(): string
     {
         return $this->nombre;
     }
 
-    /**
-     * Get the value of email
-     */
-    public function getEmail()
+    public function getEmail(): string
     {
         return $this->email;
     }
 
-    /**
-     * Get the value of rol
-     */
-    public function getRol()
+    public function getVersion(): int
     {
-        return $this->rol;
+        return $this->version;
+    }
+
+    // Setters
+    public function setNombre(string $nombre): void
+    {
+        $this->nombre = $nombre;
+    }
+
+    public function setEmail(string $email): void
+    {
+        $this->email = $email;
+    }
+
+    public function setId(?int $id): void
+    {
+        $this->id = $id;
+    }
+
+    public function incrementarVersion(): void
+    {
+        $this->version++;
+    }
+
+    public function jsonSerialize(): array
+    {
+        return [
+            'id' => $this->id,
+            'nombre' => $this->nombre,
+            'email' => $this->email,
+            'version' => $this->version,
+        ];
     }
 }

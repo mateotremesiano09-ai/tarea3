@@ -1,20 +1,29 @@
-   <?php
+<?php
 
-    namespace App\Aplicacion;
+namespace App\Aplicacion;
 
-    use App\Infraestructura\UsuarioRepositorio;
-    use App\Dominio\Usuario;
+use App\Dominio\Usuario;
+use App\Infraestructura\UsuarioRepositorio;
 
-    class CrearUsuario
+class CrearUsuario
+{
+    private UsuarioRepositorio $repositorio;
+
+    public function __construct()
     {
-        private $repo;
-        public function __construct(UsuarioRepositorio $repo)
-        {
-            $this->repo = $repo;
-        }
-        public function ejecutar($nombre, $email)
-        {
-            $usuario = new Usuario(null, $nombre, $email);
-            return $this->repo->guardar($usuario);
+        $this->repositorio = new UsuarioRepositorio();
+    }
+
+    /**
+     * Recibe la entidad Usuario ya validada desde el controlador.
+     */
+    public function ejecutar(Usuario $usuario): bool
+    {
+        try {
+            return $this->repositorio->guardar($usuario);
+        } catch (\Exception $e) {
+            error_log("Error al persistir el usuario: " . $e->getMessage());
+            throw $e;
         }
     }
+}
