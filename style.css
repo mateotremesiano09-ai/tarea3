@@ -318,3 +318,26 @@ body.editing #hud, body.editing #stage, body.editing #editbar { width: min(100%,
 /* Botón con link (lista de deseos en la demo) */
 a.btnlink { display: inline-block; text-decoration: none; color: var(--text); background: #b03a2e; border: 2px solid var(--border); box-shadow: 0 3px 0 #000; padding: 10px 18px; font-size: 18px; }
 a.btnlink:hover { background: #cf4b3d; }
+
+/* Celular acostado (poca altura) — al final para pisar las reglas del editor: HUD y stock en una línea a todo el ancho, más lugar para el canvas
+   y los menús a pantalla completa como en vertical */
+@media (orientation: landscape) and (max-height: 520px) {
+  #wrap { gap: 3px; padding: 3px; }
+  #hud, #stock { width: 100%; }
+  #stage { width: min(100%, calc((var(--vh) - 74px) * 16 / 9)); }
+  #hud { flex-wrap: nowrap; padding: 2px 6px; font-size: 12px; box-shadow: none; }
+  .hud-info { gap: 8px; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+  .hud-btns { flex-wrap: nowrap; gap: 3px; }
+  #hud button { font-size: 12px; padding: 2px 5px; min-height: 30px; min-width: 30px; box-shadow: 0 2px 0 #000; }
+  #stock { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; font-size: 11px; padding: 2px 6px; min-height: 22px; }
+  #game { box-shadow: none; }
+  #panel, #modal { position: fixed; inset: 0; border: 3px solid var(--border); }
+  #panel { font-size: 12px; padding: 8px 12px 0; }
+  #hint { position: fixed; bottom: 3px; left: 3px; right: 3px; font-size: 12px; padding: 5px 10px; }
+  #toast div { font-size: 11px; padding: 3px 8px; }
+  /* editor: la barra de muebles al costado del canvas (abajo no entra) */
+  body.editing #wrap { flex-direction: row; flex-wrap: wrap; align-content: flex-start; justify-content: center; }
+  body.editing #hud { width: 100%; }
+  body.editing #stage { width: min(64vw, calc((var(--vh) - 52px) * 16 / 9)); }
+  body.editing #editbar { width: auto; flex: 1 1 160px; max-width: 360px; max-height: calc(var(--vh) - 52px); overflow-y: auto; font-size: 12px; }
+}
