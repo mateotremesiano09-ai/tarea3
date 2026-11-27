@@ -1,0 +1,278 @@
+'use strict';
+/* =========================================================
+   Estado de la partida: creación, guardado, insumos, economía
+   ========================================================= */
+
+let S = null;            // estado persistente (se guarda)
+let R = null;            // runtime de la jornada (no se guarda, salvo un resumen en S.dayRun)
+let phase = 'title';     // title | help | options | morning | day | report | win | over
+let tab = 'hoy';
+let paused = false, speed = 1;
+let overlay = null;      // paneles abiertos durante la jornada: null | 'urgent' | 'options'
+let modal = null;        // { title, html, buttons: [{ label, fn, cls, dis }] }
+let lastReport = null;
+let backPhase = 'title';
+let gameActive = false;  // false en la pantalla de título (S es solo decorativo)
+
+function makeCook(taken = []) {
+  const speedV = +rnd(0.8, 1.3).toFixed(2), stamina = +rnd(0.8, 1.4).toFixed(2);
+  const free = COOK_NAMES.filter(n => !taken.includes(n));
+  return {
+    name: pick(free.length ? free : COOK_NAMES), owner: false, speed: speedV, stamina,
+    wage: Math.round(16 + (speedV - 0.8) * 36 + (stamina - 0.8) * 18), made: 0,
+  };
+}
+
+function newGame() {
+  const s = {
+    v: SAVE_VERSION, day: 1, cash: 300, rep: 2.5,
+    ovens: 1, wood: false, trained: false, tables: 2, decor: 0, fridge: 0,
+    delivery: false, motos: 0, waiters: 0, branches: 0,
+    staff: [{ name: 'Vos', owner: true, speed: 1, stamina: 1, wage: 0, made: 0 }],
+    candidates: [],
+    unlocked: ['muzza'], prices: { muzza: 10 },
+    stock: {}, market: {}, weather: 'sol', nextWeather: null, trend: null, event: null, marketing: 0,
+    rival: null, loan: null,
+    totalSales: 0, sold: 0, delivered: 0, cleaned: 0, maxRank: 0,
+    debtDays: 0, wasInRed: false, won: false,
+    bought: 0, spoiled: {}, lastUse: {}, useToday: {}, lastMiss: {}, missToday: {}, demand: [],
+    history: [], ach: {}, hints: {}, dayRun: null,
+  };
+  for (const k in ING) s.stock[k] = [];
+  for (const k of ['masa', 'salsa', 'queso']) s.stock[k] = [{ q: 30, age: 0 }];
+  return s;
+}
+
+// Valida y migra datos guardados (v1 o v2). Devuelve un estado sano o null.
+function normalize(d) {
+  if (!d || typeof d !== 'object' || typeof d.day !== 'number' || typeof d.cash !== 'number' || !isFinite(d.cash)) return null;
+  const s = newGame();
+  const num = (v, def) => (typeof v === 'number' && isFinite(v) ? v : def);
+  const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  for (const k of ['day', 'cash', 'rep', 'ovens', 'tables', 'decor', 'fridge', 'motos', 'waiters', 'branches',
+    'totalSales', 'sold', 'delivered', 'cleaned', 'maxRank', 'debtDays', 'bought', 'marketing']) s[k] = num(d[k], s[k]);
+  for (const k of ['wood', 'trained', 'delivery', 'won', 'wasInRed']) s[k] = !!d[k];
+  s.day = Math.max(1, Math.floor(s.day));
+  s.rep = clamp(s.rep, 0, 5);
+  s.ovens = clamp(Math.floor(s.ovens), 1, 4);
+  s.tables = clamp(Math.floor(s.tables / 2) * 2, 2, MAX_TABLES);
+  s.decor = clamp(Math.floor(s.decor), 0, 3);
+  s.fridge = clamp(Math.floor(s.fridge), 0, 2);
+  s.motos = s.delivery ? clamp(Math.floor(s.motos), 1, MAX_MOTOS) : 0;
+  s.waiters = clamp(Math.floor(s.waiters), 0, MAX_WAITERS);
+  s.branches = clamp(Math.floor(s.branches), 0, MAX_BRANCHES);
+  s.marketing = clamp(Math.floor(s.marketing), 0, MARKETING.length - 1);
+  s.debtDays = clamp(Math.floor(s.debtDays), 0, 2);
+
+  s.unlocked = Array.isArray(d.unlocked) ? [...new Set(d.unlocked.filter(id => PZ[id]))] : [];
+  if (!s.unlocked.includes('muzza')) s.unlocked.unshift('muzza');
+  s.prices = {};
+  s.unlocked.forEach(id => { s.prices[id] = clamp(Math.round(num(d.prices && d.prices[id], PZ[id].base)), 1, PZ[id].base * 3); });
+
+  // Stock: en la v1 eran números, en la v2 son lotes con edad
+  for (const k in ING) {
+    const v = d.stock && d.stock[k];
+    if (typeof v === 'number') s.stock[k] = v > 0 ? [{ q: Math.floor(v), age: 0 }] : [];
+    else if (Array.isArray(v)) s.stock[k] = v.map(l => ({ q: Math.floor(num(l && l.q, 0)), age: Math.max(0, Math.floor(num(l && l.age, 0))) })).filter(l => l.q > 0);
+    else s.stock[k] = [];
+  }
+
+  // Personal: en la v1 era un número de cocineros
+  if (Array.isArray(d.staff) && d.staff.length) {
+    s.staff = d.staff.slice(0, MAX_COOKS).filter(c => c && typeof c === 'object').map(c => ({
+      name: String(c.name || 'Cocinero').slice(0, 16), owner: !!c.owner,
+      speed: clamp(num(c.speed, 1), 0.5, 2), stamina: clamp(num(c.stamina, 1), 0.5, 2),
+      wage: Math.max(0, Math.round(num(c.wage, 30))), made: Math.max(0, Math.floor(num(c.made, 0))),
+    }));
+    if (!s.staff.length) s.staff = newGame().staff;
+  } else if (typeof d.cooks === 'number') {
+    for (let i = 1; i < clamp(Math.floor(d.cooks), 1, MAX_COOKS); i++) s.staff.push(makeCook(s.staff.map(c => c.name)));
+  }
+  s.candidates = Array.isArray(d.candidates) ? d.candidates.filter(c => c && typeof c.name === 'string' && typeof c.speed === 'number').slice(0, 3) : [];
+
+  s.ach = obj(d.ach); s.hints = obj(d.hints); s.lastUse = obj(d.lastUse); s.useToday = obj(d.useToday); s.lastMiss = obj(d.lastMiss); s.missToday = obj(d.missToday);
+  s.demand = Array.isArray(d.demand) ? d.demand.filter(x => x && typeof x === 'object').slice(-3) : []; s.spoiled = obj(d.spoiled);
+  s.history = Array.isArray(d.history) ? d.history.filter(h => h && typeof h.day === 'number').slice(-60) : [];
+  s.loan = d.loan && num(d.loan.left, 0) > 0 ? { amount: num(d.loan.amount, 0), pay: Math.max(0, num(d.loan.pay, 0)), left: Math.floor(d.loan.left) } : null;
+  s.rival = d.rival && typeof d.rival.rep === 'number' ? { name: String(d.rival.name || 'Don Pepino'), rep: clamp(d.rival.rep, 0, 5) } : null;
+
+  const evId = d.event && typeof d.event === 'object' ? d.event.id : d.event;   // v1 guardaba el objeto
+  s.event = NEWS.some(e => e.id === evId) ? evId : null;
+  s.weather = WEATHER.some(w => w.id === d.weather) ? d.weather : 'sol';
+  s.nextWeather = WEATHER.some(w => w.id === d.nextWeather) ? d.nextWeather : null;
+  s.trend = s.unlocked.includes(d.trend) ? d.trend : null;
+  s.maxRank = Math.max(Math.floor(s.maxRank), rankIdx(s.totalSales));
+
+  const mk = obj(d.market);
+  if (Object.keys(ING).every(k => typeof mk[k] === 'number' && mk[k] > 0)) s.market = mk; else rollMarket(s);
+  if (!s.candidates.length) s.candidates = [makeCook(), makeCook(), makeCook()];
+  s.dayRun = d.dayRun && typeof d.dayRun.t === 'number' && d.dayRun.st ? d.dayRun : null;
+  s.v = SAVE_VERSION;
+  return s;
+}
+
+// ---------- Guardado ----------
+function save() {
+  if (!gameActive) return false;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); return true; } catch (e) { return false; }
+}
+// Guarda también el progreso de la jornada en curso (evita repetir días recargando la página)
+function persist() {
+  if (!gameActive || !S) return;
+  if (phase === 'day' && R) {
+    const pending = R.orders.concat(R.delivOrders).filter(o => o.kind !== 'bulk' && !o.done && !o.cancel);
+    const inKitchen = R.cooks.map(k => k.order).concat(...R.ovens.map(o => o.slots.map(s => s.order)))
+      .filter(o => o && o.kind === 'walk' && !o.done && !o.cancel);
+    const paid = [...new Set(pending.concat(inKitchen))].reduce((a, o) => a + o.price, 0);
+    S.dayRun = {
+      t: R.t, st: R.st, pending: paid, criticAt: R.criticAt, criticSpawned: R.criticSpawned,
+      midAt: R.midAt, midDone: R.midDone, bulkFail: !!(R.bulk && !R.bulk.over),
+    };
+  } else S.dayRun = null;
+  save();
+}
+function loadSave() {
+  try { const raw = localStorage.getItem(SAVE_KEY); return raw ? normalize(JSON.parse(raw)) : null; } catch (e) { return null; }
+}
+function exportSave() {
+  persist();
+  const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `pizzeria-pixel-dia-${S.day}.json`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function importSave(file, done) {
+  const fr = new FileReader();
+  fr.onload = () => { let s = null; try { s = normalize(JSON.parse(fr.result)); } catch (e) { s = null; } done(s); };
+  fr.onerror = () => done(null);
+  fr.readAsText(file);
+}
+
+// ---------- Clima, noticias y mercado ----------
+const curWeather = () => WEATHER.find(w => w.id === S.weather) || WEATHER[0];
+const curEvent = () => NEWS.find(e => e.id === S.event) || null;
+const weatherById = id => WEATHER.find(w => w.id === id) || WEATHER[0];
+const rollWeather = () => WEATHER[wpickIdx(WEATHER.map(w => w.w))].id;
+
+function rollMarket(s) {
+  const ev = NEWS.find(e => e.id === s.event);
+  s.market = {};
+  for (const k in ING) s.market[k] = rnd(0.85, 1.2) * ((ev && ev.price && ev.price[k]) || 1);
+}
+
+// Se llama al empezar cada día (fresh = partida nueva, no envejece insumos)
+function rollMorning(fresh = false) {
+  S.spoiled = fresh ? {} : ageStock();
+  S.weather = S.nextWeather || rollWeather();
+  S.nextWeather = rollWeather();
+  S.trend = S.unlocked.length > 1 ? pick(S.unlocked) : null;
+  if (!S.rival && S.day >= 8) S.rival = { name: 'Don Pepino', rep: 2.2, fresh: true };
+  else if (S.rival) { S.rival.fresh = false; S.rival.rep = clamp(S.rival.rep + rnd(-0.02, 0.07), 0, 4.6); }
+  const pool = NEWS.filter(e => !e.rival || S.rival);
+  S.event = S.day > 1 && Math.random() < 0.45 ? pick(pool).id : null;
+  S.marketing = 0;
+  S.bought = 0;
+  S.lastUse = S.useToday || {};
+  S.useToday = {};
+  S.lastMiss = S.missToday || {};
+  S.missToday = {};
+  if (!fresh) {   // demanda de los últimos 3 días (usado + faltante) para estimar compras
+    const dem = {};
+    for (const k in ING) { const v = (S.lastUse[k] || 0) + (S.lastMiss[k] || 0); if (v) dem[k] = v; }
+    S.demand = (S.demand || []).concat([dem]).slice(-3);
+  }
+  rollMarket(S);
+  const taken = S.staff.map(c => c.name);
+  S.candidates = [0, 1, 2].map(() => { const c = makeCook(taken); taken.push(c.name); return c; });
+}
+
+// ---------- Insumos (lotes con vencimiento, FIFO) ----------
+const stockQty = k => S.stock[k].reduce((a, l) => a + l.q, 0);
+const totalStock = () => Object.keys(ING).reduce((a, k) => a + stockQty(k), 0);
+const capacity = () => FRIDGE[S.fridge].cap;
+const spaceLeft = () => Math.max(0, capacity() - totalStock());
+const shelfLife = k => ING[k].life + FRIDGE[S.fridge].life;
+function daysLeft(k) {   // días que le quedan al lote más viejo (null si no hay)
+  if (!S.stock[k].length) return null;
+  return shelfLife(k) - Math.max(...S.stock[k].map(l => l.age));
+}
+function addStock(k, q) {
+  const l = S.stock[k].find(x => x.age === 0);
+  if (l) l.q += q; else S.stock[k].push({ q, age: 0 });
+}
+function takeStock(k, q) {
+  S.stock[k].sort((a, b) => b.age - a.age);   // primero lo más viejo
+  for (const l of S.stock[k]) { const t = Math.min(l.q, q); l.q -= t; q -= t; if (q <= 0) break; }
+  S.stock[k] = S.stock[k].filter(l => l.q > 0);
+  return q <= 0;
+}
+function ageStock() {
+  const lost = {};
+  for (const k in ING) {
+    S.stock[k].forEach(l => l.age++);
+    const life = shelfLife(k);
+    const bad = S.stock[k].filter(l => l.age > life).reduce((a, l) => a + l.q, 0);
+    if (bad) lost[k] = bad;
+    S.stock[k] = S.stock[k].filter(l => l.age <= life);
+  }
+  return lost;
+}
+const hasStock = (id, n = 1) => Object.entries(PZ[id].ing).every(([k, q]) => stockQty(k) >= q * n);
+function useIng(k, q) { takeStock(k, q); S.useToday[k] = (S.useToday[k] || 0) + q; }
+// Lo que pidieron y no había: sirve para calcular cuánto reponer
+function noteMiss(id) {
+  // solo lo que de verdad faltaba (si eligió otra pizza, el resto se usó igual)
+  for (const [k, q] of Object.entries(PZ[id].ing)) if (stockQty(k) < q) S.missToday[k] = (S.missToday[k] || 0) + q;
+}
+function consume(id, n = 1) { for (const [k, q] of Object.entries(PZ[id].ing)) useIng(k, q * n); }
+const ingCost = id => Object.entries(PZ[id].ing).reduce((a, [k, q]) => a + ING[k].p * q, 0);
+function neededIngs() {
+  const set = new Set();
+  S.unlocked.forEach(id => Object.keys(PZ[id].ing).forEach(k => set.add(k)));
+  return set;
+}
+const maxPizzas = id => Math.min(...Object.entries(PZ[id].ing).map(([k, q]) => Math.floor(stockQty(k) / q)));
+
+// ---------- Economía ----------
+const packPrice = (k, mult = 1) => Math.max(1, Math.round(ING[k].p * 10 * S.market[k] * mult));
+const rentCost = () => 30 + 15 * (S.ovens - 1) + 5 * (S.tables - 2) + 15 * S.decor + 10 * S.fridge;
+const wagesTotal = () => S.staff.reduce((a, c) => a + c.wage, 0) + S.waiters * WAITER_WAGE + S.motos * MOTO_WAGE;
+const branchIncome = () => S.branches * Math.round(80 + 50 * S.rep);
+const fixedCosts = () => rentCost() + wagesTotal() + (S.loan ? S.loan.pay : 0);
+function rankIdx(sales) { let i = 0; RANKS.forEach(([v], j) => { if (sales >= v) i = j; }); return i; }
+const rankOf = sales => RANKS[rankIdx(sales)][1];
+const cookLevel = c => Math.min(5, Math.floor(c.made / 50));
+
+// ---------- Logros, rangos y pistas ----------
+function unlockAch(id) {
+  if (!S || !gameActive || S.ach[id]) return;
+  S.ach[id] = S.day;
+  const a = ACH.find(x => x.id === id);
+  if (a) { toast('🏆 Logro: ' + a.n); SFX.fanfare(); }
+}
+function checkAch() {
+  if (S.sold >= 1) unlockAch('primera');
+  if (S.sold >= 100) unlockAch('cien');
+  if (S.sold >= 1000) unlockAch('mil');
+  if (S.unlocked.length === PIZZAS.length) unlockAch('recetario');
+  if (S.rep >= 4) unlockAch('estrella4');
+  if (S.rep >= 4.8) unlockAch('estrella5');
+  if (S.delivered >= 50) unlockAch('delivery');
+  if (S.cleaned >= 30) unlockAch('limpieza');
+  if (S.cash >= 10000) unlockAch('rico');
+  if (S.branches >= 1) unlockAch('sucursal');
+  if (S.branches >= 3) unlockAch('imperio');
+}
+function checkRank() {
+  const i = rankIdx(S.totalSales);
+  if (i > S.maxRank) { S.maxRank = i; toast('🎖️ ¡Nuevo rango: ' + RANKS[i][1] + '!'); SFX.fanfare(); }
+}
+function hint(id) {
+  if (!CFG.tutorial || !S || !gameActive || S.hints[id] || !HINTS[id]) return false;
+  S.hints[id] = true;
+  showHint(HINTS[id]);
+  return true;
+}
