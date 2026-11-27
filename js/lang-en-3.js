@@ -86,6 +86,8 @@ LANGS.en = Object.assign(LANGS.en || {}, {
   'La guerra de las pizzas': `The pizza war`, 'Ciudad Vieja': `Old Town`,
   'Fugazzeta de Doña Rosa': `Doña Rosa's Fugazzeta`,
   'Juego completo': `Full game`,
+  '💡 Te quedaste sin insumos porque la heladera no da para un día entero: mejorala en 🔧 Local.': `💡 You ran out of ingredients because your fridge can't hold a full day's worth: upgrade it in 🔧 Place.`,
+  'No se pudo guardar en este navegador. Usá ⚙ → 💾 Exportar para no perder la partida.': `Couldn't save in this browser. Use ⚙ → 💾 Export so you don't lose your game.`,
   '💡 Hubo mesas sucias mucho rato y eso baja la reputación: tocalas para limpiarlas o contratá un mozo.': `💡 Tables stayed dirty for a long time, which hurts your reputation: tap them to clean them or hire a waiter.`,
   'El pasillo tiene que quedar libre': `The aisle must stay clear`,
   'Ayer: vendiste {n}': `Yesterday: sold {n}`,

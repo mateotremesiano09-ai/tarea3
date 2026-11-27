@@ -80,10 +80,10 @@ const SCENES = [
       newGameStart('campaign', 3);
       while (modal) modalEl.querySelector('button:not([disabled])').click();
       S.regulars = { cacho: 99 };
-      S.event = 'partido'; S.wood = true;
+      S.event = 'partido'; S.wood = true; S.day = 6;
       for (const t of ['tele', 'planta', 'farol']) { const it = autoPlace(t); if (it) S.layout.push(it); }
       for (const k in ING) S.stock[k] = [{ q: ['masa', 'queso', 'salsa'].includes(k) ? 70 : 22, age: 0 }];   // entra en la heladera grande
-      S.fridge = 2;
+      S.stock.pepperoni = [{ q: 60, age: 0 }]; S.fridge = 2;
       act('open');
       for (let i = 0; i < 1500; i++) { while (modal) modalEl.querySelector('button:not([disabled])').click(); update(0.05); }
       speed = 0; closeHint();

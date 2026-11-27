@@ -136,7 +136,11 @@ function screenOptions() {
 }
 
 function tipFor(L) {
-  if (L.lostStock > 2) return tr('💡 Te quedaste sin insumos. Comprá más a la mañana (y mirá cuánto usaste ayer).');
+  if (L.lostStock > 2) {
+    const need = Object.values(forecast().use).reduce((a, b) => a + b, 0);
+    if (need > capacity() * 0.9 && FRIDGE[S.fridge + 1]) return tr('💡 Te quedaste sin insumos porque la heladera no da para un día entero: mejorala en 🔧 Local.');
+    return tr('💡 Te quedaste sin insumos. Comprá más a la mañana (y mirá cuánto usaste ayer).');
+  }
   if (L.lostMenu > 2) return tr('💡 A algunos no les gustó nada del menú. Mirá las caritas en 🍕 Menú y sumá recetas para ese público.');
   if ((L.dirtyT || 0) > 30 && !S.waiters) return tr('💡 Hubo mesas sucias mucho rato y eso baja la reputación: tocalas para limpiarlas o contratá un mozo.');
   if (L.lostWait > 3) return tr('💡 Mucha espera: contratá cocineros, comprá otro horno o usá la fainá y el 🔥.');

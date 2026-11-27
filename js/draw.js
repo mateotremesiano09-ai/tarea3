@@ -10,6 +10,34 @@ function skyColor(h) {
   return ['#141a33', '#1e2a4a'];
 }
 
+// Parte del salón que todavía no alquilaste: obra sin terminar, cinta de peligro, cajas y cartel con el precio
+function drawForRent(lc) {
+  const x0 = lc * TILE, y0 = GY0 + (GR0 + 1) * TILE, w = (GC - lc) * TILE, h = H - y0;
+  r(x0, y0, w, h, '#9a8f86');                                            // cemento
+  for (let y = y0; y < H; y += 9)
+    for (let x = x0; x < x0 + w; x += 9) {
+      const n = (x * 7 + y * 13) % 11;
+      if (n < 3) r(x + n * 2, y + 3 + n, 3, 1, '#8a7f77');                 // manchas
+      if (n === 5) r(x + 4, y + 6, 1, 1, '#b3a89f');
+    }
+  r(x0 + 6, y0 + 14, 5, 1, '#7d736b'); r(x0 + 10, y0 + 15, 4, 1, '#7d736b'); r(x0 + 13, y0 + 16, 1, 3, '#7d736b');   // rajadura
+  // cajas apiladas en el rincón
+  const box = (bx, by) => { r(bx, by, 8, 7, '#c69c6d'); r(bx, by, 8, 1, '#d9b48a'); r(bx + 3, by, 2, 7, '#e6c79c'); r(bx, by + 6, 8, 1, '#a47d52'); };
+  box(x0 + w - 11, H - 8); box(x0 + w - 20, H - 8); box(x0 + w - 15, H - 15);
+  // cinta de peligro en el borde
+  for (let y = y0; y < H; y += 4) { r(x0, y, 2, 2, '#f1c40f'); r(x0, y + 2, 2, 2, '#2d3436'); }
+  for (let x = x0; x < x0 + w; x += 4) { r(x, y0, 2, 1, '#f1c40f'); r(x + 2, y0, 2, 1, '#2d3436'); }
+  // cartel en un caballete
+  const label = tr('ALQUILER'), next = AREA[S.area + 1];
+  const price = next ? fmt(next.cost) : '';
+  const bw = Math.max(textW(label), textW(price)) + 6, bx = Math.round(x0 + (w - bw) / 2), by = y0 + 7;
+  r(bx + 3, by + 15, 1, 9, '#5d4037'); r(bx + bw - 4, by + 15, 1, 9, '#5d4037');   // patas
+  r(bx - 1, by - 1, bw + 2, 17, '#2d3436'); r(bx, by, bw, 15, '#fdfefe');
+  r(bx, by + 14, bw, 1, '#d5dbdb');
+  ptext(label, bx + 3, by + 2, '#c0392b', null);
+  if (price) ptext(price, bx + Math.round((bw - textW(price)) / 2), by + 8, '#2d3436', null);
+}
+
 function drawBackground(h) {
   // Pared del salón (ladrillo)
   r(0, 0, 150, 62, '#8e4a36');
@@ -85,13 +113,7 @@ function drawBackground(h) {
   for (let y = 62; y < 88; y += 12) r(152, y, 168, 1, '#7f8c8d');
   // Parte del salón que todavía no alquilaste
   const lc = AREA[S.area].cols;
-  if (lc < GC) {
-    const x0 = lc * TILE, y0 = GY0 + (GR0 + 1) * TILE;
-    cx.fillStyle = 'rgba(40,25,35,.55)';
-    cx.fillRect(x0, y0, (GC - lc) * TILE, H - y0);
-    for (let x = x0 + 3; x < GC * TILE; x += 6) r(x, y0, 1, H - y0, 'rgba(0,0,0,.25)');
-    ptext(tr('ALQUILER'), x0 + Math.max(2, ((GC - lc) * TILE - textW(tr('ALQUILER'))) / 2), y0 + 20, '#d1c4d6', null);
-  }
+  if (lc < GC) drawForRent(lc);
 
   // Puerta de entrada y felpudo
   r(0, 98, 5, 26, '#3e2723'); r(1, 100, 3, 22, '#6d4c41'); r(3, 110, 1, 2, '#f7c548');
