@@ -192,9 +192,32 @@ function friendsLine() {
     return `${tr(CHARS[REGULARS[id].who].n)} ${done ? '💛' : '♥'.repeat(n) + '♡'.repeat(3 - n)} <span class="muted">(${tr('le encanta: {i}', { i: tr(ING[REGULARS[id].likes].n) })})</span>`;
   }).join(' · ');
 }
+// Primeros pasos del capítulo 1: tareas de Doña Rosa ($15 cada una)
+const QUESTS = [
+  ['menu', 'Mirá tu menú y las caritas de cada receta (🍕 Menú)'],
+  ['buy', 'Comprá algún insumo (📦 Insumos)'],
+  ['open', 'Abrí la pizzería'],
+  ['faina', 'Regalale fainá a un cliente impaciente (tocalo)'],
+  ['clean', 'Limpiá una mesa sucia (tocala)'],
+  ['fuga', 'Aprendé la fugazzeta para Doña Rosa (🍕 Menú)'],
+];
+function questDone(id) {
+  if (!S || !gameActive || S.mode !== 'campaign' || S.chapter !== 0 || S.flags['q_' + id]) return;
+  if (!QUESTS.some(q => q[0] === id)) return;
+  S.flags['q_' + id] = true;
+  S.cash += 15;
+  if (phase === 'day' && R) floatText(150, 40, '+$15', '#2ecc71');
+  toast('✔ ' + tr('Tarea de Doña Rosa: +{p}', { p: fmt(15) }));
+  SFX.pop();
+}
+function questCard() {
+  if (S.chapter !== 0 || QUESTS.every(q => S.flags['q_' + q[0]])) return '';
+  return `<div class="card"><b>📝 ${tr('Primeros pasos (Doña Rosa te da {p} por cada uno)', { p: fmt(15) })}</b>
+    ${QUESTS.map(([id, t]) => `<p>${S.flags['q_' + id] ? '✅' : '⬜'} ${tr(t)}</p>`).join('')}</div>`;
+}
 function campaignCard() {
   const ch = curChapter();
-  return `<h3>📖 ${chapterName(S.chapter)} — ${tr(ch.barrio)}</h3>
+  return `${questCard()}<h3>📖 ${chapterName(S.chapter)} — ${tr(ch.barrio)}</h3>
     <div class="card">${goalList()}<p class="muted">${tr('Día {d} de {t}', { d: S.day, t: ch.days })}</p>
     ${ch.regulars ? `<p>🏘️ ${friendsLine()}</p>` : ''}</div>`;
 }

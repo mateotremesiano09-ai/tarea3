@@ -17,6 +17,7 @@ function buyIng(k, n) {
   if (!spend(cost)) return;
   addStock(k, n);
   S.bought += cost;
+  questDone('buy');
 }
 // Pronóstico de hoy: clientes esperados según hora, clima, noticia, publicidad y barrio,
 // y qué piden según los gustos de cada tipo de cliente
@@ -131,7 +132,7 @@ function act(a, v) {
       if (overlay === 'options') { overlay = null; paused = optPrevPaused; }
       else phase = backPhase || 'title';
       break;
-    case 'tab': tab = v; if (v === 'ins') hint('insumos'); if (v === 'menu') hint('recetas'); break;
+    case 'tab': tab = v; if (v === 'ins') hint('insumos'); if (v === 'menu') { hint('recetas'); questDone('menu'); } break;
     case 'ing': { const [k, n] = v.split(':'); if (ING[k]) buyIng(k, Number(n)); break; }
     case 'restock': restock(); break;
     case 'price': {
@@ -141,6 +142,7 @@ function act(a, v) {
     }
     case 'learn':
       if (PZ[v] && !S.learned.includes(v) && spend(PZ[v].unlock)) {
+        if (v === 'fuga') questDone('fuga');
         S.learned.push(v);
         Object.keys(PZ[v].ing).forEach(k => { if (!S.ings.includes(k)) S.ings.push(k); });
         if (S.menu.length < MENU_MAX) S.menu.push(classicRecipe(v));

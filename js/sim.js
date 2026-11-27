@@ -18,6 +18,7 @@ function buildRuntime() {
     st: {
       served: 0, lostWait: 0, lostPrice: 0, lostStock: 0, lostMenu: 0, lostFull: 0, lostClosed: 0,
       revenue: 0, tips: 0, drinks: 0, refunds: 0, deliv: 0, delivLost: 0, fainas: 0, bulkPay: 0, extraCost: 0,
+      sold: {}, rej: {},
       types: {}, events: [],
     },
     criticAt: -1, criticSpawned: false, midAt: -1, midDone: false,
@@ -183,8 +184,9 @@ function decide(c) {
   }
   const willing = willingness(ch.id, ch.a, c.ctype, c.kind !== 'normal');
   const price = getRecipe(ch.id).price;
-  if (price > willing) return leave(c, 'price');
+  if (price > willing) { R.st.rej[ch.id] = (R.st.rej[ch.id] || 0) + 1; return leave(c, 'price'); }
   consume(ch.id);
+  R.st.sold[ch.id] = (R.st.sold[ch.id] || 0) + 1;
   pay(price, 166, 96);
   const o = { c, id: ch.id, price, willing, appeal: ch.a, kind: 'walk', paid: true, state: 'queued', cancel: false, done: false, t0: R.t };
   c.order = o;
@@ -349,6 +351,7 @@ function giveFaina(c) {
   c.gift = true;
   R.faina = FAINA_CD;
   R.st.fainas++;
+  questDone('faina');
   if (!c.bubble || !c.bubble.pizza) say(c, 'heart', 1.2);   // no tapar el globito con su pedido
   floatText(c.x - 8, c.y - 30, tr('FAINA'), '#f7c548');
   SFX.pop();
@@ -358,7 +361,7 @@ function cleanTable(ti, byHand) {
   R.tables[ti].seats.forEach(s => { R.seats[s].dirty = false; });
   addFx(R.tables[ti].px, R.tables[ti].py - 4);
   SFX.clean();
-  if (byHand) { S.cleaned++; checkAch(); }
+  if (byHand) { S.cleaned++; checkAch(); questDone('clean'); }
 }
 function toggleRest(k) {
   if (k.state === 'rest') return;

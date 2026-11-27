@@ -116,6 +116,12 @@ function draftRecipe() {
     : (DRAFT.salsa ? tr('Muzza de la casa') : tr('Muzza blanca'));
   return { id: 'draft', n: cleanName(DRAFT.name) || auto, ing, price: 0, classic: false };
 }
+// Ventas de ayer por receta y cuántos dijeron "¡caro!"
+function ydayLine(id) {
+  const sold = (S.yday && S.yday.sold[id]) || 0, rej = (S.yday && S.yday.rej[id]) || 0;
+  if (!S.history.length) return '';
+  return `<br><span class="muted">${tr('Ayer: vendiste {n}', { n: sold })}</span>${rej ? ` · <span class="${rej > sold * 0.25 ? 'bad' : 'muted'}">${tr('{n} dijeron "¡caro!"', { n: rej })}</span>` : ''}`;
+}
 function tabMenu() {
   const full = S.menu.length >= MENU_MAX;
   let h = `<p class="muted">${tr('Cada tipo de cliente tiene sus gustos (las caritas). Precio alto = más ganancia, pero más gente dice "¡caro!".')}</p>
@@ -124,7 +130,7 @@ function tabMenu() {
     const c = ingCostOf(m), pr = m.price, sug = suggested(m);
     h += `<div class="row"><div class="grow"><b>${esc(recName(m))}</b>${m.classic ? '' : ` <span class="pill">${tr('propia')}</span>`}${S.trend && m.ing[S.trend] ? ` <span class="pill gold">🔥 ${tr('de moda')}</span>` : ''}
         <span class="muted">(${ingList(m)})</span><br>
-        <span class="muted">${tr('Sugerido {s} · costo ~{c} · horno {t}s · ganancia', { s: fmt(sug), c: fmt(c), t: Math.round(cookTime(m)) })}</span> <span class="${pr - c > 0 ? 'good' : 'bad'}">${fmt(pr - c)}</span><br>${faces(m)}</div>
+        <span class="muted">${tr('Sugerido {s} · costo ~{c} · horno {t}s · ganancia', { s: fmt(sug), c: fmt(c), t: Math.round(cookTime(m)) })}</span> <span class="${pr - c > 0 ? 'good' : 'bad'}">${fmt(pr - c)}</span>${ydayLine(m.id)}<br>${faces(m)}</div>
       <div class="btns">${btn('price', m.id + ':-1', '−', pr <= 1, '', tr('Bajar precio'))}<span class="gold price">${fmt(pr)}</span>${btn('price', m.id + ':1', '+', pr >= sug * 3, '', tr('Subir precio'))}
         ${btn('menuRemove', m.id, tr('Sacar'), S.menu.length <= 1, 'danger')}</div></div>`;
   }

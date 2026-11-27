@@ -164,6 +164,7 @@ function openShop() {
   if (S.day >= 2 && Math.random() < 0.6) R.midAt = rnd(25, 90);
   phase = 'day'; paused = false; overlay = null;
   hidePanel();
+  questDone('open');
   persist();
   flash();
   R.cardT0 = performance.now();
@@ -198,6 +199,7 @@ function endDay() {
   }
   const net = st.revenue + st.tips + st.drinks + st.bulkPay + branches - wages - rent - loanPay - S.bought - mkt - st.extraCost;
   const lost = st.lostWait + st.lostPrice + st.lostStock + st.lostMenu + st.lostFull + st.lostClosed + st.delivLost;
+  S.yday = { sold: { ...(st.sold || {}) }, rej: { ...(st.rej || {}) } };
   lastReport = { day: S.day, ...st, wages, rent, loanPay, branches, bought: S.bought, mkt, net, lost, cash: S.cash, rep: S.rep, justWon: false };
   S.history.push({ day: S.day, net: Math.round(net), rep: +S.rep.toFixed(2), served: st.served + st.deliv, lost, cash: Math.round(S.cash) });
   if (S.history.length > 60) S.history.shift();

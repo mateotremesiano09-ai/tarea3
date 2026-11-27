@@ -58,7 +58,8 @@ function layoutProblem(layout, area) {
   for (const it of layout) {
     if (!ITEMS[it.t]) return 'Mueble desconocido';
     for (const [c, r] of footprint(it)) {
-      if (c < 0 || c >= cols || r <= GR0 || r > GR1) return 'Fuera del local';
+      if (r === GR0) return 'El pasillo tiene que quedar libre';
+      if (c < 0 || c >= cols || r < GR0 || r > GR1) return 'Fuera del local';
       const k = r * GC + c;
       if (occ.has(k)) return 'Se superpone con otro mueble';
       occ.add(k);

@@ -61,7 +61,11 @@ function drawCook(k) {
   const skin = k.c.owner ? '#e0ac69' : '#f5cba7';
   cx.drawImage(cookSprite(k, frame), x - 10, y - 26);
   if (k.state === 'prep') { const a = Math.floor(k.anim) % 2; r(x - 6, y - 9 + a, 2, 2, skin); r(x + 4, y - 8 - a, 2, 2, skin); }
-  if (k.order && k.state !== 'rest') { r(x - 4, y - 5, 9, 2, '#f1d9a7'); if (k.state !== 'prep' || k.t < 1.5) r(x - 3, y - 6, 7, 1, '#f7dc6f'); }
+  if (k.order && k.state !== 'rest') {
+    if (k.state === 'toOven' || k.state === 'needOven') {   // la pizza cruda en la pala, camino al horno
+      r(x + 3, y - 6, 1, 6, '#8d6e63'); r(x - 1, y - 11, 9, 1, '#a1887f'); drawPizza(x, y - 18, k.order.id);
+    } else { r(x - 4, y - 5, 9, 2, '#f1d9a7'); if (k.t < 1.5) r(x - 3, y - 6, 7, 1, '#f7dc6f'); }
+  }
   if (k.state === 'needOven') ptext('...', x - 5, y - 30, '#fff');
   if (k.state === 'rest') { const f = Math.floor(performance.now() / 400) % 3; ptext('Z', x + 3 + f, y - 26 - f * 2, '#74b9ff'); }
   else if (k.rest) ptext('Z', x + 4, y - 26, '#74b9ff', null);

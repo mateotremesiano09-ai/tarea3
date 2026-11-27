@@ -95,6 +95,7 @@ function phoneOrder() {
   const willing = willingness(id, ch.a, type, false);
   if (rec.price > willing) return;                      // le pareció caro: no llama
   consume(id);
+  R.st.sold[id] = (R.st.sold[id] || 0) + 1;
   const price = rec.price + 3;                          // + costo de envío
   pay(price, 284, 72);
   const o = { c: null, id, price, willing: willing + 3, appeal: ch.a, kind: 'deliv', paid: true, state: 'queued', cancel: false, done: false, t0: R.t, pat: 70 };

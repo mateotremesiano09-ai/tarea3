@@ -41,7 +41,7 @@ function newGame() {
     totalSales: 0, sold: 0, delivered: 0, cleaned: 0, maxRank: 0,
     debtDays: 0, wasInRed: false, won: false,
     bought: 0, spoiled: {}, lastUse: {}, useToday: {}, lastMiss: {}, missToday: {}, demand: [],
-    history: [], ach: {}, hints: {}, regulars: {}, flags: {}, bestDay: 0, chapterDone: null, chapterStars: 0, dayRun: null,
+    history: [], ach: {}, hints: {}, regulars: {}, flags: {}, yday: { sold: {}, rej: {} }, bestDay: 0, chapterDone: null, chapterStars: 0, dayRun: null,
   };
   for (const k in ING) s.stock[k] = [];
   for (const k of ['masa', 'salsa', 'queso']) s.stock[k] = [{ q: 30, age: 0 }];
@@ -131,6 +131,7 @@ function normalize(d) {
     : [];
 
   for (const k of ['ach', 'hints', 'lastUse', 'useToday', 'spoiled', 'lastMiss', 'missToday', 'regulars', 'flags']) s[k] = obj(d[k]);
+  s.yday = { sold: obj(d.yday && d.yday.sold), rej: obj(d.yday && d.yday.rej) };
   s.bestDay = Math.max(0, Math.floor(num(d.bestDay, 0)));
   s.chapterDone = d.chapterDone === 'win' || d.chapterDone === 'fail' ? d.chapterDone : null;
   s.chapterStars = clamp(Math.floor(num(d.chapterStars, 0)), 0, 3);
