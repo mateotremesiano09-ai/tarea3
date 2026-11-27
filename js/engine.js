@@ -70,13 +70,19 @@ const CFG = Object.assign(
 function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); } catch (e) { /* almacenamiento bloqueado */ } }
 
 // ---------- Audio (WebAudio, sin archivos) ----------
-let AC = null, busSfx = null, busMus = null;
+let AC = null, busSfx = null, busMus = null, busOut = null;
 function ac() {
   if (!AC) {
     try {
       AC = new (window.AudioContext || window.webkitAudioContext)();
       busSfx = AC.createGain(); busMus = AC.createGain();
-      busSfx.connect(AC.destination); busMus.connect(AC.destination);
+      // Salida: los sonidos están escritos muy bajitos (medido: picos de -25 dBFS), así que +20 dB
+      // y un compresor/limitador para que varios sonidos juntos no saturen
+      const master = AC.createGain(), comp = AC.createDynamicsCompressor();
+      master.gain.value = 10;
+      comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.2;
+      busSfx.connect(master); busMus.connect(master); master.connect(comp); comp.connect(AC.destination);
+      busOut = comp;
       applyVolume();
     } catch (e) { AC = null; }
   }
