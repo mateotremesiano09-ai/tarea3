@@ -41,7 +41,7 @@ function newGame() {
     totalSales: 0, sold: 0, delivered: 0, cleaned: 0, maxRank: 0,
     debtDays: 0, wasInRed: false, won: false,
     bought: 0, spoiled: {}, lastUse: {}, useToday: {}, lastMiss: {}, missToday: {}, demand: [],
-    history: [], ach: {}, hints: {}, regulars: {}, dayRun: null,
+    history: [], ach: {}, hints: {}, regulars: {}, flags: {}, bestDay: 0, chapterDone: null, chapterStars: 0, dayRun: null,
   };
   for (const k in ING) s.stock[k] = [];
   for (const k of ['masa', 'salsa', 'queso']) s.stock[k] = [{ q: 30, age: 0 }];
@@ -130,7 +130,10 @@ function normalize(d) {
     ? d.candidates.filter(c => c && typeof c.speed === 'number').slice(0, 3).map(c => ({ ...c, name: cleanName(c.name) || 'Cocinero', owner: false }))
     : [];
 
-  for (const k of ['ach', 'hints', 'lastUse', 'useToday', 'spoiled', 'lastMiss', 'missToday', 'regulars']) s[k] = obj(d[k]);
+  for (const k of ['ach', 'hints', 'lastUse', 'useToday', 'spoiled', 'lastMiss', 'missToday', 'regulars', 'flags']) s[k] = obj(d[k]);
+  s.bestDay = Math.max(0, Math.floor(num(d.bestDay, 0)));
+  s.chapterDone = d.chapterDone === 'win' || d.chapterDone === 'fail' ? d.chapterDone : null;
+  s.chapterStars = clamp(Math.floor(num(d.chapterStars, 0)), 0, 3);
   s.demand = Array.isArray(d.demand) ? d.demand.filter(x => x && typeof x === 'object').slice(-3) : [];
   s.history = Array.isArray(d.history) ? d.history.filter(h => h && typeof h.day === 'number').slice(-60) : [];
   s.loan = d.loan && num(d.loan.left, 0) > 0 ? { amount: num(d.loan.amount, 0), pay: Math.max(0, num(d.loan.pay, 0)), left: Math.floor(d.loan.left) } : null;
@@ -233,10 +236,11 @@ function rollMorning(fresh = false) {
   S.weather = S.nextWeather || rollWeather();
   S.nextWeather = rollWeather();
   S.trend = Math.random() < 0.7 ? pick(TOPS) : null;
-  if (!S.rival && S.day >= 8) S.rival = { name: 'Don Pepino', rep: 2.2, fresh: true };
-  else if (S.rival) { S.rival.fresh = false; S.rival.rep = clamp(S.rival.rep + rnd(-0.02, 0.07), 0, 4.6); }
+  if (!S.rival && S.day >= 8 && S.mode === 'free') S.rival = { name: 'Don Pepino', rep: 2.2, fresh: true };
+  else if (S.rival) { S.rival.fresh = false; S.rival.rep = clamp(S.rival.rep + rnd(-0.02, 0.07) * (S.mode === 'campaign' ? 0.5 : 1), 0, 4.6); }
   const pool = NEWS.filter(e => !e.rival || S.rival);
-  S.event = S.day > 1 && Math.random() < 0.45 ? pick(pool).id : null;
+  const newsW = id => (S.mode === 'campaign' && typeof campaignNewsW === 'function' ? campaignNewsW(id) : 1);
+  S.event = S.day > 1 && Math.random() < 0.45 ? pool[wpickIdx(pool.map(e => newsW(e.id)))].id : null;
   S.marketing = 0;
   S.bought = 0;
   S.lastUse = S.useToday || {};

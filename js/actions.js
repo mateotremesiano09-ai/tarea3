@@ -18,13 +18,28 @@ function buyIng(k, n) {
   addStock(k, n);
   S.bought += cost;
 }
+// Pronóstico de hoy: clientes esperados según hora, clima, noticia, publicidad y barrio,
+// y qué piden según los gustos de cada tipo de cliente
+function forecast() {
+  let cust = 0;
+  for (let h = OPEN_H; h < OPEN_H + HOURS; h += 0.5) cust += (flowPerHour(h) + delivPerHour(h)) * 0.5;
+  const use = {};
+  for (const { k: type, p } of typeShares()) {
+    const opts = S.menu.map(m => ({ m, w: Math.exp(clamp(appeal(m, type), -2, 2) * 0.9) }));
+    const tot = opts.reduce((a, o) => a + o.w, 0);
+    for (const o of opts) for (const [ing, q] of Object.entries(o.m.ing)) use[ing] = (use[ing] || 0) + cust * (p / 100) * (o.w / tot) * q;
+  }
+  for (const k in use) use[k] = Math.ceil(use[k]);
+  return { cust: Math.round(cust), use };
+}
 // Día de más demanda de los últimos 3 (lo usado + lo que faltó)
 const peakDemand = k => Math.max((S.lastUse[k] || 0) + (S.lastMiss[k] || 0), ...(S.demand || []).map(d => d[k] || 0));
 // Compra de a 10 hasta cubrir esa demanda (+15%), respetando plata y lugar
 function restockPlan() {
   const buys = [], missing = {};
   let n = 0, cost = 0, space = spaceLeft(), cash = S.cash;
-  for (const k of neededIngs()) missing[k] = Math.ceil(peakDemand(k) * 1.15) - stockQty(k);
+  const fc = forecast().use;
+  for (const k of neededIngs()) missing[k] = Math.ceil(Math.max(peakDemand(k), fc[k] || 0) * 1.15) - stockQty(k);
   // de a un paquete, siempre para el insumo al que más le falta (si no alcanza plata o lugar, se reparte bien)
   while (space >= 10) {
     const k = Object.keys(missing).filter(x => missing[x] > 0 && cash >= packPrice(x)).sort((a, b) => missing[b] - missing[a])[0];
@@ -216,6 +231,8 @@ function act(a, v) {
         buttons: [{ label: tr('Borrar'), cls: 'danger', fn: wipeGame }, { label: tr('Cancelar') }],
       });
       return;
+    default:
+      if (typeof campaignAct === 'function' && campaignAct(a, v)) return;
   }
   if (phase === 'morning' && gameActive) save();
   renderPanel();

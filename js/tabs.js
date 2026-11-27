@@ -69,7 +69,7 @@ function tabHoy() {
 }
 
 function tabInsumos(urgent) {
-  const mult = urgent ? 1.5 : 1, need = neededIngs(), used = totalStock(), cap = capacity(), space = spaceLeft();
+  const mult = urgent ? 1.5 : 1, need = neededIngs(), used = totalStock(), cap = capacity(), space = spaceLeft(), FC = forecast();
   let h = urgent
     ? `<h2>📦 ${tr('Delivery urgente')}</h2><p class="muted">${tr('El juego está en pausa. El pedido urgente cobra +50%.')}</p>`
     : `<p class="muted">${tr('Los precios cambian cada día. Se usa primero lo más viejo y lo vencido se tira a la noche.')}</p>`;
@@ -77,7 +77,9 @@ function tabInsumos(urgent) {
     <div class="bar"><div style="width:${used / cap * 100}%;background:${used / cap > 0.9 ? '#e74c3c' : '#74b9ff'}"></div></div>`;
   if (!urgent) {
     const plan = restockPlan();
-    h += `<div class="row"><div class="grow">🔁 <b>${tr('Reponer según la demanda de los últimos días')}</b><br><span class="muted">${plan.n ? tr('{n} unidades por ~{p}', { n: plan.n, p: fmt(plan.cost) }) : tr('No hace falta (o no hay datos todavía)')}</span></div>
+    const fcTotal = Object.values(FC.use).reduce((a, b) => a + b, 0);
+    h += `<div class="card">🔮 ${tr('Pronóstico para hoy: unos <b>{n}</b> clientes (local y delivery).', { n: FC.cust })}${fcTotal > cap ? `<br><span class="bad">⚠ ${tr('La heladera no alcanza para lo que se va a pedir hoy ({n} unidades): mejorala en 🔧 Local.', { n: fcTotal })}</span>` : ''}</div>`;
+    h += `<div class="row"><div class="grow">🔁 <b>${tr('Reponer según el pronóstico y la demanda de los últimos días')}</b><br><span class="muted">${plan.n ? tr('{n} unidades por ~{p}', { n: plan.n, p: fmt(plan.cost) }) : tr('No hace falta (o no hay datos todavía)')}</span></div>
       ${btn('restock', '', tr('Reponer'), !plan.n)}</div>`;
   }
   for (const k in ING) {
@@ -87,7 +89,7 @@ function tabInsumos(urgent) {
     const p = packPrice(k, mult), dl = daysLeft(k), m = S.market[k];
     const trend = m > 1.1 ? `<span class="bad">▲ ${tr('caro')}</span>` : m < 0.92 ? `<span class="good">▼ ${tr('barato')}</span>` : '';
     const exp = dl === null ? '' : dl === 0 ? ` · <span class="bad">${tr('una parte se vence esta noche')}</span>` : ' · ' + tr('lo más viejo vence en {n} día(s)', { n: dl });
-    const usedY = (S.lastUse[k] ? ' · ' + tr('ayer usaste {n}', { n: S.lastUse[k] }) : '') + (S.lastMiss[k] ? ` <span class="bad">(${tr('faltaron {n}', { n: S.lastMiss[k] })})</span>` : '');
+    const usedY = (FC.use[k] ? ' · ' + tr('hoy se estiman {n}', { n: FC.use[k] }) : '') + (S.lastUse[k] ? ' · ' + tr('ayer usaste {n}', { n: S.lastUse[k] }) : '') + (S.lastMiss[k] ? ` <span class="bad">(${tr('faltaron {n}', { n: S.lastMiss[k] })})</span>` : '');
     h += `<div class="row"><div class="grow">${tr(ING[k].n)}: <b class="${need.has(k) && q < 10 ? 'bad' : ''}">${q}</b>
       <span class="muted">(${tr('dura {n} día(s)', { n: shelfLife(k) })}${exp}${usedY})</span><br><span class="muted">${tr('{p} cada 10', { p: fmt(p) })}</span> ${trend}</div>
       <div class="btns">${btn('ing', k + ':10', '+10', S.cash < p || space < 10)}${btn('ing', k + ':50', `+50 (${fmt(p * 5)})`, S.cash < p * 5 || space < 50)}</div></div>`;

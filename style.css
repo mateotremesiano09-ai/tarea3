@@ -299,3 +299,8 @@ body.editing #hud, body.editing #stage, body.editing #editbar { width: min(100%,
   #editbar { width: 100%; }
   body.editing #hud, body.editing #stage { width: 100%; }
 }
+
+/* ---------- Diálogos de la campaña ---------- */
+.mbox .portrait { float: left; width: 64px; height: 64px; image-rendering: pixelated; border: 3px solid var(--border); margin: 0 12px 6px 0; }
+.mbox .talk { font-size: 15px; line-height: 1.5; min-height: 64px; }
+.mbtns { clear: both; }

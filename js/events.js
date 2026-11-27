@@ -151,8 +151,8 @@ function goMorning() {
   buildRuntime();
   renderPanel();
   if (S.rival && S.rival.fresh) toast('🍕 ' + tr('Abrió "{n}" a dos cuadras. Hay competencia.', { n: S.rival.name }));
-  if (S.mode === 'campaign' && typeof chapterMorning === 'function') chapterMorning();
-  hint('welcome');
+  const talking = S.mode === 'campaign' && typeof chapterMorning === 'function' && chapterMorning();
+  if (!talking) hint('welcome');
 }
 function openShop() {
   const mk = MARKETING[S.marketing];
