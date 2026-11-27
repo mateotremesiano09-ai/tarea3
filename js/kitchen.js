@@ -89,6 +89,8 @@ function phoneOrder() {
   const type = pickType(hourNow()), ch = chooseRecipe(type);
   if (!ch) return;                                      // nada del menú le gusta: no llama
   const id = ch.id, rec = getRecipe(id);
+  // cocina saturada: el teléfono suena y se le dice que no (mejor que aceptarlo y cancelarlo tarde)
+  if (R.orders.filter(o => !o.cancel).length >= S.ovens * 3) { R.st.lostFull++; return; }
   if (!hasStock(id)) { noteMiss(id); R.st.delivLost++; repSample(0.2); return; }
   const willing = willingness(id, ch.a, type, false);
   if (rec.price > willing) return;                      // le pareció caro: no llama

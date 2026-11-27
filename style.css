@@ -268,7 +268,8 @@ input[type=checkbox] { accent-color: var(--gold); width: 16px; height: 16px; ver
   #panel, #modal { position: fixed; inset: 0; border: 3px solid var(--border); }
   #panel { padding-top: 10px; }
   #hint { position: fixed; bottom: 0; left: 0; right: 0; }
-  #toast { position: fixed; top: auto; bottom: 16px; }
+  #toast { position: fixed; top: auto; bottom: 96px; }   /* por encima del botón principal del panel */
+  #toast div { font-size: 12px; padding: 4px 10px; opacity: .95; }
 }
 @media (pointer: coarse) {
   button { min-height: 36px; min-width: 36px; }
