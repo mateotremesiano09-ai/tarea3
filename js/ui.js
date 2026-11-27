@@ -266,6 +266,7 @@ function updateHud() {
   if (!S) return;
   const day = phase === 'day' && !!R;
   const show = gameActive && phase !== 'title' && phase !== 'help' && phase !== 'modes' && phase !== 'demoEnd';
+  document.body.classList.toggle('nogame', !show);   // sin partida no tiene sentido pausa, velocidad, 🔥 ni 📦
   $('hDay').textContent = show ? tr('Día {d}', { d: S.day }) + ' ' + tr(weekday(S.day).s) : 'Pizzería Pixel';
   $('hClock').textContent = !show ? '' : day ? (R.closing ? '23:00 🔒' : clockStr(R.t)) : '🌅 ' + tr('Mañana');
   $('hWeather').textContent = show ? curWeather().n.split(' ')[0] : '';
