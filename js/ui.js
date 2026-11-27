@@ -48,6 +48,8 @@ function applyStaticTexts() {
 const langButtons = () => `<div class="center lang">${btn('lang', 'es', '🇺🇾 Español', false, LANG === 'es' ? 'on' : '')}${btn('lang', 'en', '🇬🇧 English', false, LANG === 'en' ? 'on' : '')}</div>`;
 
 function renderPanel() {
+  // la barra del editor solo vive mientras el editor está abierto (p. ej. al importar o empezar otra partida)
+  if (overlay !== 'edit' && !$('editbar').classList.contains('hidden')) renderEditBar();
   if ((phase === 'day' && !overlay) || overlay === 'edit') { hidePanel(); updateHud(); return; }
   let h = '';
   if (overlay === 'options' || phase === 'options') h = screenOptions();
@@ -56,6 +58,7 @@ function renderPanel() {
   else if (phase === 'help') h = screenHelp();
   else if (phase === 'modes' && typeof screenModes === 'function') h = screenModes();
   else if (phase === 'chapter' && typeof screenChapterEnd === 'function') h = screenChapterEnd();
+  else if (phase === 'demoEnd' && typeof screenDemoEnd === 'function') h = screenDemoEnd();
   else if (phase === 'morning') h = screenMorning();
   else if (phase === 'report') h = screenReport();
   else if (phase === 'win') h = screenWin();
@@ -75,7 +78,7 @@ function screenTitle() {
   const s = loadSave();
   const where = s ? (s.mode === 'campaign' && typeof chapterName === 'function' ? chapterName(s.chapter) + ' · ' : '') + tr('día {d}', { d: s.day }) + ' · ' + fmt(s.cash) : '';
   return `<h1>🍕 PIZZERÍA PIXEL 🍕</h1>
-    <p class="center gold">${tr('Una pizzería de barrio rioplatense')}</p>
+    <p class="center gold">${tr('Una pizzería de barrio rioplatense')}${DEMO ? ' · <b>DEMO</b>' : ''}</p>
     <p class="center muted">${tr('Heredaste un localcito con un horno viejo y $300.')}<br>${tr('Convertilo en la mejor pizzería de la ciudad.')}</p>
     <div class="menu-btns">
       ${s ? btn('continue', '', `▶ ${tr('Continuar')} (${where})`, false, 'big') : ''}
@@ -238,7 +241,7 @@ function closeHint() {
 function updateHud() {
   if (!S) return;
   const day = phase === 'day' && !!R;
-  const show = gameActive && phase !== 'title' && phase !== 'help' && phase !== 'modes';
+  const show = gameActive && phase !== 'title' && phase !== 'help' && phase !== 'modes' && phase !== 'demoEnd';
   $('hDay').textContent = show ? tr('Día {d}', { d: S.day }) : 'Pizzería Pixel';
   $('hClock').textContent = !show ? '' : day ? (R.closing ? '23:00 🔒' : clockStr(R.t)) : '🌅 ' + tr('Mañana');
   $('hWeather').textContent = show ? curWeather().n.split(' ')[0] : '';

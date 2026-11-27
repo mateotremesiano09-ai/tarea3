@@ -269,10 +269,10 @@ function regularReward(reg) {
 function screenModes() {
   const p = campProgress();
   const cards = CHAPTERS.map((ch, i) => {
-    const locked = i > p.unlocked, st = p.stars[ch.id] || 0;
+    const demoLock = DEMO && i >= DEMO_CHAPTERS, locked = i > p.unlocked || demoLock, st = p.stars[ch.id] || 0;
     return `<div class="row${locked ? ' dim' : ''}"><div class="grow"><b>${locked ? '🔒 ' : ''}${chapterName(i)}</b> <span class="gold">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span><br>
       <span class="muted">${tr(ch.barrio)} · ${tr('{d} días', { d: ch.days })} · ${ch.goals.map(g => goalText(g).replace(/ \(.*\)$/, '')).join(' · ')}</span></div>
-      ${btn('playChapter', i, locked ? tr('Bloqueado') : tr('Jugar'), locked, locked ? '' : 'on')}</div>`;
+      ${btn('playChapter', i, demoLock ? tr('Juego completo') : locked ? tr('Bloqueado') : tr('Jugar'), locked, locked ? '' : 'on')}</div>`;
   }).join('');
   return `<h2>📖 ${tr('Campaña')}</h2>
     <p class="muted">${tr('Cinco barrios de Montevideo, cada uno con su público y sus objetivos. Terminá rápido para ganar más estrellas.')}</p>
@@ -296,11 +296,19 @@ function screenChapterEnd() {
       <div class="card">${goalList()}</div>
       <div class="menu-btns">${btn('chapterRetry', '', '↻ ' + tr('Reintentar capítulo'), false, 'big')}${btn('title', '', tr('Menú principal'))}</div>`;
 }
+// Fin de la demo: invita a sumar el juego a la lista de deseos
+function screenDemoEnd() {
+  return `<h1>🍕 ${tr('¡Gracias por jugar la demo!')}</h1>
+    <p class="center">${tr('En el juego completo te esperan los 5 barrios de la campaña, el modo libre sin límite, sucursales, delivery y todos los logros.')}</p>
+    ${S ? `<p class="center muted">${tr('Vendiste {n} pizzas y llegaste a {r}★.', { n: S.sold, r: S.rep.toFixed(1) })}</p>` : ''}
+    <div class="menu-btns">${STORE_URL ? `<a class="btnlink" href="${esc(STORE_URL)}" target="_blank" rel="noopener">⭐ ${tr('Agregalo a tu lista de deseos')}</a>` : `<p class="center gold">⭐ ${tr('Agregalo a tu lista de deseos en la tienda')}</p>`}
+      ${btn('title', '', tr('Menú principal'))}</div>`;
+}
 // Acciones de la campaña (las llama act())
 function campaignAct(a, v) {
-  if (a === 'playChapter') { const i = Number(v); if (i <= campProgress().unlocked) confirmNew(() => newGameStart('campaign', i)); return true; }
+  if (a === 'playChapter') { const i = Number(v); if (i <= campProgress().unlocked && !(DEMO && i >= DEMO_CHAPTERS)) confirmNew(() => newGameStart('campaign', i)); return true; }
   if (a === 'playFree') { confirmNew(() => newGameStart('free')); return true; }
-  if (a === 'chapterNext') { newGameStart('campaign', S.chapter + 1); return true; }
+  if (a === 'chapterNext') { if (DEMO && S.chapter + 1 >= DEMO_CHAPTERS) { phase = 'demoEnd'; renderPanel(); } else newGameStart('campaign', S.chapter + 1); return true; }
   if (a === 'chapterRetry') { newGameStart('campaign', S.chapter); return true; }
   return false;
 }

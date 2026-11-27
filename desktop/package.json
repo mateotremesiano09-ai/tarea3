@@ -1,0 +1,19 @@
+{
+  "name": "pizzeria-pixel",
+  "productName": "Pizzeria Pixel",
+  "version": "1.0.0",
+  "description": "Tycoon de pizzería de barrio en pixel art",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "copy": "node copy-game.js",
+    "start": "npm run copy && electron .",
+    "pack": "npm run copy && electron-packager . \"Pizzeria Pixel\" --out=dist --overwrite --asar --ignore=\"^/dist\" --ignore=\"^/copy-game\\.js$\"",
+    "pack:win": "npm run copy && electron-packager . \"Pizzeria Pixel\" --platform=win32 --arch=x64 --out=dist --overwrite --asar --ignore=\"^/dist\"",
+    "pack:linux": "npm run copy && electron-packager . \"Pizzeria Pixel\" --platform=linux --arch=x64 --out=dist --overwrite --asar --ignore=\"^/dist\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^45.0.0"
+  }
+}

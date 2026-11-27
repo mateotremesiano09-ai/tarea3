@@ -85,4 +85,10 @@ LANGS.en = Object.assign(LANGS.en || {}, {
   'Noche de clásico': `Derby night`, 'La Blanqueada': `La Blanqueada`,
   'La guerra de las pizzas': `The pizza war`, 'Ciudad Vieja': `Old Town`,
   'Fugazzeta de Doña Rosa': `Doña Rosa's Fugazzeta`,
+  'Juego completo': `Full game`,
+  '¡Gracias por jugar la demo!': `Thanks for playing the demo!`,
+  'En el juego completo te esperan los 5 barrios de la campaña, el modo libre sin límite, sucursales, delivery y todos los logros.': `The full game has all 5 campaign neighborhoods, unlimited free mode, branches, delivery and every achievement.`,
+  'Vendiste {n} pizzas y llegaste a {r}★.': `You sold {n} pizzas and reached {r}★.`,
+  'Agregalo a tu lista de deseos': `Add it to your wishlist`,
+  'Agregalo a tu lista de deseos en la tienda': `Add it to your wishlist on the store`,
 });

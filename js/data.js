@@ -13,6 +13,14 @@ const CFG_KEY = 'pizzeriaPixel_cfg';
 const SAVE_VERSION = 3;
 const GOAL_CASH = 5000, GOAL_REP = 4;
 
+// Versión demo: capítulos 1-2 de la campaña y 7 días de modo libre.
+// Para publicar la demo poné DEMO_BUILD = true (o abrí el juego con ?demo para probarla).
+const DEMO_BUILD = false;
+const DEMO = DEMO_BUILD || /[?&]demo\b/.test(location.search);
+const DEMO_CHAPTERS = 2, DEMO_DAYS = 7;
+const STORE_URL = '';   // link a la página de la tienda (Steam/itch) para el botón "lista de deseos"
+
+
 const QUEUE_MAX = 9, OVEN_SLOTS = 2;
 const MAX_COOKS = 4, MAX_WAITERS = 2, MAX_MOTOS = 2, MAX_BRANCHES = 3;
 const MENU_MAX = 6, MAX_TOPS = 3;       // recetas en el menú · ingredientes extra por receta propia

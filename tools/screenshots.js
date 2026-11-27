@@ -1,0 +1,116 @@
+'use strict';
+/* =========================================================
+   Genera capturas 1920x1080 para la tienda (Steam, itch.io).
+   Uso:  node tools/screenshots.js
+   Requiere Playwright (npm i -D playwright && npx playwright install chromium).
+   Las capturas quedan en marketing/screenshots/.
+   ========================================================= */
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+
+const ROOT = path.join(__dirname, '..');
+const OUT = path.join(ROOT, 'marketing', 'screenshots');
+const URL = lang => 'file://' + path.join(ROOT, 'index.html') + '?debug&lang=' + lang;
+
+// Cada escena prepara el juego dentro de la página y devuelve; después se saca la foto
+const SCENES = [
+  {
+    file: '01-dia-lleno.png', lang: 'es',
+    setup: () => {
+      CFG.tutorial = false; CFG.muted = true;
+      newGameStart('campaign', 2);
+      while (modal) modalEl.querySelector('button').click();
+      S.regulars = { jenny: 99 };   // sin diálogos de recompensa en medio de la foto
+      S.cash = 9000; S.wood = true; S.decor = 2; S.waiters = 1;
+      for (const t of ['rocola', 'bebidas', 'farol', 'planta', 'planta']) { const it = autoPlace(t); if (it) S.layout.push(it); }
+      for (const k of TOPS) if (!S.ings.includes(k)) S.ings.push(k);
+      DRAFT.tops = ['palmitos', 'rucula']; DRAFT.name = 'La Rambla'; act('createRecipe');
+      for (const k in ING) S.stock[k] = [{ q: 60, age: 0 }];
+      S.fridge = 2; S.weather = 'sol';
+      act('open');
+      for (let i = 0; i < 1100; i++) { while (modal) modalEl.querySelector('button').click(); update(0.05); }
+      speed = 0; closeHint();
+    },
+  },
+  {
+    file: '02-noche-con-lluvia.png', lang: 'es',
+    setup: () => {
+      speed = 1; S.weather = 'lluvia';
+      for (let i = 0; i < 900; i++) { while (modal) modalEl.querySelector('button').click(); if (phase !== 'day') break; update(0.05); }
+      speed = 0; closeHint();
+    },
+  },
+  {
+    file: '03-creador-de-recetas.png', lang: 'es',
+    setup: () => {
+      CFG.tutorial = false; CFG.muted = true;
+      newGameStart('free');
+      S.cash = 3000; act('learn', 'fuga'); act('learn', 'pepe');
+      for (const k of ['panceta', 'anana', 'rucula', 'palmitos']) S.ings.push(k);
+      DRAFT.tops = ['anana', 'jamon']; DRAFT.name = 'La Polémica';
+      tab = 'menu'; renderPanel(); closeHint();
+      panel.scrollTop = panel.scrollHeight;
+    },
+  },
+  {
+    file: '04-editor-del-salon.png', lang: 'es',
+    setup: () => {
+      CFG.tutorial = false; CFG.muted = true;
+      newGameStart('free');
+      S.cash = 5000; S.area = 2;
+      for (const t of ['mesa', 'mesa', 'rocola', 'tele', 'planta']) { const it = autoPlace(t); if (it) S.layout.push(it); }
+      buildRuntime(); openEditor(); closeHint();
+      ED.tool = 'bebidas'; ED.hover = { c: 14, r: 11 }; renderEditBar();
+    },
+  },
+  {
+    file: '05-don-pepino.png', lang: 'es',
+    setup: () => {
+      CFG.tutorial = false; CFG.muted = true;
+      newGameStart('campaign', 4);
+    },
+    wait: 400, keepModal: true,
+  },
+  {
+    file: '06-english.png', lang: 'en',
+    setup: () => {
+      CFG.tutorial = false; CFG.muted = true;
+      newGameStart('campaign', 3);
+      while (modal) modalEl.querySelector('button').click();
+      S.regulars = { cacho: 99 };
+      S.event = 'partido'; S.wood = true;
+      for (const t of ['tele', 'planta', 'farol']) { const it = autoPlace(t); if (it) S.layout.push(it); }
+      for (const k in ING) S.stock[k] = [{ q: 60, age: 0 }];
+      S.fridge = 2;
+      act('open');
+      for (let i = 0; i < 1500; i++) { while (modal) modalEl.querySelector('button').click(); update(0.05); }
+      speed = 0; closeHint();
+    },
+  },
+];
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch();
+  const errors = [];
+  let page = null, lang = null;
+  for (const sc of SCENES) {
+    if (sc.lang !== lang) {
+      if (page) await page.close();
+      page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+      page.on('pageerror', e => errors.push(sc.file + ': ' + e.message));
+      await page.goto(URL(sc.lang));
+      await page.waitForTimeout(300);
+      lang = sc.lang;
+    }
+    await page.evaluate(sc.setup);
+    await page.waitForTimeout(sc.wait || 250);
+    // foto limpia: sin avisos flotantes (los diálogos de la escena de Don Pepino se dejan a propósito)
+    await page.evaluate(keep => { toastBox.innerHTML = ''; if (!keep) while (modal) modalEl.querySelector('button').click(); }, !!sc.keepModal);
+    await page.screenshot({ path: path.join(OUT, sc.file) });
+    console.log('✔', sc.file);
+  }
+  await browser.close();
+  if (errors.length) { console.error('Errores:', errors); process.exit(1); }
+})();

@@ -65,6 +65,7 @@ function openUrgent() {
   renderPanel();
 }
 function openOptions() {
+  if (overlay === 'edit') closeEditor();
   if (phase === 'day') {
     if (modal || overlay) return;
     optPrevPaused = paused;

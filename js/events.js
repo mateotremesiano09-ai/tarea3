@@ -218,6 +218,14 @@ function endDay() {
     const res = campaignDayEnd(lastReport);
     if (res) { S.chapterDone = res; save(); phase = 'chapter'; renderPanel(); if (res === 'win') SFX.fanfare(); else SFX.bad(); return; }
   }
+  // Demo: el modo libre termina después de DEMO_DAYS días
+  if (DEMO && S.mode === 'free' && S.day >= DEMO_DAYS) {
+    phase = 'demoEnd';
+    gameActive = false;
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nada */ }
+    renderPanel();
+    return;
+  }
   S.day++;
   rollMorning();
   save();
