@@ -3,14 +3,17 @@
    Sprites (pizzas, hornos, personas, motos) y composición
    ========================================================= */
 
+// Pizza de 7x7: los puntitos son los ingredientes de la receta
+const PIZZA_SPOTS = [[2, 2], [4, 4], [4, 2], [2, 4], [3, 3], [3, 1], [1, 3], [5, 3]];
 function drawPizza(x, y, id) {
-  const crust = '#d68910', ch = '#f7dc6f', p = PZ[id] || PZ.muzza;
+  const crust = '#d68910', ch = '#f7dc6f', p = getRecipe(id);
   r(x + 2, y, 3, 1, crust); r(x + 1, y + 1, 5, 1, crust); r(x, y + 2, 7, 3, crust); r(x + 1, y + 5, 5, 1, crust); r(x + 2, y + 6, 3, 1, crust);
   r(x + 2, y + 1, 3, 1, ch); r(x + 1, y + 2, 5, 3, ch); r(x + 2, y + 5, 3, 1, ch);
-  if (p.ing.salsa) r(x + 3, y + 3, 1, 1, '#e67e22');
-  const spots = [[2, 2], [4, 4], [4, 2], [2, 4], [3, 3], [3, 1]];
-  p.tops.forEach((c, i) => {
-    const a = spots[(i * 2) % spots.length], b = spots[(i * 2 + 1) % spots.length];
+  if (p.ing.salsa) { r(x + 3, y + 3, 1, 1, '#e67e22'); r(x + 2, y + 1, 1, 1, '#e67e22'); }
+  const cols = [];
+  recTops(p).forEach(k => ING[k].c.forEach(c => cols.push(c)));
+  cols.slice(0, 4).forEach((c, i) => {
+    const a = PIZZA_SPOTS[(i * 2) % PIZZA_SPOTS.length], b = PIZZA_SPOTS[(i * 2 + 1) % PIZZA_SPOTS.length];
     r(x + a[0], y + a[1], 1, 1, c); r(x + b[0], y + b[1], 1, 1, c);
   });
 }
@@ -88,10 +91,22 @@ function drawCustomer(c) {
   r(x - 3, y - 15, 6, 5, L.skin);
   r(x - 3, y - 16, 6, 2, L.hair);
   if (L.long) { r(x - 4, y - 15, 1, 5, L.hair); r(x + 3, y - 15, 1, 5, L.hair); }
-  if (c.type === 'vip') r(x - 3, y - 13, 6, 1, '#111');
+  if (c.kind === 'vip') r(x - 3, y - 13, 6, 1, '#111');
   else { r(x - 2, y - 13, 1, 1, '#000'); r(x + 1, y - 13, 1, 1, '#000'); }
   if (c.bubble === 'angry') r(x - 1, y - 11, 2, 1, '#000');
-  if (c.type === 'critic') { r(x - 4, y - 18, 8, 2, '#111'); r(x - 2, y - 19, 4, 1, '#111'); r(x - 2, y - 9, 4, 1, '#f7c548'); }
+  // Accesorio según el tipo de cliente: así se ve de un vistazo quién está en la fila
+  const ct = c.ctype;
+  if (ct === 'estudiante') { r(x - 6, y - 10, 2, 5, '#e17055'); r(x - 5, y - 11, 1, 1, '#e17055'); }
+  else if (ct === 'oficinista') r(x - 1, y - 10, 2, 4, '#2d3436');
+  else if (ct === 'jubilado') { r(x - 3, y - 13, 2, 1, '#636e72'); r(x + 1, y - 13, 2, 1, '#636e72'); if (!sitting) r(x + 5, y - 8, 1, 8, '#6d4c41'); }
+  else if (ct === 'turista') { r(x - 5, y - 17, 10, 1, '#f5f6fa'); r(x - 3, y - 19, 6, 2, '#f5f6fa'); r(x + 1, y - 9, 3, 2, '#2d3436'); }
+  else if (ct === 'hincha') { r(x - 4, y - 11, 8, 2, '#f5f6fa'); r(x + 2, y - 11, 2, 4, '#f5f6fa'); }
+  else if (ct === 'familia' && c.id % 3 === 0 && !sitting) {   // a veces viene con un nene
+    r(x + 6, y - 7, 4, 4, '#e84393'); r(x + 6, y - 10, 4, 3, L.skin); r(x + 6, y - 11, 4, 1, L.hair);
+    r(x + 6, y - 3, 1, 3, L.pants); r(x + 9, y - 3, 1, 3, L.pants);
+  }
+  if (c.kind === 'critic') { r(x - 4, y - 18, 8, 2, '#111'); r(x - 2, y - 19, 4, 1, '#111'); r(x - 2, y - 9, 4, 1, '#f7c548'); }
+  if (c.reg && canTouch(c)) { const nm = tr(c.reg.short); ptext(nm, x - Math.floor(textW(nm) / 2), y - 29, '#f7c548'); }
   if (c.box) { r(x + 2, y - 9, 8, 3, '#efebe9'); r(x + 2, y - 9, 8, 1, '#c0392b'); }
   if (canTouch(c)) {
     const p = clamp(c.pat / c.maxPat, 0, 1);
@@ -162,17 +177,17 @@ function drawHover(hv) {
     if (!canTouch(c)) return;
     const x = Math.round(c.x), y = Math.round(c.y);
     bracket(x - 7, y - 24, x + 6, y + 1, col);
-    const label = R.faina > 0 ? 'ESPERA' : 'FAINA';
+    const label = R.faina > 0 ? tr('ESPERA') : tr('FAINA');
     ptext(label, x - Math.floor(textW(label) / 2), y + 3, col);
   } else if (hv.kind === 'table') {
-    if (!tableDirty(hv.t)) return;
-    const p = tablePos(hv.t);
-    bracket(p.x - 17, p.y - 9, p.x + 16, p.y + 10, col);
-    ptext('LIMPIAR', p.x - 13, p.y + 12, col);
+    if (!R.tables[hv.t] || !tableDirty(hv.t)) return;
+    const tb = R.tables[hv.t], label = tr('LIMPIAR');
+    bracket(tb.px - 17, tb.py - 9, tb.px + 16, tb.py + 10, col);
+    ptext(label, tb.px - Math.floor(textW(label) / 2), tb.py + 12, col);
   } else if (hv.kind === 'cook') {
     const k = hv.k, x = Math.round(k.x);
     bracket(x - 7, COOK_Y - 24, x + 6, COOK_Y + 3, col);
-    const label = k.state === 'rest' ? 'DESCANSA' : k.rest ? 'SIGUE' : 'DESCANSO';
+    const label = k.state === 'rest' ? tr('DESCANSA') : k.rest ? tr('SIGUE') : tr('DESCANSO');
     ptext(label, x - Math.floor(textW(label) / 2), COOK_Y - 31, col);
   }
 }
@@ -187,11 +202,13 @@ function draw() {
   R.cooks.forEach(drawCook);
   drawCounter();
   const ents = [];
-  for (let t = 0; t < S.tables; t++) ents.push({ y: tablePos(t).y + 1, d: () => drawTable(t) });
+  R.tables.forEach((tb, ti) => ents.push({ y: tb.py + 1, d: () => drawTable(ti) }));
+  for (const it of S.layout) if (it.t !== 'mesa') ents.push({ y: GY0 + (it.r + ITEMS[it.t].h) * TILE - 2, d: () => drawItem(it) });
   for (const c of R.customers) ents.push({ y: c.y + (c.state === 'eating' ? 3 : 0), d: () => drawCustomer(c) });
   for (const w of R.waiters) ents.push({ y: w.y, d: () => drawWaiter(w) });
   for (const m of R.motos) if (m.state !== 'away') ents.push({ y: motoPark(m.i).y, d: () => drawMoto(m) });
   ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
+  if (overlay === 'edit') { drawEditor(); return; }
   R.customers.forEach(drawBubble);
   drawFx();
   R.floats.forEach(f => ptext(f.txt, Math.round(f.x), Math.round(f.y), f.col));
@@ -200,16 +217,17 @@ function draw() {
   if (h >= 20) { cx.fillStyle = `rgba(20,10,60,${clamp((h - 20) / 3, 0, 1) * 0.18})`; cx.fillRect(0, 0, W, H); }
   if (day && R.powerCut > 0 && !S.wood) {
     cx.fillStyle = 'rgba(0,0,30,.4)'; cx.fillRect(150, 0, 170, 86);
-    ptext('SIN LUZ ' + Math.ceil(R.powerCut / HOUR_LEN * 60) + 'MIN', 212, 4, '#f7c548');
+    ptext(tr('SIN LUZ {m}MIN', { m: Math.ceil(R.powerCut / HOUR_LEN * 60) }), 212, 4, '#f7c548');
   }
   if (day && R.turbo > 0) {
     cx.fillStyle = `rgba(255,120,0,${0.25 + 0.15 * Math.sin(performance.now() / 70)})`;
     cx.fillRect(150, 0, 170, 2); cx.fillRect(150, 84, 170, 2); cx.fillRect(150, 0, 2, 86); cx.fillRect(318, 0, 2, 86);
-    ptext('A FULL!', 222, 4, '#ff9f43');
+    ptext(tr('A FULL!'), 222, 4, '#ff9f43');
   }
-  if (day && R.closing) { r(6, 92, 26, 7, '#2d3436'); ptext('CERRADO', 7, 93, '#e74c3c', null); }
+  if (day && R.closing) { const cl = tr('CERRADO'); r(6, 92, textW(cl) + 3, 7, '#2d3436'); ptext(cl, 7, 93, '#e74c3c', null); }
   if (day && paused && !modal && !overlay && !hintOpen) {
+    const pz = tr('PAUSA');
     cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fillRect(0, 0, W, H);
-    ptext('PAUSA', Math.round((W - textW('PAUSA', 3)) / 2), 80, '#f7c548', '#000', 3);
+    ptext(pz, Math.round((W - textW(pz, 3)) / 2), 80, '#f7c548', '#000', 3);
   }
 }

@@ -1,36 +1,29 @@
 'use strict';
 /* =========================================================
-   Simulación del salón: layout, clientes, mesas e interacción
+   Simulación del salón: clientes, demanda, mesas e interacción
    ========================================================= */
 
-// ---------- Layout (coordenadas del canvas 320x180) ----------
 const COOK_Y = 82, QUEUE_Y = 112, LANE_Y = 123;
 const ovenX = i => 178 + i * 35;
 const cookHome = i => 174 + i * 40;
 const queueSlot = i => ({ x: 166 - i * 13, y: QUEUE_Y });
-const tablePos = t => ({ x: 24 + (t % 4) * 36, y: 141 + Math.floor(t / 4) * 27 });
-// Cada mesa tiene 2 sillas. ax = pasillo por el que se llega sin atravesar muebles.
-function seatPos(s) {
-  const t = tablePos(s >> 1), side = s & 1 ? 1 : -1;
-  return { x: t.x + side * 13, y: t.y + 4, ax: t.x + side * 18 };
-}
-const waiterHome = i => ({ x: 180 + i * 10, y: 130 });
+const waiterHome = i => ({ x: 180 + i * 10, y: 132 });
 const motoPark = i => ({ x: 290, y: 160 + i * 13 });
 
 function buildRuntime() {
   R = {
     t: 0, customers: [], queue: [], orders: [], delivOrders: [], deliv: [], floats: [], fx: [],
-    cooks: [], ovens: [], seats: [], waiters: [], motos: [], tableClaim: [],
+    cooks: [], ovens: [], tables: [], seats: [], tableClaim: [], waiters: [], motos: [],
     closing: false, extra: 0, forced: false, id: 0,
     st: {
-      served: 0, lostWait: 0, lostPrice: 0, lostStock: 0, lostFull: 0, lostClosed: 0,
-      revenue: 0, tips: 0, refunds: 0, deliv: 0, delivLost: 0, fainas: 0, bulkPay: 0, extraCost: 0, events: [],
+      served: 0, lostWait: 0, lostPrice: 0, lostStock: 0, lostMenu: 0, lostFull: 0, lostClosed: 0,
+      revenue: 0, tips: 0, drinks: 0, refunds: 0, deliv: 0, delivLost: 0, fainas: 0, bulkPay: 0, extraCost: 0,
+      types: {}, events: [],
     },
     criticAt: -1, criticSpawned: false, midAt: -1, midDone: false,
     faina: 0, turbo: 0, turboCd: 0, powerCut: 0, boost: 1, phoneT: 0, bulk: null, hover: null,
   };
-  for (let i = 0; i < S.tables * 2; i++) R.seats.push({ occ: null, dirty: false });
-  for (let t = 0; t < S.tables; t++) R.tableClaim.push(null);
+  buildSalon();
   S.staff.forEach((c, i) => R.cooks.push({
     c, x: cookHome(i), home: cookHome(i), state: 'idle', t: 0, order: null, oven: null,
     anim: Math.random() * 10, energy: 100, rest: false,
@@ -42,8 +35,8 @@ function buildRuntime() {
 
 // ---------- Tiempo y demanda ----------
 const hourNow = () => OPEN_H + R.t / HOUR_LEN;
-function clockStr(t) {
-  const h = OPEN_H + t / HOUR_LEN;
+function clockStr(time) {
+  const h = OPEN_H + time / HOUR_LEN;
   return String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor((h % 1) * 6) * 10).padStart(2, '0');
 }
 function peak(h) {
@@ -52,24 +45,36 @@ function peak(h) {
   if (h >= 15 && h < 18) return 0.6;
   return 1;
 }
-function rivalMult() { return S.rival ? clamp(1 + (S.rep - S.rival.rep) * 0.1, 0.7, 1.2) : 1; }
+const rivalMult = () => (S.rival ? clamp(1 + (S.rep - S.rival.rep) * 0.1, 0.7, 1.2) : 1);
+const ambBonus = (per, max) => Math.min(max, ambiance() * per);
+const tvMatch = () => S.event === 'partido' && hasItem('tele');
 function flowPerHour(h) {
   const ev = curEvent();
-  return 3.2 * (0.4 + S.rep / 4) * (1 + S.decor * 0.12) * (1 + S.tables * 0.02) * MARKETING[S.marketing].mult
-    * curWeather().flow * ((ev && ev.flow) || 1) * rivalMult() * R.boost * peak(h);
+  return 3.2 * (0.4 + S.rep / 4) * (1 + S.decor * 0.12) * (1 + tablesCount() * 0.02) * (1 + ambBonus(0.03, 0.3))
+    * MARKETING[S.marketing].mult * curWeather().flow * ((ev && ev.flow) || 1) * (tvMatch() ? 1.2 : 1)
+    * rivalMult() * R.boost * chapterMod('flow') * peak(h);
 }
 function delivPerHour(h) {
   if (!S.delivery || !S.motos) return 0;
   const ev = curEvent();
   return 0.9 * (0.4 + S.rep / 4) * MARKETING[S.marketing].mult * curWeather().deliv * ((ev && ev.deliv) || 1) * rivalMult() * peak(h);
 }
-function chooseRecipe() {
-  const ev = curEvent();
-  return S.unlocked[wpickIdx(S.unlocked.map(id => PZ[id].pop * (S.trend === id ? 2.5 : 1) * (ev && ev.fav === id ? 3 : 1)))];
+// Qué tipo de cliente llega según la hora, la noticia del día (y el barrio en la campaña)
+function pickType(h) {
+  const base = MIX.find(m => h < m.to) || MIX[MIX.length - 1];
+  const ev = curEvent(), keys = Object.keys(CTYPES);
+  return keys[wpickIdx(keys.map(k => base.w[k] * ((ev && ev.mix && ev.mix[k]) || 1) * chapterMix(k)))];
 }
-function willingness(id, special) {
-  const ev = curEvent();
-  return PZ[id].base * rnd(0.9, 1.5) * (0.9 + S.rep * 0.05) * (S.trend === id ? 1.15 : 1) * ((ev && ev.will) || 1) * (special ? 1.1 : 1);
+// Elige del menú según los gustos del cliente. null = nada le gusta.
+function chooseRecipe(type) {
+  const opts = S.menu.map(m => ({ id: m.id, a: appeal(m, type) }));
+  if (Math.max(...opts.map(o => o.a)) < -0.3) return null;
+  return opts[wpickIdx(opts.map(o => Math.exp(clamp(o.a, -2, 2) * 0.9)))];
+}
+function willingness(id, a, type, special) {
+  const rec = getRecipe(id), ev = curEvent();
+  return suggested(rec) * rnd(0.9, 1.5) * (0.9 + S.rep * 0.05) * CTYPES[type].will * (1 + clamp(a, -0.5, 1.5) * 0.08)
+    * (S.trend && rec.ing[S.trend] ? 1.15 : 1) * ((ev && ev.will) || 1) * (special ? 1.1 : 1) * chapterMod('will');
 }
 
 // ---------- Reputación y dinero ----------
@@ -83,64 +88,76 @@ function cancelOrder(o) {
   if (o.paid) { S.cash -= o.price; R.st.revenue -= o.price; R.st.refunds += o.price; }
   return true;
 }
-function countSale(o) { S.totalSales += o.price; S.sold++; checkRank(); checkAch(); }
+function countSale(o) {
+  S.totalSales += o.price; S.sold++;
+  if (getRecipe(o.id).ing.anana) S.anana++;
+  checkRank(); checkAch();
+}
 function satisfaction(o, waitRatio, sits, remote = false) {
-  let s = 0.6 + (S.wood ? 0.15 : 0) + (o.willing - o.price) / o.willing * 0.6 - waitRatio * 0.5;
+  let s = 0.6 + (S.wood ? 0.15 : 0) + (o.willing - o.price) / o.willing * 0.6 - waitRatio * 0.5 + clamp(o.appeal || 0, -1, 1.5) * 0.06;
   if (!remote) {
     const dirty = R.seats.filter(x => x.dirty).length;
-    s += S.decor * 0.07 + (sits ? 0.05 : 0) - Math.min(0.15, dirty * 0.03) + (o.c && o.c.gift ? 0.05 : 0);
+    s += S.decor * 0.07 + ambBonus(0.02, 0.2) + (sits ? 0.05 : 0) - Math.min(0.15, dirty * 0.03) + (o.c && o.c.gift ? 0.05 : 0);
+    if (o.c && o.c.ctype === 'hincha' && tvMatch()) s += 0.1;
   }
   return clamp(s, 0, 1);
 }
 
 // ---------- Clientes ----------
-function makeLook(type) {
-  return {
-    skin: pick(SKIN), hair: pick(HAIR), pants: pick(PANTS), long: Math.random() < 0.4,
-    shirt: type === 'critic' ? '#111' : type === 'vip' ? '#ff6ec7' : pick(SHIRT),
-  };
+function makeLook(ctype, kind) {
+  const look = { skin: pick(SKIN), hair: pick(HAIR), pants: pick(PANTS), shirt: pick(SHIRT), long: Math.random() < 0.4 };
+  if (ctype === 'jubilado') look.hair = pick(['#dfe6e9', '#b2bec3', '#f5f6fa']);
+  if (ctype === 'oficinista') { look.shirt = pick(['#ecf0f1', '#dfe6e9', '#a4b0be']); look.pants = '#2d3436'; }
+  if (ctype === 'hincha') look.shirt = '#74b9ff';
+  if (kind === 'critic') look.shirt = '#111';
+  if (kind === 'vip') look.shirt = '#ff6ec7';
+  return look;
 }
-function spawnCustomer(type = 'normal', force = false) {
+function spawnCustomer(kind = 'normal', force = false, ctype = null) {
   if (!force && R.queue.length >= QUEUE_MAX) { R.st.lostFull++; return null; }
-  const patMult = (1 + S.decor * 0.1) * (curWeather().pat || 1) * (S.day <= 3 ? 1.25 : 1) * (type === 'critic' ? 0.8 : 1);
+  ctype = ctype || (kind === 'vip' ? 'turista' : pickType(hourNow()));
+  const patMult = CTYPES[ctype].pat * (1 + S.decor * 0.1) * (1 + ambBonus(0.025, 0.25)) * (curWeather().pat || 1)
+    * (S.day <= 3 ? 1.25 : 1) * (kind === 'critic' ? 0.8 : 1);
   const c = {
-    id: ++R.id, type, x: -12, y: QUEUE_Y, path: [], speed: rnd(28, 36), state: 'queue',
-    maxPat: 45 * patMult, pat: 0, look: makeLook(type), bubble: null, bubbleT: 0,
+    id: ++R.id, kind, ctype, x: -12, y: QUEUE_Y, path: [], speed: rnd(28, 36), state: 'queue',
+    maxPat: 45 * patMult, pat: 0, look: makeLook(ctype, kind), bubble: null, bubbleT: 0,
     seat: -1, frame: Math.random() * 10, box: false, order: null, gift: false, sat: 0,
   };
   c.pat = c.maxPat;
   R.customers.push(c);
   R.queue.push(c);
+  R.st.types[ctype] = (R.st.types[ctype] || 0) + 1;
   if (Math.random() < 0.5) SFX.bell();
   return c;
 }
-function say(c, b, t = 2) { c.bubble = b; c.bubbleT = t; }
+function say(c, b, time = 2) { c.bubble = b; c.bubbleT = time; }
 function floatText(x, y, txt, col) { R.floats.push({ x, y, txt, col, t: 1.4 }); }
 function addFx(x, y) { R.fx.push({ x, y, t: 0.8 }); }
 
 function exitPath(c) {
+  if (c.seat >= 0) return pathFromSeat(c.seat);
   const p = [];
-  if (c.seat >= 0) { const s = seatPos(c.seat); p.push({ x: s.ax, y: s.y }, { x: s.ax, y: LANE_Y }); }
-  else if (c.x > 6 && Math.abs(c.y - LANE_Y) > 1) p.push({ x: c.x, y: LANE_Y });
+  if (c.x > 6 && Math.abs(c.y - LANE_Y) > 1) p.push({ x: c.x, y: LANE_Y });
   if (c.x > 6) p.push({ x: 6, y: LANE_Y });
   p.push({ x: -14, y: QUEUE_Y + 2 });
   return p;
 }
 function verdict(c, sat) {
-  if (c.type === 'critic') {
+  if (c.kind === 'critic') {
     const ok = sat >= 0.7;
     bumpRep(ok ? 0.5 : -0.5);
-    toast(ok ? '🎩 ¡El crítico quedó encantado! +reputación' : '🎩 El crítico se fue disconforme. -reputación');
+    toast(ok ? '🎩 ' + tr('¡El crítico quedó encantado! +reputación') : '🎩 ' + tr('El crítico se fue disconforme. -reputación'));
     if (ok) { SFX.fanfare(); unlockAch('critico'); } else SFX.bad();
-    R.st.events.push(ok ? '🎩 Crítico contento' : '🎩 Crítico disconforme');
-  } else if (c.type === 'vip') {
+    R.st.events.push(ok ? '🎩 ' + tr('Crítico contento') : '🎩 ' + tr('Crítico disconforme'));
+  } else if (c.kind === 'vip') {
     const ok = sat >= 0.6;
     bumpRep(ok ? 0.4 : -0.4);
     if (ok) R.boost = 1.25;
-    toast(ok ? '📸 ¡La influencer te recomendó! Vienen más clientes.' : '📸 La influencer te dejó una mala reseña...');
+    toast(ok ? '📸 ' + tr('¡La influencer te recomendó! Vienen más clientes.') : '📸 ' + tr('La influencer te dejó una mala reseña...'));
     if (ok) SFX.fanfare(); else SFX.bad();
-    R.st.events.push(ok ? '📸 Influencer feliz' : '📸 Influencer enojada');
+    R.st.events.push(ok ? '📸 ' + tr('Influencer feliz') : '📸 ' + tr('Influencer enojada'));
   }
+  if (c.reg) regularVerdict(c, sat);
 }
 function leave(c, reason) {
   const qi = R.queue.indexOf(c);
@@ -151,30 +168,32 @@ function leave(c, reason) {
   if (reason === 'wait') { R.st.lostWait++; say(c, 'angry', 3); repSample(0); SFX.angry(); verdict(c, 0); }
   else if (reason === 'price') { R.st.lostPrice++; say(c, 'price', 3); repSample(0.45); verdict(c, 0.3); }
   else if (reason === 'stock') { R.st.lostStock++; say(c, 'stock', 3); repSample(0.25); SFX.angry(); verdict(c, 0.1); }
+  else if (reason === 'menu') { R.st.lostMenu++; say(c, 'meh', 3); repSample(0.35); verdict(c, 0.2); }
   else if (reason === 'closed') { R.st.lostClosed++; say(c, 'sleep', 3); }
 }
 function decide(c) {
-  let id = chooseRecipe();
-  if (!hasStock(id)) {
-    const alts = S.unlocked.filter(a => a !== id && hasStock(a));
-    noteMiss(id);
-    if (alts.length && Math.random() < 0.65) id = pick(alts);
+  let ch = c.reg ? regularChoice(c) : chooseRecipe(c.ctype);
+  if (!ch) return leave(c, 'menu');
+  if (!hasStock(ch.id)) {
+    noteMiss(ch.id);
+    const alts = S.menu.filter(m => m.id !== ch.id && hasStock(m.id)).map(m => ({ id: m.id, a: appeal(m, c.ctype) })).filter(o => o.a > -0.3);
+    if (alts.length && Math.random() < 0.65) ch = alts[wpickIdx(alts.map(o => Math.exp(clamp(o.a, -2, 2) * 0.9)))];
     else return leave(c, 'stock');
   }
-  const willing = willingness(id, c.type !== 'normal');
-  const price = S.prices[id];
+  const willing = willingness(ch.id, ch.a, c.ctype, c.kind !== 'normal');
+  const price = getRecipe(ch.id).price;
   if (price > willing) return leave(c, 'price');
-  consume(id);
+  consume(ch.id);
   pay(price, 166, 96);
-  const o = { c, id, price, willing, kind: 'walk', paid: true, state: 'queued', cancel: false, done: false, t0: R.t };
+  const o = { c, id: ch.id, price, willing, appeal: ch.a, kind: 'walk', paid: true, state: 'queued', cancel: false, done: false, t0: R.t };
   c.order = o;
-  if (c.type === 'vip') R.orders.unshift(o); else R.orders.push(o);
+  if (c.kind === 'vip') R.orders.unshift(o); else R.orders.push(o);
   c.state = 'waiting';
   c.path = [{ x: 180, y: 117 }, { x: Math.round(rnd(196, 312)), y: Math.round(rnd(104, 117)) }];
-  say(c, { pizza: id }, 99);
+  say(c, { pizza: ch.id }, 99);
 }
 function freeSeat() {
-  const free = R.seats.map((s, i) => (!s.occ && !s.dirty ? i : -1)).filter(i => i >= 0);
+  const free = R.seats.map((s, i) => (!s.occ && !s.dirty && s.route ? i : -1)).filter(i => i >= 0);
   return free.length ? pick(free) : -1;
 }
 function serveWalk(o) {
@@ -193,15 +212,15 @@ function serveWalk(o) {
   if (sits) {
     R.seats[seat].occ = c;
     c.seat = seat; c.state = 'toTable'; c.eat = rnd(10, 16);
-    const p = seatPos(seat);
-    c.path = [{ x: c.x, y: LANE_Y }, { x: p.ax, y: LANE_Y }, { x: p.ax, y: p.y }, { x: p.x, y: p.y }];
+    c.path = pathToSeat(c, seat);
+    if (hasItem('bebidas')) { S.cash += 2; R.st.drinks += 2; floatText(R.seats[seat].x - 4, R.seats[seat].y - 24, '+$2', '#74b9ff'); }
     if (R.seats.length >= 8 && R.seats.every(x => x.occ)) unlockAch('lleno');
   } else {
     c.box = true; c.state = 'leaving'; c.path = exitPath(c);
   }
 }
 function finishMeal(c) {
-  const tip = c.sat > 0.55 ? Math.max(1, Math.round(c.order.price * 0.15 * c.sat)) : 0;
+  const tip = c.sat > 0.55 ? Math.max(1, Math.round(c.order.price * 0.15 * c.sat * CTYPES[c.ctype].tip)) : 0;
   if (tip) { S.cash += tip; R.st.tips += tip; floatText(c.x - 4, c.y - 22, '+$' + tip, '#2ecc71'); SFX.coin(); }
   const seat = R.seats[c.seat];
   seat.occ = null; seat.dirty = true;
@@ -251,12 +270,13 @@ function update(dt) {
   R.t += dt;
   const h = hourNow();
   if (!R.closing) {
-    if (R.t >= DAY_LEN) { R.closing = true; toast('🔒 Cerramos la puerta. Atendemos a los que quedan.'); }
+    if (R.t >= DAY_LEN) { R.closing = true; toast('🔒 ' + tr('Cerramos la puerta. Atendemos a los que quedan.')); }
     else {
       if (Math.random() < flowPerHour(h) / HOUR_LEN * dt) spawnCustomer();
       if (Math.random() < delivPerHour(h) / HOUR_LEN * dt) phoneOrder();
       if (R.criticAt >= 0 && !R.criticSpawned && R.t >= R.criticAt) { R.criticSpawned = true; spawnCustomer('critic', true); }
       if (R.midAt >= 0 && !R.midDone && R.t >= R.midAt) { R.midDone = true; triggerMidday(); }
+      maybeRegular();
     }
   } else R.extra += dt;
   R.faina = Math.max(0, R.faina - dt);
@@ -297,13 +317,13 @@ function forceClose() {
 }
 
 // ---------- Interacción con el mouse / dedo ----------
-const tableDirty = t => R.seats[t * 2].dirty || R.seats[t * 2 + 1].dirty;
-const dirtyTables = () => { let n = 0; for (let t = 0; t < S.tables; t++) if (tableDirty(t)) n++; return n; };
+const tableDirty = ti => R.tables[ti].seats.some(s => R.seats[s].dirty);
+const dirtyTables = () => R.tables.reduce((n, tb, ti) => n + (tableDirty(ti) ? 1 : 0), 0);
 const canTouch = c => c.state === 'queue' || c.state === 'ordering' || c.state === 'waiting';
 function entityAt(x, y) {
-  for (let t = 0; t < S.tables; t++) {
-    const p = tablePos(t);
-    if (tableDirty(t) && x >= p.x - 16 && x <= p.x + 16 && y >= p.y - 9 && y <= p.y + 10) return { kind: 'table', t };
+  for (let ti = 0; ti < R.tables.length; ti++) {
+    const tb = R.tables[ti];
+    if (tableDirty(ti) && x >= tb.px - 17 && x <= tb.px + 17 && y >= tb.py - 9 && y <= tb.py + 10) return { kind: 'table', t: ti };
   }
   const cs = R.customers.filter(canTouch).sort((a, b) => b.y - a.y);
   for (const c of cs) if (x >= c.x - 6 && x <= c.x + 6 && y >= c.y - 23 && y <= c.y + 1) return { kind: 'cust', c };
@@ -319,31 +339,29 @@ function clickAt(x, y) {
   else if (e.kind === 'cook') toggleRest(e.k);
 }
 function giveFaina(c) {
-  if (c.pat >= c.maxPat * 0.95) { floatText(c.x - 10, c.y - 28, 'TRANQUI', '#dfe6e9'); return; }
-  if (R.faina > 0) { floatText(c.x - 8, c.y - 28, 'ESPERA', '#dfe6e9'); SFX.bad(); return; }
-  if (stockQty('masa') < 1) { toast('🫓 No queda masa para hacer fainá.'); SFX.bad(); return; }
+  if (c.pat >= c.maxPat * 0.95) { floatText(c.x - 10, c.y - 28, tr('TRANQUI'), '#dfe6e9'); return; }
+  if (R.faina > 0) { floatText(c.x - 8, c.y - 28, tr('ESPERA'), '#dfe6e9'); SFX.bad(); return; }
+  if (stockQty('masa') < 1) { toast('🫓 ' + tr('No queda masa para hacer fainá.')); SFX.bad(); return; }
   useIng('masa', 1);
   c.pat = Math.min(c.maxPat, c.pat + c.maxPat * 0.4);
   c.gift = true;
   R.faina = FAINA_CD;
   R.st.fainas++;
   if (!c.bubble || !c.bubble.pizza) say(c, 'heart', 1.2);   // no tapar el globito con su pedido
-  floatText(c.x - 8, c.y - 30, 'FAINA', '#f7c548');
+  floatText(c.x - 8, c.y - 30, tr('FAINA'), '#f7c548');
   SFX.pop();
 }
-function cleanTable(t, byHand) {
-  if (!tableDirty(t)) return;
-  R.seats[t * 2].dirty = false;
-  R.seats[t * 2 + 1].dirty = false;
-  const p = tablePos(t);
-  addFx(p.x, p.y - 4);
+function cleanTable(ti, byHand) {
+  if (!tableDirty(ti)) return;
+  R.tables[ti].seats.forEach(s => { R.seats[s].dirty = false; });
+  addFx(R.tables[ti].px, R.tables[ti].py - 4);
   SFX.clean();
   if (byHand) { S.cleaned++; checkAch(); }
 }
 function toggleRest(k) {
   if (k.state === 'rest') return;
   k.rest = !k.rest;
-  floatText(k.x - 12, COOK_Y - 32, k.rest ? 'DESCANSO' : 'SIGUE', k.rest ? '#74b9ff' : '#dfe6e9');
+  floatText(k.x - 12, COOK_Y - 32, k.rest ? tr('DESCANSO') : tr('SIGUE'), k.rest ? '#74b9ff' : '#dfe6e9');
   SFX.pop();
 }
 function useTurbo() {
@@ -351,5 +369,12 @@ function useTurbo() {
   R.turbo = TURBO_LEN;
   R.turboCd = TURBO_CD;
   SFX.whoosh();
-  toast('🔥 ¡Cocina a full! (cansa a los cocineros)');
+  toast('🔥 ' + tr('¡Cocina a full! (cansa a los cocineros)'));
 }
+
+// Ganchos de la campaña (js/campaign.js los redefine; en modo libre no cambian nada)
+function chapterMod(k) { return typeof campaignMod === 'function' ? campaignMod(k) : 1; }
+function chapterMix(k) { return typeof campaignMix === 'function' ? campaignMix(k) : 1; }
+function maybeRegular() { if (typeof regularTick === 'function') regularTick(); }
+function regularChoice(c) { return typeof regularPick === 'function' ? regularPick(c) : chooseRecipe(c.ctype); }
+function regularVerdict(c, sat) { if (typeof regularResult === 'function') regularResult(c, sat); }

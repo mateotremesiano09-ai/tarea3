@@ -12,7 +12,21 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const rint = (a, b) => Math.floor(rnd(a, b + 1));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const fmt = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-UY');
+// ---------- Idiomas: tr('texto en español', {params}) ----------
+const LANGS = {};                       // LANGS.en = { 'texto en español': 'english text' } (js/lang-*.js)
+const I18N_MISS = new Set();            // textos sin traducir (para revisar con ?debug)
+let LANG = 'es';
+function tr(s, p) {
+  let out = s;
+  if (LANG !== 'es') {
+    const d = LANGS[LANG];
+    if (d && d[s] != null) out = d[s]; else I18N_MISS.add(s);
+  }
+  return p ? out.replace(/\{(\w+)\}/g, (m, k) => (p[k] != null ? p[k] : m)) : out;
+}
+// Escapa texto que escribe el jugador (nombres de recetas) antes de meterlo en HTML
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const fmt = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString(LANG === 'es' ? 'es-UY' : 'en-US');
 function wpickIdx(weights) {
   let t = weights.reduce((a, b) => a + b, 0) * Math.random();
   for (let i = 0; i < weights.length; i++) { t -= weights[i]; if (t <= 0) return i; }

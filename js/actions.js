@@ -94,24 +94,67 @@ function act(a, v) {
       if (overlay === 'options') { overlay = null; paused = optPrevPaused; }
       else phase = backPhase || 'title';
       break;
-    case 'tab': tab = v; if (v === 'ins') hint('insumos'); break;
-    case 'ing': { const [k, n] = v.split(':'); buyIng(k, Number(n)); break; }
+    case 'tab': tab = v; if (v === 'ins') hint('insumos'); if (v === 'menu') hint('recetas'); break;
+    case 'ing': { const [k, n] = v.split(':'); if (ING[k]) buyIng(k, Number(n)); break; }
     case 'restock': restock(); break;
     case 'price': {
-      const [id, d] = v.split(':');
-      if (S.prices[id] != null) S.prices[id] = clamp(S.prices[id] + Number(d), 1, PZ[id].base * 3);
+      const [id, d] = v.split(':'), m = S.menu.find(x => x.id === id);
+      if (m) m.price = clamp(m.price + Number(d), 1, suggested(m) * 3);
       break;
     }
-    case 'unlock':
-      if (PZ[v] && !S.unlocked.includes(v) && spend(PZ[v].unlock)) {
-        S.unlocked.push(v); S.prices[v] = PZ[v].base;
-        toast('📜 Nueva receta: ' + PZ[v].n);
+    case 'learn':
+      if (PZ[v] && !S.learned.includes(v) && spend(PZ[v].unlock)) {
+        S.learned.push(v);
+        Object.keys(PZ[v].ing).forEach(k => { if (!S.ings.includes(k)) S.ings.push(k); });
+        if (S.menu.length < MENU_MAX) S.menu.push(classicRecipe(v));
+        toast('📜 ' + tr('Nueva receta: {n}', { n: tr(PZ[v].n) }));
         checkAch();
       }
       break;
+    case 'menuAdd':
+      if (PZ[v] && S.learned.includes(v) && S.menu.length < MENU_MAX && !S.menu.some(m => m.id === v)) { S.menu.push(classicRecipe(v)); SFX.buy(); }
+      break;
+    case 'menuRemove': {
+      const m = S.menu.find(x => x.id === v);
+      if (!m || S.menu.length <= 1) return;
+      if (m.classic) { S.menu.splice(S.menu.indexOf(m), 1); break; }
+      openModal({
+        title: tr('¿Borrar "{n}"?', { n: esc(m.n) }), html: tr('Es una receta propia: si la sacás del menú, se pierde.'),
+        buttons: [{ label: tr('Borrar'), cls: 'danger', fn: () => { S.menu.splice(S.menu.indexOf(m), 1); save(); } }, { label: tr('Cancelar') }],
+      });
+      return;
+    }
+    case 'draftSalsa': DRAFT.salsa = !DRAFT.salsa; break;
+    case 'draftTop': {
+      const i = DRAFT.tops.indexOf(v);
+      if (i >= 0) DRAFT.tops.splice(i, 1);
+      else if (S.ings.includes(v) && !ING[v].base && DRAFT.tops.length < MAX_TOPS) DRAFT.tops.push(v);
+      break;
+    }
+    case 'createRecipe': {
+      if (S.menu.length >= MENU_MAX) return;
+      const d = draftRecipe();
+      const rec = { id: 'c' + S.nextRid++, n: d.n, ing: d.ing, price: suggested(d), classic: false };
+      S.menu.push(rec);
+      S.created++;
+      DRAFT.tops = []; DRAFT.name = ''; DRAFT.salsa = true;
+      toast('👩‍🍳 ' + tr('"{n}" ya está en el menú.', { n: rec.n }));
+      SFX.fanfare();
+      checkAch();
+      break;
+    }
+    case 'supplier':
+      if (ING[v] && !ING[v].base && !S.ings.includes(v) && spend(ING[v].sup)) { S.ings.push(v); toast('🚚 ' + tr('Nuevo proveedor: {n}', { n: tr(ING[v].n) })); }
+      break;
+    case 'editor': openEditor(); return;
     case 'oven': if (S.ovens < 4 && spend(OVEN_COST[S.ovens])) { S.ovens++; buildRuntime(); } break;
-    case 'wood': if (!S.wood && spend(WOOD_COST)) { S.wood = true; toast('🔥 ¡Hornos a leña instalados!'); } break;
-    case 'tables': if (S.tables < MAX_TABLES && spend(TABLE_COST)) { S.tables += 2; buildRuntime(); } break;
+    case 'wood': if (!S.wood && spend(WOOD_COST)) { S.wood = true; toast('🔥 ' + tr('¡Hornos a leña instalados!')); } break;
+    case 'tables': {
+      const it = autoPlace('mesa');
+      if (!it) { toast(tr('No entra otra mesa: ampliá el local o reacomodá en el editor.')); SFX.bad(); }
+      else if (spend(ITEMS.mesa.cost)) { S.layout.push(it); buildRuntime(); }
+      break;
+    }
     case 'decor': if (S.decor < 3 && spend(DECOR[S.decor].cost)) S.decor++; break;
     case 'fridge': if (S.fridge < 2 && spend(FRIDGE[S.fridge + 1].cost)) S.fridge++; break;
     case 'train': if (!S.trained && spend(TRAIN_COST)) S.trained = true; break;

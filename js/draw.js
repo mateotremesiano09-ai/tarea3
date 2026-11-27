@@ -48,12 +48,13 @@ function drawBackground(h) {
   ptext('PIZZERIA', 86, 13, neon ? (blink ? '#ff4fa3' : '#7a2550') : '#f7c548', neon ? '#5b0e36' : '#000');
   ptext('PIXEL', 92, 19, neon ? '#4fe3ff' : '#fbefd5', neon ? '#0e3b5b' : '#000');
 
-  // Pizarra con la pizza de moda (o la más barata)
+  // Pizarra: la pizza del menú que lleva el ingrediente de moda (o la primera)
   r(68, 32, 30, 22, '#5d4037'); r(70, 34, 26, 18, '#2d3436');
-  const featured = S.trend || S.unlocked[0];
-  drawPizza(72, 35, featured);
-  ptext('$' + S.prices[featured], 81, 37, '#fbefd5', null);
-  ptext(S.trend ? 'MODA' : 'MENU', 74, 45, S.trend ? '#f7c548' : '#dfe6e9', null);
+  const hot = S.trend && S.menu.find(m => m.ing[S.trend]);
+  const featured = hot || S.menu[0];
+  drawPizza(72, 35, featured.id);
+  ptext('$' + featured.price, 81, 37, '#fbefd5', null);
+  ptext(hot ? tr('MODA') : 'MENU', 74, 45, hot ? '#f7c548' : '#dfe6e9', null);
 
   // Decoración
   if (S.decor >= 1) {
@@ -81,6 +82,15 @@ function drawBackground(h) {
   r(152, 62, 168, 26, '#95a5a6');
   for (let x = 152; x < 320; x += 12) r(x, 62, 1, 26, '#7f8c8d');
   for (let y = 62; y < 88; y += 12) r(152, y, 168, 1, '#7f8c8d');
+  // Parte del salón que todavía no alquilaste
+  const lc = AREA[S.area].cols;
+  if (lc < GC) {
+    const x0 = lc * TILE, y0 = GY0 + (GR0 + 1) * TILE;
+    cx.fillStyle = 'rgba(40,25,35,.55)';
+    cx.fillRect(x0, y0, (GC - lc) * TILE, H - y0);
+    for (let x = x0 + 3; x < GC * TILE; x += 6) r(x, y0, 1, H - y0, 'rgba(0,0,0,.25)');
+    ptext(tr('ALQUILER'), x0 + Math.max(2, ((GC - lc) * TILE - textW(tr('ALQUILER'))) / 2), y0 + 20, '#d1c4d6', null);
+  }
 
   // Puerta de entrada y felpudo
   r(0, 98, 5, 26, '#3e2723'); r(1, 100, 3, 22, '#6d4c41'); r(3, 110, 1, 2, '#f7c548');
@@ -139,16 +149,55 @@ function drawPlate(x, y) {
   r(x + 2 + (f % 3), y - 3 - (f % 2), 1, 1, '#2d3436');   // mosca
 }
 
-function drawTable(t) {
-  const { x, y } = tablePos(t);
+function drawTableAt(x, y) {
   r(x - 15, y - 2, 4, 9, '#6d4c41'); r(x - 15, y - 6, 4, 4, '#795548');
   r(x + 11, y - 2, 4, 9, '#6d4c41'); r(x + 11, y - 6, 4, 4, '#795548');
   r(x - 1, y + 2, 2, 7, '#4e342e'); r(x - 4, y + 8, 8, 1, '#4e342e');
   r(x - 9, y - 4, 18, 7, '#ecf0f1');
   for (let yy = 0; yy < 7; yy += 2) for (let xx = (yy / 2) % 2 ? 0 : 2; xx < 18; xx += 4) r(x - 9 + xx, y - 4 + yy, 2, 2, '#c0392b');
   r(x - 9, y + 3, 18, 1, '#bdc3c7');
+}
+
+// Muebles del salón (también se usa para la vista previa del editor)
+function drawItem(it) {
+  const x = it.c * TILE, y = GY0 + it.r * TILE, now = performance.now();
+  const night = phase === 'day' && R && hourNow() >= 19.5;
+  if (it.t === 'mesa') drawTableAt(x + 18, y + 9);
+  else if (it.t === 'planta') {
+    r(x + 2, y + 4, 5, 5, '#a0522d'); r(x + 1, y + 3, 7, 2, '#8b4513');
+    r(x + 1, y - 1, 7, 4, '#27ae60'); r(x + 3, y - 4, 3, 3, '#2ecc71'); r(x, y, 2, 2, '#2ecc71'); r(x + 7, y - 1, 2, 2, '#1e8449');
+  } else if (it.t === 'farol') {
+    if (night) { cx.fillStyle = 'rgba(255,220,120,.18)'; cx.fillRect(x - 8, y - 16, 25, 26); }
+    r(x + 2, y + 6, 5, 2, '#2d3436'); r(x + 4, y - 8, 1, 14, '#2d3436');
+    r(x + 2, y - 13, 5, 5, '#2d3436'); r(x + 3, y - 12, 3, 3, night ? '#ffeaa7' : '#dfe6e9');
+  } else if (it.t === 'bebidas') {
+    r(x + 1, y - 6, 16, 24, '#d63031'); r(x + 1, y - 6, 16, 3, '#ffffff');
+    r(x + 3, y - 2, 12, 17, '#74b9ff');
+    const cols = ['#e17055', '#00b894', '#fdcb6e', '#6c5ce7'];
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 4; i++) r(x + 4 + i * 3, y + row * 5, 2, 4, cols[(i + row) % 4]);
+    r(x + 13, y + 4, 1, 5, '#dfe6e9');
+  } else if (it.t === 'tele') {
+    r(x + 6, y + 3, 6, 5, '#4e342e'); r(x + 3, y + 7, 12, 2, '#4e342e');
+    r(x, y - 9, 18, 13, '#2d3436');
+    if (S.event === 'partido') {
+      r(x + 1, y - 8, 16, 11, '#27ae60'); r(x + 9, y - 8, 1, 11, '#dfe6e9');
+      const b = Math.floor(now / 150) % 12; r(x + 3 + b, y - 4, 2, 2, '#fff'); r(x + 5, y - 6, 1, 2, '#74b9ff'); r(x + 12, y - 2, 1, 2, '#e74c3c');
+    } else r(x + 1, y - 8, 16, 11, Math.floor(now / 700) % 2 ? '#0984e3' : '#74b9ff');
+  } else if (it.t === 'rocola') {
+    r(x + 2, y - 10, 14, 28, '#6c3483'); r(x + 4, y - 12, 10, 2, '#6c3483');
+    const cols = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff'], f = Math.floor(now / 200);
+    for (let i = 0; i < 4; i++) r(x + 3 + i * 3, y - 8, 2, 8, cols[(i + f) % 4]);
+    r(x + 4, y + 2, 10, 8, '#2d3436');
+    for (let yy = y + 3; yy < y + 10; yy += 2) r(x + 5, yy, 8, 1, '#636e72');
+    if (phase === 'day') { const k = (now / 40) % 20; r(x + 14 + Math.sin(now / 300) * 2, y - 14 - k, 2, 2, '#ffd740'); r(x + 15 + Math.sin(now / 300) * 2, y - 17 - k, 1, 3, '#ffd740'); }
+  }
+}
+
+function drawTable(ti) {
+  const tb = R.tables[ti], x = tb.px, y = tb.py;
+  drawTableAt(x, y);
   for (let side = 0; side < 2; side++) {
-    const seat = R.seats[t * 2 + side];
+    const seat = R.seats[tb.seats[side]];
     if (!seat) continue;
     const px = side ? x + 1 : x - 8;
     if (seat.dirty) drawPlate(px, y - 3);

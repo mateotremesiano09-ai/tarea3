@@ -47,7 +47,7 @@ function updateCooks(dt) {
         k.oven.reserved--;
         if (!ovenWorks(k.oven)) { k.oven = null; k.state = 'needOven'; continue; }
         if (!k.order.cancel) {
-          k.oven.slots.push({ order: k.order, t: 0, total: PZ[k.order.id].time / (S.wood ? 1.35 : 1) });
+          k.oven.slots.push({ order: k.order, t: 0, total: cookTime(getRecipe(k.order.id)) / (S.wood ? 1.35 : 1) });
           k.order.state = 'baking';
           k.c.made++;
         }
@@ -86,13 +86,16 @@ function breakOven(ov) {
 
 // ---------- Delivery ----------
 function phoneOrder() {
-  const id = chooseRecipe();
+  const type = pickType(hourNow()), ch = chooseRecipe(type);
+  if (!ch) return;                                      // nada del menú le gusta: no llama
+  const id = ch.id, rec = getRecipe(id);
   if (!hasStock(id)) { noteMiss(id); R.st.delivLost++; repSample(0.2); return; }
-  if (S.prices[id] > willingness(id, false)) return;   // le pareció caro: no llama
+  const willing = willingness(id, ch.a, type, false);
+  if (rec.price > willing) return;                      // le pareció caro: no llama
   consume(id);
-  const price = S.prices[id] + 3;                      // + costo de envío
+  const price = rec.price + 3;                          // + costo de envío
   pay(price, 284, 72);
-  const o = { c: null, id, price, willing: PZ[id].base * 1.2, kind: 'deliv', paid: true, state: 'queued', cancel: false, done: false, t0: R.t, pat: 70 };
+  const o = { c: null, id, price, willing: willing + 3, appeal: ch.a, kind: 'deliv', paid: true, state: 'queued', cancel: false, done: false, t0: R.t, pat: 70 };
   R.orders.push(o);
   R.delivOrders.push(o);
   R.phoneT = 1.5;
@@ -104,7 +107,7 @@ function updateDelivery(dt) {
     if (!o.cancel && R.t - o.t0 > o.pat && cancelOrder(o)) {
       R.st.delivLost++;
       repSample(0.15);
-      floatText(270, 70, 'CANCELADO', '#e74c3c');
+      floatText(270, 70, tr('CANCELADO'), '#e74c3c');
       SFX.angry();
     }
   }
@@ -138,39 +141,33 @@ function deliverDone(o) {
   R.st.deliv++;
   S.delivered++;
   countSale(o);
-  floatText(276, 146, 'ENTREGADO', '#2ecc71');
+  floatText(276, 146, tr('ENTREGADO'), '#2ecc71');
 }
 
-// ---------- Mozos ----------
-function routeTo(e, ax, y) {
-  const p = [];
-  if (Math.abs(e.y - LANE_Y) > 1) p.push({ x: e.x, y: LANE_Y });
-  p.push({ x: ax, y: LANE_Y }, { x: ax, y });
-  return p;
-}
+// ---------- Mozos (van por el pasillo y el camino de la silla hasta la mesa sucia) ----------
+const corridorY = () => tileY(GR0);
 function releaseWaiter(w) {
   if (w.table >= 0 && R.tableClaim[w.table] === w) R.tableClaim[w.table] = null;
-  w.table = -1;
-  w.state = 'idle';
-  w.path = Math.abs(w.y - LANE_Y) > 1 ? [{ x: w.x, y: LANE_Y }] : [];
+  w.path = w.route ? w.route.slice().reverse() : [];
+  w.route = null; w.table = -1; w.state = 'idle';
 }
 function updateWaiters(dt) {
   for (const w of R.waiters) {
     w.frame += dt * 8;
     if (w.state === 'idle') {
-      let t = -1;
-      for (let i = 0; i < S.tables; i++) if (tableDirty(i) && !R.tableClaim[i]) { t = i; break; }
-      if (t >= 0) {
-        const p = tablePos(t);
-        R.tableClaim[t] = w; w.table = t; w.state = 'go';
-        w.path = routeTo(w, p.x - 18, p.y + 4);
+      const ti = R.tables.findIndex((tb, i) => tableDirty(i) && !R.tableClaim[i]);
+      const seat = ti >= 0 ? R.tables[ti].seats.map(s => R.seats[s]).find(s => s.route) : null;
+      if (seat && !w.path.length) {
+        R.tableClaim[ti] = w; w.table = ti; w.state = 'go';
+        w.route = seat.route;
+        w.path = [{ x: w.x, y: corridorY() }, { x: tileX(seat.c7), y: corridorY() }, ...seat.route];
       } else if (!w.path.length) {
         const h = waiterHome(w.i);
-        if (w.x !== h.x || w.y !== h.y) w.path = [{ x: w.x, y: LANE_Y }, { x: h.x, y: LANE_Y }, h];
+        if (w.x !== h.x || w.y !== h.y) w.path = [{ x: w.x, y: corridorY() }, { x: h.x, y: corridorY() }, h];
       }
     } else if (w.state === 'go') {
-      if (!tableDirty(w.table)) releaseWaiter(w);
-      else if (!w.path.length) { w.state = 'clean'; w.t = 1.5; }
+      // si la limpiaste vos mientras iba, igual llega y vuelve por el mismo camino (no atraviesa mesas)
+      if (!w.path.length) { if (tableDirty(w.table)) { w.state = 'clean'; w.t = 1.5; } else releaseWaiter(w); }
     } else if (w.state === 'clean') {
       w.t -= dt;
       if (w.t <= 0) { cleanTable(w.table, false); releaseWaiter(w); }
@@ -184,12 +181,13 @@ function startBulk(id, n, payAmt, due) {
   consume(id, n);
   const b = { id, n, done: 0, pay: payAmt, due, over: false, orders: [] };
   for (let i = 0; i < n; i++) {
-    b.orders.push({ c: null, id, price: S.prices[id], willing: PZ[id].base, kind: 'bulk', paid: false, state: 'queued', cancel: false, done: false, t0: R.t, bulk: b });
+    b.orders.push({ c: null, id, price: getRecipe(id).price, willing: suggested(getRecipe(id)), kind: 'bulk', paid: false, state: 'queued', cancel: false, done: false, t0: R.t, bulk: b });
   }
   R.bulk = b;
   R.orders.unshift(...b.orders);   // tienen prioridad en la cocina
-  R.st.events.push(`🎂 Pedido grande: ${n} ${PZ[id].n}`);
-  toast(`🎂 Pedido aceptado: ${n} ${PZ[id].n} para las ${clockStr(due)}`);
+  const pz = tr(getRecipe(id).n);
+  R.st.events.push('🎂 ' + tr('Pedido grande: {n} {pz}', { n, pz }));
+  toast('🎂 ' + tr('Pedido aceptado: {n} {pz} para las {h}', { n, pz, h: clockStr(due) }));
 }
 function bulkProgress(o) {
   const b = o.bulk;
@@ -206,7 +204,7 @@ function bulkProgress(o) {
     bumpRep(0.15);
     checkRank(); checkAch();
     unlockAch('cumple');
-    toast('🎂 ¡Pedido grande entregado! +' + fmt(b.pay));
+    toast('🎂 ' + tr('¡Pedido grande entregado! +{p}', { p: fmt(b.pay) }));
     SFX.fanfare();
   }
 }
@@ -216,9 +214,9 @@ function failBulk() {
   b.over = true;
   b.orders.forEach(o => { o.cancel = true; });
   bumpRep(-0.3);
-  toast('🎂 No llegaste con el pedido grande. -reputación');
+  toast('🎂 ' + tr('No llegaste con el pedido grande. -reputación'));
   SFX.bad();
-  R.st.events.push('🎂 Pedido grande fallido');
+  R.st.events.push('🎂 ' + tr('Pedido grande fallido'));
 }
 
 function updateKitchen(dt) {

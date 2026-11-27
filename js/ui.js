@@ -90,6 +90,7 @@ function screenOptions() {
 
 function tipFor(L) {
   if (L.lostStock > 2) return '💡 Te quedaste sin insumos. Comprá más a la mañana (y mirá cuánto usaste ayer).';
+  if (L.lostMenu > 2) return '💡 A algunos no les gustó nada del menú. Mirá las caritas en 🍕 Menú y sumá recetas para ese público.';
   if (L.lostWait > 3) return '💡 Mucha espera: contratá cocineros, comprá otro horno o usá la fainá y el 🔥.';
   if (L.delivLost > 2) return '💡 Se cancelaron deliveries: necesitás más motos o más velocidad en la cocina.';
   if (L.lostPrice > 4) return '💡 Muchos dijeron "¡caro!". Bajá precios o subí la reputación.';
@@ -112,11 +113,13 @@ function screenReport() {
       ${row('Se fueron por la espera', L.lostWait, L.lostWait ? 'bad' : '')}
       ${row('Les pareció caro', L.lostPrice, L.lostPrice ? 'bad' : '')}
       ${row('Sin insumos', L.lostStock, L.lostStock ? 'bad' : '')}
+      ${row('No les gustó el menú', L.lostMenu || 0, L.lostMenu ? 'bad' : '')}
       ${row('No entraron (fila llena)', L.lostFull, L.lostFull ? 'bad' : '')}
       ${L.lostClosed ? row('Se quedaron sin atender al cerrar', L.lostClosed, 'bad') : ''}
       ${S.delivery ? row('Deliveries perdidos', L.delivLost, L.delivLost ? 'bad' : '') : ''}
       ${row('Ventas (descontando devoluciones)', fmt(L.revenue), 'good')}
       ${row('Propinas', fmt(L.tips), 'good')}
+      ${L.drinks ? row('Bebidas', fmt(L.drinks), 'good') : ''}
       ${L.bulkPay ? row('Pedido grande', fmt(L.bulkPay), 'good') : ''}
       ${L.branches ? row('Sucursales', fmt(L.branches), 'good') : ''}
       ${row('Insumos comprados', neg(L.bought), 'bad')}

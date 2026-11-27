@@ -1,18 +1,21 @@
 'use strict';
 /* =========================================================
-   Estado de la partida: creación, guardado, insumos, economía
+   Estado de la partida: creación, guardado/migración,
+   recetas, insumos, economía, logros
    ========================================================= */
 
 let S = null;            // estado persistente (se guarda)
 let R = null;            // runtime de la jornada (no se guarda, salvo un resumen en S.dayRun)
-let phase = 'title';     // title | help | options | morning | day | report | win | over
+let phase = 'title';     // title | help | options | modes | morning | day | report | win | over | chapter
 let tab = 'hoy';
 let paused = false, speed = 1;
-let overlay = null;      // paneles abiertos durante la jornada: null | 'urgent' | 'options'
+let overlay = null;      // paneles abiertos sobre la jornada/mañana: null | 'urgent' | 'options' | 'edit'
 let modal = null;        // { title, html, buttons: [{ label, fn, cls, dis }] }
 let lastReport = null;
 let backPhase = 'title';
 let gameActive = false;  // false en la pantalla de título (S es solo decorativo)
+
+const DEFAULT_TABLES = [[0, 8], [4, 8], [0, 11], [4, 11], [9, 8], [9, 11], [13, 8], [13, 11]];
 
 function makeCook(taken = []) {
   const speedV = +rnd(0.8, 1.3).toFixed(2), stamina = +rnd(0.8, 1.4).toFixed(2);
@@ -22,54 +25,89 @@ function makeCook(taken = []) {
     wage: Math.round(16 + (speedV - 0.8) * 36 + (stamina - 0.8) * 18), made: 0,
   };
 }
+const classicRecipe = (id, price) => ({ id, n: PZ[id].n, ing: { ...PZ[id].ing }, price: price != null ? price : PZ[id].base, classic: true });
 
 function newGame() {
   const s = {
-    v: SAVE_VERSION, day: 1, cash: 300, rep: 2.5,
-    ovens: 1, wood: false, trained: false, tables: 2, decor: 0, fridge: 0,
+    v: SAVE_VERSION, mode: 'free', chapter: -1, day: 1, cash: 300, rep: 2.5,
+    ovens: 1, wood: false, trained: false, decor: 0, fridge: 0, area: 0,
+    layout: [{ t: 'mesa', c: 0, r: 8 }, { t: 'mesa', c: 4, r: 8 }],
     delivery: false, motos: 0, waiters: 0, branches: 0,
     staff: [{ name: 'Vos', owner: true, speed: 1, stamina: 1, wage: 0, made: 0 }],
     candidates: [],
-    unlocked: ['muzza'], prices: { muzza: 10 },
+    menu: [classicRecipe('muzza')], learned: ['muzza'], ings: START_INGS.slice(), nextRid: 1, created: 0, anana: 0,
     stock: {}, market: {}, weather: 'sol', nextWeather: null, trend: null, event: null, marketing: 0,
     rival: null, loan: null,
     totalSales: 0, sold: 0, delivered: 0, cleaned: 0, maxRank: 0,
     debtDays: 0, wasInRed: false, won: false,
     bought: 0, spoiled: {}, lastUse: {}, useToday: {}, lastMiss: {}, missToday: {}, demand: [],
-    history: [], ach: {}, hints: {}, dayRun: null,
+    history: [], ach: {}, hints: {}, regulars: {}, dayRun: null,
   };
   for (const k in ING) s.stock[k] = [];
   for (const k of ['masa', 'salsa', 'queso']) s.stock[k] = [{ q: 30, age: 0 }];
   return s;
 }
 
-// Valida y migra datos guardados (v1 o v2). Devuelve un estado sano o null.
+const cleanName = v => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 22);
+
+// Valida y migra datos guardados (v1, v2 o v3). Devuelve un estado sano o null.
 function normalize(d) {
   if (!d || typeof d !== 'object' || typeof d.day !== 'number' || typeof d.cash !== 'number' || !isFinite(d.cash)) return null;
   const s = newGame();
   const num = (v, def) => (typeof v === 'number' && isFinite(v) ? v : def);
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-  for (const k of ['day', 'cash', 'rep', 'ovens', 'tables', 'decor', 'fridge', 'motos', 'waiters', 'branches',
-    'totalSales', 'sold', 'delivered', 'cleaned', 'maxRank', 'debtDays', 'bought', 'marketing']) s[k] = num(d[k], s[k]);
+  const int = (v, def, a, b) => clamp(Math.floor(num(v, def)), a, b);
+  for (const k of ['day', 'cash', 'rep', 'totalSales', 'sold', 'delivered', 'cleaned', 'maxRank', 'bought', 'nextRid', 'created', 'anana']) s[k] = num(d[k], s[k]);
   for (const k of ['wood', 'trained', 'delivery', 'won', 'wasInRed']) s[k] = !!d[k];
   s.day = Math.max(1, Math.floor(s.day));
   s.rep = clamp(s.rep, 0, 5);
-  s.ovens = clamp(Math.floor(s.ovens), 1, 4);
-  s.tables = clamp(Math.floor(s.tables / 2) * 2, 2, MAX_TABLES);
-  s.decor = clamp(Math.floor(s.decor), 0, 3);
-  s.fridge = clamp(Math.floor(s.fridge), 0, 2);
-  s.motos = s.delivery ? clamp(Math.floor(s.motos), 1, MAX_MOTOS) : 0;
-  s.waiters = clamp(Math.floor(s.waiters), 0, MAX_WAITERS);
-  s.branches = clamp(Math.floor(s.branches), 0, MAX_BRANCHES);
-  s.marketing = clamp(Math.floor(s.marketing), 0, MARKETING.length - 1);
-  s.debtDays = clamp(Math.floor(s.debtDays), 0, 2);
+  s.ovens = int(d.ovens, 1, 1, 4);
+  s.decor = int(d.decor, 0, 0, 3);
+  s.fridge = int(d.fridge, 0, 0, 2);
+  s.motos = s.delivery ? int(d.motos, 1, 1, MAX_MOTOS) : 0;
+  s.waiters = int(d.waiters, 0, 0, MAX_WAITERS);
+  s.branches = int(d.branches, 0, 0, MAX_BRANCHES);
+  s.marketing = int(d.marketing, 0, 0, MARKETING.length - 1);
+  s.debtDays = int(d.debtDays, 0, 0, 2);
+  s.mode = d.mode === 'campaign' ? 'campaign' : 'free';
+  s.chapter = s.mode === 'campaign' ? int(d.chapter, 0, 0, 99) : -1;
 
-  s.unlocked = Array.isArray(d.unlocked) ? [...new Set(d.unlocked.filter(id => PZ[id]))] : [];
-  if (!s.unlocked.includes('muzza')) s.unlocked.unshift('muzza');
-  s.prices = {};
-  s.unlocked.forEach(id => { s.prices[id] = clamp(Math.round(num(d.prices && d.prices[id], PZ[id].base)), 1, PZ[id].base * 3); });
+  // Salón: v3 = muebles en grilla; v1/v2 = cantidad de mesas
+  const layout = Array.isArray(d.layout)
+    ? d.layout.filter(i => i && ITEMS[i.t]).map(i => ({ t: i.t, c: Math.floor(num(i.c, -1)), r: Math.floor(num(i.r, -1)) }))
+    : null;
+  s.area = int(d.area, 0, 0, AREA.length - 1);
+  if (layout && layoutProblem(layout, s.area) === null) s.layout = layout;
+  else {
+    const n = layout ? layout.filter(i => i.t === 'mesa').length : int(d.tables, 2, 0, 8);
+    s.layout = DEFAULT_TABLES.slice(0, n).map(([c, r]) => ({ t: 'mesa', c, r }));
+    s.area = Math.max(s.area, n <= 4 ? 0 : n <= 6 ? 1 : 2);
+  }
 
-  // Stock: en la v1 eran números, en la v2 son lotes con edad
+  // Recetas: v3 = menú propio; v1/v2 = clásicas desbloqueadas con precio
+  s.menu = [];
+  if (Array.isArray(d.menu)) {
+    for (const m of d.menu.slice(0, MENU_MAX)) {
+      if (!m || typeof m !== 'object' || !m.ing || typeof m.ing !== 'object') continue;
+      const ing = {};
+      for (const k in m.ing) if (ING[k]) ing[k] = clamp(Math.floor(num(m.ing[k], 1)), 1, 3);
+      if (!ing.masa || !ing.queso) continue;
+      const classic = !!m.classic && !!PZ[m.id];
+      const rec = { id: String(m.id).slice(0, 12), n: cleanName(m.n) || 'Pizza', ing, price: 0, classic };
+      if (classic) { rec.ing = { ...PZ[m.id].ing }; rec.n = PZ[m.id].n; }
+      rec.price = clamp(Math.round(num(m.price, suggested(rec))), 1, suggested(rec) * 3);
+      if (!s.menu.some(x => x.id === rec.id)) s.menu.push(rec);
+    }
+  } else if (Array.isArray(d.unlocked)) {
+    for (const id of d.unlocked) if (PZ[id] && !s.menu.some(x => x.id === id)) s.menu.push(classicRecipe(id, clamp(Math.round(num(d.prices && d.prices[id], PZ[id].base)), 1, PZ[id].base * 3)));
+  }
+  if (!s.menu.length) s.menu = [classicRecipe('muzza')];
+  s.learned = [...new Set((Array.isArray(d.learned) ? d.learned : []).concat(s.menu.filter(m => m.classic).map(m => m.id)).filter(id => PZ[id]))];
+  if (!s.learned.includes('muzza')) s.learned.unshift('muzza');
+  s.ings = [...new Set(START_INGS.concat(Array.isArray(d.ings) ? d.ings.filter(k => ING[k]) : [], ...s.menu.map(m => Object.keys(m.ing))))];
+  s.nextRid = Math.max(1, Math.floor(s.nextRid));
+
+  // Stock: v1 = números, v2/v3 = lotes con edad
   for (const k in ING) {
     const v = d.stock && d.stock[k];
     if (typeof v === 'number') s.stock[k] = v > 0 ? [{ q: Math.floor(v), age: 0 }] : [];
@@ -77,10 +115,10 @@ function normalize(d) {
     else s.stock[k] = [];
   }
 
-  // Personal: en la v1 era un número de cocineros
+  // Personal: v1 = un número de cocineros
   if (Array.isArray(d.staff) && d.staff.length) {
     s.staff = d.staff.slice(0, MAX_COOKS).filter(c => c && typeof c === 'object').map(c => ({
-      name: String(c.name || 'Cocinero').slice(0, 16), owner: !!c.owner,
+      name: cleanName(c.name) || 'Cocinero', owner: !!c.owner,
       speed: clamp(num(c.speed, 1), 0.5, 2), stamina: clamp(num(c.stamina, 1), 0.5, 2),
       wage: Math.max(0, Math.round(num(c.wage, 30))), made: Math.max(0, Math.floor(num(c.made, 0))),
     }));
@@ -88,19 +126,21 @@ function normalize(d) {
   } else if (typeof d.cooks === 'number') {
     for (let i = 1; i < clamp(Math.floor(d.cooks), 1, MAX_COOKS); i++) s.staff.push(makeCook(s.staff.map(c => c.name)));
   }
-  s.candidates = Array.isArray(d.candidates) ? d.candidates.filter(c => c && typeof c.name === 'string' && typeof c.speed === 'number').slice(0, 3) : [];
+  s.candidates = Array.isArray(d.candidates)
+    ? d.candidates.filter(c => c && typeof c.speed === 'number').slice(0, 3).map(c => ({ ...c, name: cleanName(c.name) || 'Cocinero', owner: false }))
+    : [];
 
-  s.ach = obj(d.ach); s.hints = obj(d.hints); s.lastUse = obj(d.lastUse); s.useToday = obj(d.useToday); s.lastMiss = obj(d.lastMiss); s.missToday = obj(d.missToday);
-  s.demand = Array.isArray(d.demand) ? d.demand.filter(x => x && typeof x === 'object').slice(-3) : []; s.spoiled = obj(d.spoiled);
+  for (const k of ['ach', 'hints', 'lastUse', 'useToday', 'spoiled', 'lastMiss', 'missToday', 'regulars']) s[k] = obj(d[k]);
+  s.demand = Array.isArray(d.demand) ? d.demand.filter(x => x && typeof x === 'object').slice(-3) : [];
   s.history = Array.isArray(d.history) ? d.history.filter(h => h && typeof h.day === 'number').slice(-60) : [];
   s.loan = d.loan && num(d.loan.left, 0) > 0 ? { amount: num(d.loan.amount, 0), pay: Math.max(0, num(d.loan.pay, 0)), left: Math.floor(d.loan.left) } : null;
-  s.rival = d.rival && typeof d.rival.rep === 'number' ? { name: String(d.rival.name || 'Don Pepino'), rep: clamp(d.rival.rep, 0, 5) } : null;
+  s.rival = d.rival && typeof d.rival.rep === 'number' ? { name: cleanName(d.rival.name) || 'Don Pepino', rep: clamp(d.rival.rep, 0, 5) } : null;
 
-  const evId = d.event && typeof d.event === 'object' ? d.event.id : d.event;   // v1 guardaba el objeto
+  const evId = d.event && typeof d.event === 'object' ? d.event.id : d.event;   // la v1 guardaba el objeto
   s.event = NEWS.some(e => e.id === evId) ? evId : null;
   s.weather = WEATHER.some(w => w.id === d.weather) ? d.weather : 'sol';
   s.nextWeather = WEATHER.some(w => w.id === d.nextWeather) ? d.nextWeather : null;
-  s.trend = s.unlocked.includes(d.trend) ? d.trend : null;
+  s.trend = TOPS.includes(d.trend) ? d.trend : null;   // en la v2 era una receta
   s.maxRank = Math.max(Math.floor(s.maxRank), rankIdx(s.totalSales));
 
   const mk = obj(d.market);
@@ -151,6 +191,29 @@ function importSave(file, done) {
   fr.readAsText(file);
 }
 
+// ---------- Recetas ----------
+const recTops = rec => Object.keys(rec.ing).filter(k => !ING[k].base);
+const getRecipe = id => (S && S.menu.find(x => x.id === id)) || PZ[id] || PZ.muzza;
+const ingCostOf = rec => Object.entries(rec.ing).reduce((a, [k, q]) => a + ING[k].p * q, 0);
+const ingCost = id => ingCostOf(getRecipe(id));
+const suggested = rec => (rec.classic && PZ[rec.id] ? PZ[rec.id].base : Math.round(3 + ingCostOf(rec) * 2.4 + recTops(rec).length * 0.5));
+const cookTime = rec => (rec.classic && PZ[rec.id] ? PZ[rec.id].time : 5 + recTops(rec).length * 0.7);
+// Cuánto le gusta una receta a un tipo de cliente (≈ -2 a 3)
+function appeal(rec, type) {
+  const tops = recTops(rec);
+  let a = 0.3 + ((rec.classic && PZ[rec.id] && PZ[rec.id].bonus) || 0);
+  for (const k of tops) a += (ING[k].like[type] || 0) * 0.45;
+  if (tops.length > 3) a -= (tops.length - 3) * 0.3;   // demasiadas cosas arriba
+  if (S.trend && rec.ing[S.trend]) a += 0.4;
+  return a;
+}
+const appealFace = a => (a >= 1.2 ? '😍' : a >= 0.6 ? '🙂' : a >= 0 ? '😐' : '🙁');
+
+// ---------- Salón ----------
+const tablesCount = () => S.layout.filter(i => i.t === 'mesa').length;
+const ambiance = () => S.layout.reduce((a, i) => a + ITEMS[i.t].amb, 0);
+const hasItem = t => S.layout.some(i => i.t === t);
+
 // ---------- Clima, noticias y mercado ----------
 const curWeather = () => WEATHER.find(w => w.id === S.weather) || WEATHER[0];
 const curEvent = () => NEWS.find(e => e.id === S.event) || null;
@@ -168,7 +231,7 @@ function rollMorning(fresh = false) {
   S.spoiled = fresh ? {} : ageStock();
   S.weather = S.nextWeather || rollWeather();
   S.nextWeather = rollWeather();
-  S.trend = S.unlocked.length > 1 ? pick(S.unlocked) : null;
+  S.trend = Math.random() < 0.7 ? pick(TOPS) : null;
   if (!S.rival && S.day >= 8) S.rival = { name: 'Don Pepino', rep: 2.2, fresh: true };
   else if (S.rival) { S.rival.fresh = false; S.rival.rep = clamp(S.rival.rep + rnd(-0.02, 0.07), 0, 4.6); }
   const pool = NEWS.filter(e => !e.rival || S.rival);
@@ -205,7 +268,7 @@ function addStock(k, q) {
 }
 function takeStock(k, q) {
   S.stock[k].sort((a, b) => b.age - a.age);   // primero lo más viejo
-  for (const l of S.stock[k]) { const t = Math.min(l.q, q); l.q -= t; q -= t; if (q <= 0) break; }
+  for (const l of S.stock[k]) { const n = Math.min(l.q, q); l.q -= n; q -= n; if (q <= 0) break; }
   S.stock[k] = S.stock[k].filter(l => l.q > 0);
   return q <= 0;
 }
@@ -220,30 +283,28 @@ function ageStock() {
   }
   return lost;
 }
-const hasStock = (id, n = 1) => Object.entries(PZ[id].ing).every(([k, q]) => stockQty(k) >= q * n);
+const hasStock = (id, n = 1) => Object.entries(getRecipe(id).ing).every(([k, q]) => stockQty(k) >= q * n);
 function useIng(k, q) { takeStock(k, q); S.useToday[k] = (S.useToday[k] || 0) + q; }
-// Lo que pidieron y no había: sirve para calcular cuánto reponer
+function consume(id, n = 1) { for (const [k, q] of Object.entries(getRecipe(id).ing)) useIng(k, q * n); }
+// Lo que pidieron y no había: sirve para calcular cuánto reponer (solo lo que de verdad faltaba)
 function noteMiss(id) {
-  // solo lo que de verdad faltaba (si eligió otra pizza, el resto se usó igual)
-  for (const [k, q] of Object.entries(PZ[id].ing)) if (stockQty(k) < q) S.missToday[k] = (S.missToday[k] || 0) + q;
+  for (const [k, q] of Object.entries(getRecipe(id).ing)) if (stockQty(k) < q) S.missToday[k] = (S.missToday[k] || 0) + q;
 }
-function consume(id, n = 1) { for (const [k, q] of Object.entries(PZ[id].ing)) useIng(k, q * n); }
-const ingCost = id => Object.entries(PZ[id].ing).reduce((a, [k, q]) => a + ING[k].p * q, 0);
 function neededIngs() {
   const set = new Set();
-  S.unlocked.forEach(id => Object.keys(PZ[id].ing).forEach(k => set.add(k)));
+  S.menu.forEach(m => Object.keys(m.ing).forEach(k => set.add(k)));
   return set;
 }
-const maxPizzas = id => Math.min(...Object.entries(PZ[id].ing).map(([k, q]) => Math.floor(stockQty(k) / q)));
+const maxPizzas = id => Math.min(...Object.entries(getRecipe(id).ing).map(([k, q]) => Math.floor(stockQty(k) / q)));
 
 // ---------- Economía ----------
 const packPrice = (k, mult = 1) => Math.max(1, Math.round(ING[k].p * 10 * S.market[k] * mult));
-const rentCost = () => 30 + 15 * (S.ovens - 1) + 5 * (S.tables - 2) + 15 * S.decor + 10 * S.fridge;
+const rentCost = () => 30 + 15 * (S.ovens - 1) + 5 * Math.max(0, tablesCount() - 2) + AREA[S.area].rent + 15 * S.decor + 10 * S.fridge;
 const wagesTotal = () => S.staff.reduce((a, c) => a + c.wage, 0) + S.waiters * WAITER_WAGE + S.motos * MOTO_WAGE;
 const branchIncome = () => S.branches * Math.round(80 + 50 * S.rep);
 const fixedCosts = () => rentCost() + wagesTotal() + (S.loan ? S.loan.pay : 0);
 function rankIdx(sales) { let i = 0; RANKS.forEach(([v], j) => { if (sales >= v) i = j; }); return i; }
-const rankOf = sales => RANKS[rankIdx(sales)][1];
+const rankOf = sales => tr(RANKS[rankIdx(sales)][1]);
 const cookLevel = c => Math.min(5, Math.floor(c.made / 50));
 
 // ---------- Logros, rangos y pistas ----------
@@ -251,13 +312,16 @@ function unlockAch(id) {
   if (!S || !gameActive || S.ach[id]) return;
   S.ach[id] = S.day;
   const a = ACH.find(x => x.id === id);
-  if (a) { toast('🏆 Logro: ' + a.n); SFX.fanfare(); }
+  if (a) { toast('🏆 ' + tr('Logro: {n}', { n: tr(a.n) })); SFX.fanfare(); }
 }
 function checkAch() {
   if (S.sold >= 1) unlockAch('primera');
   if (S.sold >= 100) unlockAch('cien');
   if (S.sold >= 1000) unlockAch('mil');
-  if (S.unlocked.length === PIZZAS.length) unlockAch('recetario');
+  if (PIZZAS.every(p => S.learned.includes(p.id))) unlockAch('recetario');
+  if (S.created >= 3) unlockAch('chef');
+  if (S.anana >= 20) unlockAch('anana');
+  if (ambiance() >= 10) unlockAch('ambiente');
   if (S.rep >= 4) unlockAch('estrella4');
   if (S.rep >= 4.8) unlockAch('estrella5');
   if (S.delivered >= 50) unlockAch('delivery');
@@ -268,11 +332,11 @@ function checkAch() {
 }
 function checkRank() {
   const i = rankIdx(S.totalSales);
-  if (i > S.maxRank) { S.maxRank = i; toast('🎖️ ¡Nuevo rango: ' + RANKS[i][1] + '!'); SFX.fanfare(); }
+  if (i > S.maxRank) { S.maxRank = i; toast('🎖️ ' + tr('¡Nuevo rango: {n}!', { n: tr(RANKS[i][1]) })); SFX.fanfare(); }
 }
 function hint(id) {
   if (!CFG.tutorial || !S || !gameActive || S.hints[id] || !HINTS[id]) return false;
   S.hints[id] = true;
-  showHint(HINTS[id]);
+  showHint(tr(HINTS[id]));
   return true;
 }

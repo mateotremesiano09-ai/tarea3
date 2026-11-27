@@ -7,19 +7,19 @@ const MIDDAY = [
   {
     id: 'grande', ok: () => R.t < 90,
     open() {
-      const id = pick(S.unlocked), n = rint(4, 5 + S.ovens);
-      const payAmt = Math.round(S.prices[id] * n * 1.3);
+      const rec = pick(S.menu), id = rec.id, n = rint(4, 5 + S.ovens);
+      const payAmt = Math.round(rec.price * n * 1.3);
       const due = R.t + 35;
       const can = hasStock(id, n);
       openModal({
-        title: '🎂 Pedido grande',
-        html: `Llaman de un cumpleaños: quieren <b>${n} ${PZ[id].n}</b> para las <b>${clockStr(due)}</b>.<br>
-          Pagan <b class="gold">${fmt(payAmt)}</b> al entregar.<br>
-          <span class="muted">Tienen prioridad en la cocina, así que tus clientes del local van a esperar más. Si no llegás, no pagan y baja la reputación.</span>
-          ${can ? '' : '<br><span class="bad">No tenés insumos suficientes.</span>'}`,
+        title: '🎂 ' + tr('Pedido grande'),
+        html: tr('Llaman de un cumpleaños: quieren <b>{n} {pz}</b> para las <b>{h}</b>.', { n, pz: esc(tr(rec.n)), h: clockStr(due) }) + '<br>'
+          + tr('Pagan <b class="gold">{p}</b> al entregar.', { p: fmt(payAmt) }) + '<br>'
+          + `<span class="muted">${tr('Tienen prioridad en la cocina, así que tus clientes del local van a esperar más. Si no llegás, no pagan y baja la reputación.')}</span>`
+          + (can ? '' : `<br><span class="bad">${tr('No tenés insumos suficientes.')}</span>`),
         buttons: [
-          { label: 'Aceptar', dis: !can, fn: () => startBulk(id, n, payAmt, due) },
-          { label: 'Rechazar' },
+          { label: tr('Aceptar'), dis: !can, fn: () => startBulk(id, n, payAmt, due) },
+          { label: tr('Rechazar') },
         ],
       });
     },
@@ -183,8 +183,8 @@ function endDay() {
     S.loan.left--;
     if (S.loan.left <= 0) { S.loan = null; toast('🏦 ¡Terminaste de pagar el préstamo!'); }
   }
-  const net = st.revenue + st.tips + st.bulkPay + branches - wages - rent - loanPay - S.bought - mkt - st.extraCost;
-  const lost = st.lostWait + st.lostPrice + st.lostStock + st.lostFull + st.lostClosed + st.delivLost;
+  const net = st.revenue + st.tips + st.drinks + st.bulkPay + branches - wages - rent - loanPay - S.bought - mkt - st.extraCost;
+  const lost = st.lostWait + st.lostPrice + st.lostStock + st.lostMenu + st.lostFull + st.lostClosed + st.delivLost;
   lastReport = { day: S.day, ...st, wages, rent, loanPay, branches, bought: S.bought, mkt, net, lost, cash: S.cash, rep: S.rep, justWon: false };
   S.history.push({ day: S.day, net: Math.round(net), rep: +S.rep.toFixed(2), served: st.served + st.deliv, lost, cash: Math.round(S.cash) });
   if (S.history.length > 60) S.history.shift();

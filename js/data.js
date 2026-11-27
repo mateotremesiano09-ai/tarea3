@@ -1,24 +1,26 @@
 'use strict';
 /* =========================================================
    PIZZERÍA PIXEL — datos y constantes
+   (los textos van en español; se traducen al mostrarse con t())
    ========================================================= */
 
-const W = 320, H = 180;                 // resolución lógica del canvas
+const W = 320, H = 180;                 // resolución lógica del canvas (×6 = 1920×1080)
 const DAY_LEN = 120;                    // segundos de juego por jornada (11:00 → 23:00)
 const OPEN_H = 11, HOURS = 12;
 const HOUR_LEN = DAY_LEN / HOURS;       // 10 s de juego por hora
 const SAVE_KEY = 'pizzeriaPixel_v1';    // misma clave que la v1: las partidas viejas se migran
 const CFG_KEY = 'pizzeriaPixel_cfg';
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 const GOAL_CASH = 5000, GOAL_REP = 4;
 
 const QUEUE_MAX = 9, OVEN_SLOTS = 2;
-const MAX_COOKS = 4, MAX_WAITERS = 2, MAX_MOTOS = 2, MAX_TABLES = 8, MAX_BRANCHES = 3;
+const MAX_COOKS = 4, MAX_WAITERS = 2, MAX_MOTOS = 2, MAX_BRANCHES = 3;
+const MENU_MAX = 6, MAX_TOPS = 3;       // recetas en el menú · ingredientes extra por receta propia
 const WAITER_WAGE = 25, MOTO_WAGE = 25;
 
 const OVEN_COST = [0, 250, 500, 900];
 const DECOR = [
-  { n: 'Plantas y macetas', cost: 150 },
+  { n: 'Plantas en la vidriera', cost: 150 },
   { n: 'Guirnalda de luces', cost: 400 },
   { n: 'Cartel de neón y cuadros', cost: 900 },
 ];
@@ -27,31 +29,76 @@ const FRIDGE = [
   { n: 'Heladera grande', cap: 320, life: 0, cost: 250 },
   { n: 'Cámara de frío', cap: 500, life: 2, cost: 700 },
 ];
-const TABLE_COST = 120, WOOD_COST = 800, TRAIN_COST = 300;
+const WOOD_COST = 800, TRAIN_COST = 300;
 const DELIVERY_COST = 600, MOTO_COST = 400;
 const BRANCH_COST = [4000, 6000, 9000], BRANCH_REP = 3.5;
 const LOANS = [500, 1500, 3000], LOAN_RATE = 0.2, LOAN_DAYS = 10;
 const FAINA_CD = 5;                     // segundos de juego entre fainás
 const TURBO_LEN = 12, TURBO_CD = 60;    // "¡A full!"
 
-// p = precio por unidad · life = días que dura antes de vencerse
-const ING = {
-  masa:      { n: 'Masa',      p: 1,   life: 2 },
-  salsa:     { n: 'Salsa',     p: 0.5, life: 4 },
-  queso:     { n: 'Queso',     p: 1.5, life: 3 },
-  cebolla:   { n: 'Cebolla',   p: 0.5, life: 5 },
-  pepperoni: { n: 'Pepperoni', p: 2,   life: 6 },
-  jamon:     { n: 'Jamón',     p: 2,   life: 3 },
-  morron:    { n: 'Morrón',    p: 1,   life: 3 },
+// ---------- Salón: grilla del editor (baldosas de 9 px) ----------
+const TILE = 9, GY0 = 62;               // la grilla arranca donde arranca el piso
+const GC = 17, GR0 = 7, GR1 = 12;       // columnas 0..16 · fila 7 = pasillo · filas 8..12 = muebles
+const AREA = [
+  { cols: 9, cost: 0, rent: 0 },
+  { cols: 13, cost: 600, rent: 20, n: 'Comprar el local de al lado' },
+  { cols: 17, cost: 1200, rent: 40, n: 'Tirar la pared del fondo' },
+];
+const ITEMS = {
+  mesa:    { n: 'Mesa (2 sillas)', w: 4, h: 2, cost: 120, amb: 0 },
+  planta:  { n: 'Planta', w: 1, h: 1, cost: 40, amb: 1 },
+  farol:   { n: 'Farol', w: 1, h: 1, cost: 70, amb: 1.5 },
+  bebidas: { n: 'Heladera de bebidas', w: 2, h: 2, cost: 250, amb: 0.5, d: 'Los que se sientan compran una bebida (+$2).' },
+  tele:    { n: 'Tele para el fútbol', w: 2, h: 1, cost: 300, amb: 1, d: 'Los días de partido viene más gente y los hinchas quedan felices.' },
+  rocola:  { n: 'Rocola', w: 2, h: 2, cost: 350, amb: 4, d: 'Pone mucho ambiente.' },
 };
 
-// pop = popularidad base (qué tan seguido la piden)
+// ---------- Clientes ----------
+// will = cuánto pagan · pat = paciencia · tip = propina
+const CTYPES = {
+  familia:    { n: 'Familias',    will: 1.0,  pat: 1.1,  tip: 1.2 },
+  estudiante: { n: 'Estudiantes', will: 0.85, pat: 1.0,  tip: 0.6 },
+  oficinista: { n: 'Oficinistas', will: 1.2,  pat: 0.75, tip: 1.0 },
+  jubilado:   { n: 'Jubilados',   will: 0.9,  pat: 1.4,  tip: 1.1 },
+  turista:    { n: 'Turistas',    will: 1.35, pat: 1.0,  tip: 1.4 },
+  hincha:     { n: 'Hinchas',     will: 1.0,  pat: 0.9,  tip: 0.8 },
+};
+// Quién viene según la hora (modo libre; la campaña lo ajusta por barrio)
+const MIX = [
+  { to: 14, w: { familia: 1, estudiante: 2, oficinista: 4, jubilado: 2, turista: 1, hincha: 1 } },
+  { to: 18, w: { familia: 1, estudiante: 3, oficinista: 1, jubilado: 3, turista: 2, hincha: 1 } },
+  { to: 24, w: { familia: 4, estudiante: 2, oficinista: 1, jubilado: 1, turista: 1, hincha: 2 } },
+];
+
+// ---------- Ingredientes ----------
+// p = precio por unidad · life = días que dura · sup = costo del proveedor (0 = disponible)
+// c = colores para dibujarlo · like = gusto de cada tipo de cliente (-2 a 2)
+const L = (familia, estudiante, oficinista, jubilado, turista, hincha) => ({ familia, estudiante, oficinista, jubilado, turista, hincha });
+const ING = {
+  masa:      { n: 'Masa',      p: 1,   life: 2, base: true },
+  salsa:     { n: 'Salsa',     p: 0.5, life: 4, base: true },
+  queso:     { n: 'Queso',     p: 1.5, life: 3, base: true },
+  cebolla:   { n: 'Cebolla',   p: 0.5, life: 5, sup: 0,   c: ['#efe6d2'],            like: L(1, 0, 0, 2, 1, 1) },
+  jamon:     { n: 'Jamón',     p: 2,   life: 3, sup: 0,   c: ['#f1948a'],            like: L(2, 1, 0, 1, 0, 1) },
+  morron:    { n: 'Morrón',    p: 1,   life: 3, sup: 0,   c: ['#27ae60', '#e74c3c'], like: L(1, -1, 1, 1, 1, 0) },
+  pepperoni: { n: 'Pepperoni', p: 2,   life: 6, sup: 150, c: ['#a93226'],            like: L(1, 2, 0, -1, 1, 2) },
+  aceitunas: { n: 'Aceitunas', p: 1.5, life: 8, sup: 100, c: ['#2d3436'],            like: L(-1, -1, 1, 1, 1, 0) },
+  huevo:     { n: 'Huevo',     p: 1,   life: 4, sup: 80,  c: ['#ffffff', '#f9ca24'], like: L(1, 0, -1, 2, -1, 1) },
+  panceta:   { n: 'Panceta',   p: 2.5, life: 4, sup: 200, c: ['#e17055'],            like: L(0, 2, 1, -1, 0, 2) },
+  rucula:    { n: 'Rúcula',    p: 2,   life: 2, sup: 200, c: ['#6ab04c'],            like: L(-1, -1, 2, 0, 2, -2) },
+  anana:     { n: 'Ananá',     p: 2,   life: 4, sup: 150, c: ['#fdcb6e'],            like: L(1, 2, -1, -2, 1, -2) },
+  palmitos:  { n: 'Palmitos',  p: 3,   life: 6, sup: 250, c: ['#f5f0d0'],            like: L(0, -1, 1, 1, 2, -1) },
+};
+const TOPS = Object.keys(ING).filter(k => !ING[k].base);
+const START_INGS = ['masa', 'salsa', 'queso', 'cebolla', 'jamon', 'morron'];
+
+// Recetas clásicas (se aprenden pagando). bonus = cariño extra de la gente por ser un clásico.
 const PIZZAS = [
-  { id: 'muzza', n: 'Muzzarella',          base: 10,  time: 6,  unlock: 0,    pop: 3,   ing: { masa: 1, salsa: 1, queso: 1 }, tops: [] },
-  { id: 'fuga',  n: 'Fugazzeta',           base: 12, time: 7,  unlock: 150,  pop: 2,   ing: { masa: 1, queso: 1, cebolla: 1 }, tops: ['#efe6d2'] },
-  { id: 'pepe',  n: 'Pepperoni',           base: 15, time: 7,  unlock: 350,  pop: 2.5, ing: { masa: 1, salsa: 1, queso: 1, pepperoni: 1 }, tops: ['#a93226'] },
-  { id: 'jym',   n: 'Jamón y Morrón',      base: 17, time: 8,  unlock: 700,  pop: 2,   ing: { masa: 1, salsa: 1, queso: 1, jamon: 1, morron: 1 }, tops: ['#f1948a', '#27ae60'] },
-  { id: 'esp',   n: 'Especial de la Casa', base: 25, time: 10, unlock: 1500, pop: 1.5, ing: { masa: 1, salsa: 1, queso: 2, cebolla: 1, pepperoni: 1, jamon: 1, morron: 1 }, tops: ['#a93226', '#27ae60', '#efe6d2'] },
+  { id: 'muzza', n: 'Muzzarella',          base: 10, time: 6,  unlock: 0,    bonus: 0.6, ing: { masa: 1, salsa: 1, queso: 1 } },
+  { id: 'fuga',  n: 'Fugazzeta',           base: 12, time: 7,  unlock: 150,  bonus: 0.2, ing: { masa: 1, queso: 1, cebolla: 1 } },
+  { id: 'pepe',  n: 'Pepperoni',           base: 15, time: 7,  unlock: 350,  bonus: 0.2, ing: { masa: 1, salsa: 1, queso: 1, pepperoni: 1 } },
+  { id: 'jym',   n: 'Jamón y Morrón',      base: 17, time: 8,  unlock: 700,  bonus: 0.2, ing: { masa: 1, salsa: 1, queso: 1, jamon: 1, morron: 1 } },
+  { id: 'esp',   n: 'Especial de la Casa', base: 25, time: 10, unlock: 1500, bonus: 0.5, ing: { masa: 1, salsa: 1, queso: 2, cebolla: 1, pepperoni: 1, jamon: 1, morron: 1 } },
 ];
 const PZ = Object.fromEntries(PIZZAS.map(p => [p.id, p]));
 
@@ -75,23 +122,28 @@ const WEATHER = [
   { id: 'frio',   n: '🥶 Frío',    w: 1.5, flow: 1.1,  deliv: 1.5, d: 'Con frío dan más ganas de pizza.' },
 ];
 
-// Noticias de la mañana (afectan todo el día)
+// Noticias de la mañana (afectan todo el día). mix = cambia quién viene.
 const NEWS = [
-  { id: 'partido',  n: '⚽ Partido de fútbol',      d: 'Mucha gente y todos quieren pepperoni.', flow: 1.5, fav: 'pepe' },
-  { id: 'feriado',  n: '🎉 Feriado',                d: 'La gente sale a comer (+30% clientes).', flow: 1.3 },
-  { id: 'festival', n: '🎪 Festival en la plaza',   d: 'Más clientes y dispuestos a gastar más.', flow: 1.3, will: 1.1 },
+  { id: 'partido',  n: '⚽ Partido de fútbol',      d: 'Juega la celeste: el barrio se llena de hinchas.', flow: 1.5, mix: { hincha: 5 } },
+  { id: 'feriado',  n: '🎉 Feriado',                d: 'Las familias salen a comer (+30% clientes).', flow: 1.3, mix: { familia: 2 } },
+  { id: 'festival', n: '🎪 Festival en la plaza',   d: 'Más clientes, muchos turistas y dispuestos a gastar.', flow: 1.3, will: 1.1, mix: { turista: 3 } },
+  { id: 'crucero',  n: '🛳️ Llegó un crucero',       d: 'El puerto se llena de turistas.', flow: 1.2, mix: { turista: 4 } },
+  { id: 'parciales', n: '🎒 Semana de parciales',   d: 'Los estudiantes salen a comer algo barato.', flow: 1.1, mix: { estudiante: 3 } },
   { id: 'queso',    n: '🧀 Suba del queso',         d: 'El queso cuesta el doble hoy.', price: { queso: 2 } },
   { id: 'harina',   n: '🌾 Oferta de harina',       d: 'La masa sale a mitad de precio hoy.', price: { masa: 0.5 } },
   { id: 'critico',  n: '🎩 Visita un crítico',      d: 'Un crítico gastronómico viene hoy. Atendelo rápido y bien.' },
-  { id: 'paro',     n: '🚌 Paro de transporte',     d: 'Menos gente en la calle, más pedidos por delivery.', flow: 0.75, deliv: 1.6 },
-  { id: 'promo',    n: '📉 2x1 en la competencia',  d: 'La pizzería rival hace promo y te saca clientes hoy.', flow: 0.8, rival: true },
+  { id: 'paro',     n: '🚌 Paro de transporte',     d: 'Menos gente en la calle, más pedidos por delivery.', flow: 0.75, deliv: 1.6, mix: { oficinista: 0.5 } },
+  { id: 'promo',    n: '📉 2x1 en lo de Don Pepino', d: 'La pizzería rival hace promo y te saca clientes hoy.', flow: 0.8, rival: true },
 ];
 
 const ACH = [
   { id: 'primera',   n: 'Primera porción',     d: 'Vendé tu primera pizza.' },
   { id: 'cien',      n: 'Cien pizzas',         d: 'Vendé 100 pizzas.' },
   { id: 'mil',       n: 'Mil pizzas',          d: 'Vendé 1.000 pizzas.' },
-  { id: 'recetario', n: 'Recetario completo',  d: 'Aprendé todas las recetas.' },
+  { id: 'recetario', n: 'Recetario completo',  d: 'Aprendé todas las recetas clásicas.' },
+  { id: 'chef',      n: 'Cocinero creativo',   d: 'Inventá 3 recetas propias.' },
+  { id: 'anana',     n: 'Polémica',            d: 'Vendé 20 pizzas con ananá.' },
+  { id: 'ambiente',  n: 'Lindo boliche',       d: 'Llegá a 10 de ambiente en el salón.' },
   { id: 'estrella4', n: 'Cuatro estrellas',    d: 'Llegá a 4★ de reputación.' },
   { id: 'estrella5', n: 'Perfección',          d: 'Llegá a 4,8★ de reputación.' },
   { id: 'impecable', n: 'Día impecable',       d: 'Atendé 25 o más clientes en un día sin perder ninguno.' },
@@ -110,6 +162,8 @@ const ACH = [
 const HINTS = {
   welcome:  '👋 ¡Bienvenido! Esto es la mañana: acá preparás el día. Revisá las pestañas y cuando estés listo tocá "¡Abrir la pizzería!".',
   insumos:  '📦 Los insumos se vencen y la heladera tiene lugar limitado. Comprá lo que vas a usar: mirá cuántos días dura cada cosa.',
+  recetas:  '👩‍🍳 Podés inventar tus propias pizzas. Cada tipo de cliente tiene sus gustos: mirá las caritas antes de agregarla al menú.',
+  editor:   '🛋️ Este es tu salón: elegí un mueble abajo y tocá el piso para ubicarlo. Las sillas tienen que quedar con lugar para llegar.',
   patience: '😤 La barrita sobre la cabeza es la paciencia. Tocá a un cliente para regalarle una porción de fainá (gasta 1 de masa) y calmarlo.',
   dirty:    '🧽 Quedó una mesa sucia: nadie se sienta ahí y baja la satisfacción. Tocála para limpiarla (o contratá un mozo).',
   tired:    '😓 Un cocinero está cansado y trabaja más lento. Tocálo para mandarlo a descansar un ratito cuando termine lo que está haciendo.',

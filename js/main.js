@@ -37,15 +37,17 @@ function canvasPos(e) {
 cv.addEventListener('pointerdown', e => {
   ac();
   const p = canvasPos(e);
+  if (overlay === 'edit') { ED.hover = tileAt(p.x, p.y); if (!modal) editorClick(p.x, p.y); return; }
   clickAt(p.x, p.y);
 });
 cv.addEventListener('pointermove', e => {
-  if (phase !== 'day' || !R || e.pointerType !== 'mouse') return;
   const p = canvasPos(e);
+  if (overlay === 'edit') { ED.hover = tileAt(p.x, p.y); cv.style.cursor = 'crosshair'; return; }
+  if (phase !== 'day' || !R || e.pointerType !== 'mouse') return;
   R.hover = modal || overlay ? null : entityAt(p.x, p.y);
   cv.style.cursor = R.hover ? 'pointer' : 'default';
 });
-cv.addEventListener('pointerleave', () => { if (R) R.hover = null; });
+cv.addEventListener('pointerleave', () => { if (R) R.hover = null; ED.hover = null; cv.style.cursor = 'default'; });
 
 // ---------- Panel ----------
 panel.addEventListener('click', e => {
@@ -54,6 +56,7 @@ panel.addEventListener('click', e => {
   act(b.dataset.a, b.dataset.v);
 });
 panel.addEventListener('input', e => {
+  if (e.target.dataset.draft === 'name') { DRAFT.name = cleanName(e.target.value); return; }   // sin re-dibujar: no pierde el foco
   const k = e.target.dataset.cfg;
   if (k === 'music' || k === 'sfx') { CFG[k] = Number(e.target.value) / 100; ac(); applyVolume(); saveCfg(); if (k === 'sfx') SFX.pop(); }
 });
@@ -101,6 +104,7 @@ document.addEventListener('keydown', e => {
   else if (e.code === 'KeyT') { ac(); useTurbo(); }
   else if (e.code === 'Escape') {
     if (hintOpen) closeHint();
+    else if (overlay === 'edit') { if (ED.held) { cancelHeld(); renderEditBar(); } else closeEditor(); }
     else if (overlay === 'urgent') act('urgentClose');
     else if (overlay === 'options' || phase === 'options') act('optBack');
   }
