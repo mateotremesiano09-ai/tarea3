@@ -86,6 +86,8 @@ LANGS.en = Object.assign(LANGS.en || {}, {
   'La guerra de las pizzas': `The pizza war`, 'Ciudad Vieja': `Old Town`,
   'Fugazzeta de Doña Rosa': `Doña Rosa's Fugazzeta`,
   'Juego completo': `Full game`,
+  'Semana': `Week`,
+  'el lunes es tranquilo y el viernes y el finde viene más gente (más familias y turistas). Prepará stock y equipo para el finde.': `Mondays are quiet; Fridays and weekends bring more customers (more families and tourists). Get stock and staff ready for the weekend.`,
   'Lunes': `Monday`, 'Martes': `Tuesday`, 'Miércoles': `Wednesday`, 'Jueves': `Thursday`, 'Viernes': `Friday`, 'Sábado': `Saturday`, 'Domingo': `Sunday`,
   'Lun': `Mon`, 'Mar': `Tue`, 'Mié': `Wed`, 'Jue': `Thu`, 'Vie': `Fri`, 'Sáb': `Sat`, 'Dom': `Sun`,
   'Mañana, {d}': `Tomorrow, {d}`,

@@ -104,6 +104,7 @@ function screenHelp() {
     <p>🌅 <b>${tr('Mañana')}:</b> ${tr('comprás insumos, armás el menú (¡con recetas propias!), amueblás el salón, armás tu equipo, elegís publicidad y manejás el banco. Mirá el clima, el ingrediente de moda, las noticias y quién viene hoy.')}</p>
     <p>🍕 <b>${tr('Jornada (11:00 a 23:00)')}:</b> ${tr('los clientes hacen fila, piden y pagan. Los cocineros arman la pizza y la llevan al horno (2 por horno). Después comen en una mesa o se la llevan.')}</p>
     <p>👥 <b>${tr('Cada cliente es distinto')}:</b> ${tr('oficinistas apurados al mediodía, familias a la noche, hinchas los días de partido, turistas que pagan bien... Cada tipo tiene sus gustos: mirá las caritas de cada receta.')}</p>
+    <p>📅 <b>${tr('Semana')}:</b> ${tr('el lunes es tranquilo y el viernes y el finde viene más gente (más familias y turistas). Prepará stock y equipo para el finde.')}</p>
     <p>👆 <b>${tr('Durante el día podés')}:</b></p>
     <ul>
       ${li('Tocar a un cliente impaciente para regalarle fainá (gasta 1 de masa, hay que esperar entre una y otra).')}
