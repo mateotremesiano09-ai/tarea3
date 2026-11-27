@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizzería Pixel — Tycoon</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <header id="hud">
+    <div class="hud-info">
+      <span id="hDay">Día 1</span>
+      <span id="hClock">11:00</span>
+      <span id="hCash">$300</span>
+      <span id="hRep">★★☆☆☆</span>
+      <span id="hRank" class="rank">Puesto callejero</span>
+    </div>
+    <div class="hud-btns">
+      <button id="bPause" title="Pausa (Espacio)">⏸</button>
+      <button class="spd on" data-spd="1" title="Velocidad x1 (1)">x1</button>
+      <button class="spd" data-spd="2" title="Velocidad x2 (2)">x2</button>
+      <button class="spd" data-spd="3" title="Velocidad x3 (3)">x3</button>
+      <button id="bUrgent" title="Pedido urgente de insumos (más caro)">📦</button>
+      <button id="bMusic" title="Música">🎵</button>
+      <button id="bMute" title="Sonido">🔊</button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="game" width="320" height="180"></canvas>
+    <div id="panel" class="hidden"></div>
+    <div id="toast"></div>
+  </div>
+  <footer id="stock"></footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
