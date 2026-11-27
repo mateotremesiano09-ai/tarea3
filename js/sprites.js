@@ -127,10 +127,39 @@ function drawBubble(c) {
 
 function drawFx() {
   for (const f of R.fx) {
-    const k = 1 - f.t / 0.8, d = Math.round(2 + k * 6);
-    const c = Math.floor(performance.now() / 80) % 2 ? '#fff' : '#f7c548';
-    for (const [dx, dy] of [[-d, -d], [d, -d], [0, -d - 2], [-d, 1], [d, 1]]) { r(f.x + dx, f.y + dy, 1, 3, c); r(f.x + dx - 1, f.y + dy + 1, 3, 1, c); }
+    if (f.kind === 'heart') {          // corazón que sube (cliente muy contento)
+      const k = 1 - f.t / 1.1, x = Math.round(f.x + Math.sin(k * 9) * 2), y = Math.round(f.y - k * 12);
+      cx.globalAlpha = clamp(f.t / 0.6, 0, 1);
+      r(x - 2, y, 2, 1, '#ff6b81'); r(x + 1, y, 2, 1, '#ff6b81'); r(x - 2, y + 1, 5, 1, '#ff6b81'); r(x - 1, y + 2, 3, 1, '#ff6b81'); r(x, y + 3, 1, 1, '#ff6b81');
+      cx.globalAlpha = 1;
+    } else if (f.kind === 'puff') {    // humito de enojo
+      const k = 1 - f.t / 1.1, s = Math.round(2 + k * 3);
+      cx.globalAlpha = clamp(f.t, 0, 1) * 0.8;
+      r(f.x - 4 - k * 3, f.y - k * 6, s, s, '#b2bec3'); r(f.x + 2 + k * 3, f.y - k * 7, s, s, '#b2bec3'); r(f.x - 1, f.y - 3 - k * 9, s, s, '#dfe6e9');
+      cx.globalAlpha = 1;
+    } else if (f.kind === 'coin') {    // moneda que salta de la caja
+      const k = 1 - f.t / 1.1, x = Math.round(f.x), y = Math.round(f.y - Math.sin(k * Math.PI) * 10);
+      cx.globalAlpha = clamp(f.t / 0.5, 0, 1);
+      r(x - 1, y - 1, 3, 3, '#f7c548'); r(x - 1, y - 1, 1, 1, '#fff'); r(x + 1, y + 1, 1, 1, '#d68910');
+      cx.globalAlpha = 1;
+    } else {                           // destellos (mesa limpia)
+      const k = 1 - f.t / 0.8, d = Math.round(2 + k * 6);
+      const c = Math.floor(performance.now() / 80) % 2 ? '#fff' : '#f7c548';
+      for (const [dx, dy] of [[-d, -d], [d, -d], [0, -d - 2], [-d, 1], [d, 1]]) { r(f.x + dx, f.y + dy, 1, 3, c); r(f.x + dx - 1, f.y + dy + 1, 3, 1, c); }
+    }
   }
+}
+// Cartel grande al abrir: "DÍA 3" y el clima
+function drawDayCard() {
+  const e = (performance.now() - (R.cardT0 || -1e9)) / 2200;
+  if (e < 0 || e > 1) return;
+  const a = e < 0.15 ? e / 0.15 : e > 0.7 ? (1 - e) / 0.3 : 1;
+  const t1 = tr('Día {d}', { d: S.day }), t2 = tr(curWeather().n).replace(/^[^A-Za-zÀ-ÿ]+/, '');
+  cx.globalAlpha = a * 0.55; cx.fillStyle = '#1b1020'; cx.fillRect(0, 44, W, 42); cx.globalAlpha = a;
+  const x1 = Math.round((W - textW(t1, 4)) / 2), x2 = Math.round((W - textW(t2, 2)) / 2);
+  ptext(t1, x1 + 1, 51, '#2a1b22', null, 4); ptext(t1, x1, 50, '#f7c548', null, 4);
+  ptext(t2, x2 + 1, 75, '#2a1b22', null, 2); ptext(t2, x2, 74, '#fbefd5', null, 2);
+  cx.globalAlpha = 1;
 }
 
 function bracket(x0, y0, x1, y1, c) {
@@ -181,6 +210,7 @@ function draw() {
   drawFx();
   R.floats.forEach(f => ptext(f.txt, Math.round(f.x), Math.round(f.y), f.col));
   drawConfetti();
+  if (day) drawDayCard();
   if (day && R.hover && !modal) drawHover(R.hover);
 
   if (h >= 20) { cx.fillStyle = `rgba(20,10,60,${clamp((h - 20) / 3, 0, 1) * 0.18})`; cx.fillRect(0, 0, W, H); }

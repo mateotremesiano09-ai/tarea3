@@ -148,6 +148,7 @@ function startFromSave(s) {
 }
 function goMorning() {
   phase = 'morning'; tab = 'hoy'; overlay = null; paused = false;
+  flash();
   buildRuntime();
   renderPanel();
   if (S.rival && S.rival.fresh) toast('🍕 ' + tr('Abrió "{n}" a dos cuadras. Hay competencia.', { n: S.rival.name }));
@@ -164,6 +165,8 @@ function openShop() {
   phase = 'day'; paused = false; overlay = null;
   hidePanel();
   persist();
+  flash();
+  R.cardT0 = performance.now();
   toast('🍕 ' + tr('¡Abrimos! Día {d}', { d: S.day }));
   SFX.bell();
 }
@@ -230,6 +233,7 @@ function endDay() {
   rollMorning();
   save();
   phase = 'report';
+  flash();
   renderPanel();
   hint('report');
   if (lastReport.justWon) SFX.fanfare();

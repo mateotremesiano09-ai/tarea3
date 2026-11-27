@@ -9,6 +9,7 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
   try {
+    if (phase === 'title' && R && !gameActive) attractTick(dt);
     if (phase === 'day' && !paused && R) {
       const sub = dt * speed, n = Math.ceil(sub / 0.02);   // pasos chicos: x3 no rompe la simulación
       for (let i = 0; i < n && phase === 'day' && !paused; i++) update(sub / n);
@@ -24,6 +25,18 @@ function loop(now) {
   hudAcc += dt;
   if (hudAcc > 0.1) { hudAcc = 0; updateHud(); }
   requestAnimationFrame(loop);
+}
+
+// Vitrina del título: el local atiende solo, en silencio y sin guardar nada
+function attractTick(dt) {
+  ATTRACT = true;
+  try {
+    R.midAt = -1; R.criticAt = -1;
+    update(dt);
+    if (R.t > 95) R.t = 22;                                   // nunca llega a cerrar
+    for (const k of neededIngs()) if (stockQty(k) < 15) addStock(k, 40);
+    for (const c of R.customers) if (c.pat < c.maxPat * 0.35) c.pat = c.maxPat * 0.7;   // nadie se enoja
+  } finally { ATTRACT = false; }
 }
 
 // ---------- Canvas: tocar personas y mesas ----------
@@ -121,11 +134,7 @@ const wantLang = qLang || CFG.lang || (/^es/i.test(navigator.language || 'es') ?
 LANG = wantLang === 'es' || LANGS[wantLang] ? wantLang : 'es';
 document.documentElement.lang = LANG;
 applyStaticTexts();
-S = newGame();
-rollMorning(true);
-buildRuntime();
-phase = 'title';
-renderPanel();
+goTitle();
 requestAnimationFrame(loop);
 
 // Acceso para pruebas automáticas: solo con ?debug en la URL

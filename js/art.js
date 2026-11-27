@@ -61,6 +61,9 @@ function paintCustomer(c, frame) {
     r(x + 7, y - 9, 1, 1, '#1a1a1a'); r(x + 6, y - 3 + Math.max(0, step), 1, 3, L.pants); r(x + 9, y - 3, 1, 3, L.pants);
   }
   if (c.kind === 'critic') { r(x - 4, y - 18, 8, 2, '#111'); r(x - 2, y - 19, 4, 1, '#111'); r(x - 2, y - 9, 4, 1, '#f7c548'); }
+  if (L.umbrella && !sitting) {   // paraguas cerrado en la mano (días de lluvia)
+    r(x + 6, y - 9, 1, 2, '#6d4c41'); r(x + 5, y - 7, 2, 6, L.umbrella); r(x + 5, y - 7, 1, 6, shade(L.umbrella)); r(x + 6, y - 1, 1, 1, '#2d3436');
+  }
 }
 function customerSprite(c, frame) {
   c._spr = c._spr || [];
@@ -136,6 +139,51 @@ function portraitURL(key) {
   g.imageSmoothingEnabled = false;
   g.drawImage(small, 0, 0, 64, 64);
   return (portraitCache[key] = big.toDataURL());
+}
+
+// ---------- Logo del título (pixel art, escalado x3) ----------
+let logoCache = null;
+function logoURL() {
+  if (logoCache) return logoCache;
+  const w = 136, h = 46, small = makeCanvas(w, h);
+  withCtx(small.getContext('2d'), () => {
+    const l1 = 'PIZZERIA', l2 = 'PIXEL';
+    const x1 = Math.round((w - textW(l1, 3)) / 2), x2 = Math.round((w - textW(l2, 5)) / 2);
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
+      ptext(l1, x1 + dx, 3 + dy, OUTLINE, null, 3); ptext(l2, x2 + dx, 21 + dy, OUTLINE, null, 5);
+    }
+    ptext(l1, x1 + 1, 4, '#b03a2e', null, 3); ptext(l2, x2 + 1, 22, '#b03a2e', null, 5);   // sombra fina
+    ptext(l1, x1, 3, '#f7c548', null, 3);
+    ptext(l2, x2, 21, '#fbefd5', null, 5);
+    drawPizza(4, 25, 'pepe'); drawPizza(w - 11, 25, 'jym');
+  });
+  const big = makeCanvas(w * 3, h * 3), g = big.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.drawImage(small, 0, 0, w * 3, h * 3);
+  return (logoCache = big.toDataURL());
+}
+
+// ---------- Reloj de pared (muestra la hora del juego) ----------
+function pline(x0, y0, x1, y1, c) {
+  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (let i = 0; i < 40; i++) {
+    r(x0, y0, 1, 1, c);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+function drawClock(h) {
+  const x = 166, y = 9;
+  r(x - 3, y - 5, 7, 11, '#4e342e'); r(x - 5, y - 3, 11, 7, '#4e342e'); r(x - 4, y - 4, 9, 9, '#4e342e');
+  r(x - 3, y - 4, 7, 9, '#fbefd5'); r(x - 4, y - 3, 9, 7, '#fbefd5');
+  r(x, y - 4, 1, 1, '#b03a2e'); r(x + 4, y, 1, 1, '#636e72'); r(x, y + 4, 1, 1, '#636e72'); r(x - 4, y, 1, 1, '#636e72');
+  const a = ((h % 12) / 12) * Math.PI * 2, m = ((h % 1) * Math.PI * 2);
+  pline(x, y, x + Math.sin(m) * 3.6, y - Math.cos(m) * 3.6, '#2d3436');
+  pline(x, y, x + Math.sin(a) * 2.2, y - Math.cos(a) * 2.2, '#b03a2e');
 }
 
 // ---------- Efectos de ambiente ----------

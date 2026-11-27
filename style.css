@@ -158,6 +158,15 @@ input[type=checkbox] { accent-color: var(--gold); width: 16px; height: 16px; ver
 .ach > .got { border-color: var(--gold); }
 .ach > .no { opacity: .5; }
 
+/* ---------- Título con el local de fondo ---------- */
+#panel.titlecard { background: rgba(27, 16, 32, .35); display: flex; flex-direction: column; justify-content: center; }
+.tcard { background: rgba(27, 16, 32, .9); border: 3px solid var(--border); box-shadow: 0 6px 0 #000; padding: 14px 18px 4px; width: min(94%, 600px); margin: auto; }
+.tcard .logo { display: block; width: min(100%, 408px); margin: 0 auto 4px; image-rendering: pixelated; }
+.tcard .menu-btns { margin: 12px 0 8px; }
+#fade { position: absolute; inset: 3px; background: #000; opacity: 0; pointer-events: none; z-index: 6; }
+#fade.on { animation: fadeout .55s ease-out forwards; }
+@keyframes fadeout { from { opacity: .85; } to { opacity: 0; } }
+
 /* ---------- Modal ---------- */
 #modal {
   position: absolute;

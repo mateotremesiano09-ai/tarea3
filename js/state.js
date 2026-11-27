@@ -336,6 +336,7 @@ function checkAch() {
   if (S.branches >= 3) unlockAch('imperio');
 }
 function checkRank() {
+  if (!gameActive) return;
   const i = rankIdx(S.totalSales);
   if (i > S.maxRank) { S.maxRank = i; toast('🎖️ ' + tr('¡Nuevo rango: {n}!', { n: tr(RANKS[i][1]) })); SFX.fanfare(); }
 }

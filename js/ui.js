@@ -67,17 +67,26 @@ function renderPanel() {
   const scroll = panel.scrollTop;
   panel.innerHTML = h;
   panel.classList.remove('hidden');
+  panel.classList.toggle('titlecard', phase === 'title' && !overlay);
   panel.scrollTop = key === panelKey ? scroll : 0;   // no saltar arriba al comprar
   panelKey = key;
   if (phase === 'morning' && tab === 'stats' && !overlay) drawChart();
   updateHud();
 }
 
+// Fundido rápido al cambiar de momento del día
+function flash() {
+  const f = $('fade');
+  f.classList.remove('on');
+  void f.offsetWidth;   // reinicia la animación
+  f.classList.add('on');
+}
+
 // ---------- Pantallas ----------
 function screenTitle() {
   const s = loadSave();
   const where = s ? (s.mode === 'campaign' && typeof chapterName === 'function' ? chapterName(s.chapter) + ' · ' : '') + tr('día {d}', { d: s.day }) + ' · ' + fmt(s.cash) : '';
-  return `<h1>🍕 PIZZERÍA PIXEL 🍕</h1>
+  return `<div class="tcard"><img class="logo" src="${logoURL()}" alt="Pizzería Pixel">
     <p class="center gold">${tr('Una pizzería de barrio rioplatense')}${DEMO ? ' · <b>DEMO</b>' : ''}</p>
     <p class="center muted">${tr('Heredaste un localcito con un horno viejo y $300.')}<br>${tr('Convertilo en la mejor pizzería de la ciudad.')}</p>
     <div class="menu-btns">
@@ -86,7 +95,7 @@ function screenTitle() {
       ${btn('help', '', '? ' + tr('Cómo jugar'))}
       ${btn('options', '', '⚙ ' + tr('Opciones'))}
     </div>
-    ${langButtons()}`;
+    ${langButtons()}</div>`;
 }
 
 function screenHelp() {

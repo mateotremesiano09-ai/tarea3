@@ -114,11 +114,12 @@ function noise(t, d, vol = 0.05, bus = busSfx, freq = 6000, type = 'highpass') {
   s.connect(f).connect(g).connect(bus);
   s.start(t); s.stop(t + d + 0.02);
 }
+let ATTRACT = false;   // vitrina del título: sin efectos de sonido
 function beep(f, d = 0.1, type = 'square', vol = 0.05, when = 0, slide = 0) {
-  if (AC && !CFG.muted) tone(f, AC.currentTime + when, d, type, vol, busSfx, slide);
+  if (AC && !CFG.muted && !ATTRACT) tone(f, AC.currentTime + when, d, type, vol, busSfx, slide);
 }
 function hiss(d, vol, when = 0, freq = 5000, type = 'highpass') {
-  if (AC && !CFG.muted) noise(AC.currentTime + when, d, vol, busSfx, freq, type);
+  if (AC && !CFG.muted && !ATTRACT) noise(AC.currentTime + when, d, vol, busSfx, freq, type);
 }
 const SFX = {
   coin: () => { hiss(0.03, 0.04, 0, 8000); beep(1568, 0.06, 'square', 0.035); beep(2093, 0.16, 'square', 0.035, 0.06); },

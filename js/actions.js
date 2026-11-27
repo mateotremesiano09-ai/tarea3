@@ -87,11 +87,28 @@ function confirmNew(fn) {
 }
 function wipeGame() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nada */ }
-  gameActive = false; overlay = null; paused = false;
-  S = newGame(); rollMorning(true); buildRuntime();
+  goTitle();
+  toast('🗑 ' + tr('Partida borrada.'));
+}
+// Título con el local funcionando de fondo (vitrina: no guarda nada ni suena)
+function goTitle() {
+  gameActive = false; overlay = null; paused = false; modal = null;
+  renderModal();
+  S = newGame();
+  rollMorning(true);
+  S.decor = 2; S.wood = true; S.ovens = 2; S.area = 1; S.waiters = 1; S.fridge = 2;
+  S.layout = DEFAULT_TABLES.slice(0, 4).map(([c, r]) => ({ t: 'mesa', c, r }));
+  for (const t of ['rocola', 'bebidas', 'planta', 'farol']) { const it = autoPlace(t); if (it) S.layout.push(it); }
+  S.staff.push(makeCook(['Vos']));
+  for (const id of ['fuga', 'pepe', 'jym']) {
+    S.learned.push(id); S.menu.push(classicRecipe(id));
+    Object.keys(PZ[id].ing).forEach(k => { if (!S.ings.includes(k)) S.ings.push(k); });
+  }
+  for (const k of neededIngs()) S.stock[k] = [{ q: 60, age: 0 }];
+  buildRuntime();
+  R.t = 22;
   phase = 'title';
   renderPanel();
-  toast('🗑 ' + tr('Partida borrada.'));
 }
 
 function act(a, v) {
@@ -108,8 +125,7 @@ function act(a, v) {
       return;
     }
     case 'help': phase = 'help'; break;
-    case 'back': phase = 'title'; break;
-    case 'title': phase = 'title'; break;
+    case 'back': case 'title': goTitle(); return;
     case 'options': openOptions(); return;
     case 'optBack':
       if (overlay === 'options') { overlay = null; paused = optPrevPaused; }

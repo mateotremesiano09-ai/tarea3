@@ -81,7 +81,7 @@ function willingness(id, a, type, special) {
 // La reputación es un promedio móvil de la satisfacción (0-1 → 0-5 estrellas)
 function repSample(sat) { S.rep = clamp(S.rep + (sat * 5 - S.rep) * 0.03, 0, 5); }
 function bumpRep(d) { S.rep = clamp(S.rep + d, 0, 5); }
-function pay(amount, x, y) { S.cash += amount; R.st.revenue += amount; floatText(x, y, '+$' + amount, '#f7c548'); SFX.coin(); }
+function pay(amount, x, y) { S.cash += amount; R.st.revenue += amount; floatText(x, y, '+$' + amount, '#f7c548'); addFx(x + 6, y + 8, 'coin'); SFX.coin(); }
 function cancelOrder(o) {
   if (o.done || o.cancel) return false;
   o.cancel = true;
@@ -124,6 +124,7 @@ function spawnCustomer(kind = 'normal', force = false, ctype = null) {
     seat: -1, frame: Math.random() * 10, box: false, order: null, gift: false, sat: 0,
   };
   c.pat = c.maxPat;
+  if (S.weather === 'lluvia' && ctype !== 'jubilado' && Math.random() < 0.8) c.look.umbrella = pick(['#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#f1c40f', '#2d3436']);
   R.customers.push(c);
   R.queue.push(c);
   R.st.types[ctype] = (R.st.types[ctype] || 0) + 1;
@@ -132,7 +133,7 @@ function spawnCustomer(kind = 'normal', force = false, ctype = null) {
 }
 function say(c, b, time = 2) { c.bubble = b; c.bubbleT = time; }
 function floatText(x, y, txt, col) { R.floats.push({ x, y, txt, col, t: 1.4 }); }
-function addFx(x, y) { R.fx.push({ x, y, t: 0.8 }); }
+function addFx(x, y, kind = 'spark') { R.fx.push({ x, y, kind, t: kind === 'spark' ? 0.8 : 1.1 }); }
 
 function exitPath(c) {
   if (c.seat >= 0) return pathFromSeat(c.seat);
@@ -165,7 +166,7 @@ function leave(c, reason) {
   if (c.order && cancelOrder(c.order)) floatText(c.x - 6, c.y - 26, '-$' + c.order.price, '#e74c3c');
   c.state = 'leaving';
   c.path = exitPath(c);
-  if (reason === 'wait') { R.st.lostWait++; say(c, 'angry', 3); repSample(0); SFX.angry(); verdict(c, 0); }
+  if (reason === 'wait') { R.st.lostWait++; say(c, 'angry', 3); addFx(c.x, c.y - 20, 'puff'); repSample(0); SFX.angry(); verdict(c, 0); }
   else if (reason === 'price') { R.st.lostPrice++; say(c, 'price', 3); repSample(0.45); verdict(c, 0.3); }
   else if (reason === 'stock') { R.st.lostStock++; say(c, 'stock', 3); repSample(0.25); SFX.angry(); verdict(c, 0.1); }
   else if (reason === 'menu') { R.st.lostMenu++; say(c, 'meh', 3); repSample(0.35); verdict(c, 0.2); }
@@ -209,6 +210,7 @@ function serveWalk(o) {
   verdict(c, sat);
   countSale(o);
   say(c, sat >= 0.7 ? 'heart' : sat >= 0.4 ? 'ok' : 'meh', 2.5);
+  if (sat >= 0.8) addFx(c.x, c.y - 36, 'heart');
   if (sits) {
     R.seats[seat].occ = c;
     c.seat = seat; c.state = 'toTable'; c.eat = rnd(10, 16);

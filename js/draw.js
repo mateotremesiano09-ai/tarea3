@@ -22,6 +22,7 @@ function drawBackground(h) {
   for (let y = 0; y < 62; y += 8) r(150, y, 170, 1, '#b9c6cc');
   for (let x = 150; x < 320; x += 8) r(x, 0, 1, 62, '#b9c6cc');
   r(150, 0, 2, 62, '#5d4037');
+  drawClock(h);
   r(0, 58, 320, 4, '#4e342e');   // zócalo
 
   // Ventana con el cielo según la hora y el clima
