@@ -19,7 +19,7 @@ function loop(now) {
   } catch (err) {
     console.error(err);
     paused = true;
-    if (!errShown) { errShown = true; toast('⚠ Error inesperado: ' + err.message); }
+    if (!errShown) { errShown = true; toast('⚠ ' + tr('Error inesperado: {m}', { m: err.message })); }
   }
   hudAcc += dt;
   if (hudAcc > 0.1) { hudAcc = 0; updateHud(); }
@@ -68,11 +68,11 @@ $('importFile').addEventListener('change', e => {
   e.target.value = '';
   if (!f) return;
   importSave(f, s => {
-    if (!s) { toast('⚠ Ese archivo no es una partida válida.'); SFX.bad(); return; }
+    if (!s) { toast('⚠ ' + tr('Ese archivo no es una partida válida.')); SFX.bad(); return; }
     overlay = null;
     startFromSave(s);
     save();
-    toast('📂 Partida importada: día ' + s.day);
+    toast('📂 ' + tr('Partida importada: día {d}', { d: s.day }));
   });
 });
 
@@ -95,7 +95,7 @@ $('bOpts').onclick = () => { ac(); openOptions(); };
 $('bMute').onclick = () => { ac(); CFG.muted = !CFG.muted; applyVolume(); saveCfg(); updateHud(); };
 $('bMusic').onclick = () => { ac(); CFG.musicOn = !CFG.musicOn; applyVolume(); saveCfg(); updateHud(); };
 $('hintOk').onclick = () => { ac(); closeHint(); };
-$('hintSkip').onclick = () => { CFG.tutorial = false; saveCfg(); closeHint(); toast('Tutorial desactivado (lo podés volver a activar en Opciones).'); };
+$('hintSkip').onclick = () => { CFG.tutorial = false; saveCfg(); closeHint(); toast(tr('Tutorial desactivado (lo podés volver a activar en Opciones).')); };
 
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
@@ -115,6 +115,12 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', persist);
 
 // ---------- Inicio ----------
+// Idioma: ?lang=xx en la URL > el elegido en Opciones > el del navegador
+const qLang = (location.search.match(/[?&]lang=(\w+)/) || [])[1];
+const wantLang = qLang || CFG.lang || (/^es/i.test(navigator.language || 'es') ? 'es' : 'en');
+LANG = wantLang === 'es' || LANGS[wantLang] ? wantLang : 'es';
+document.documentElement.lang = LANG;
+applyStaticTexts();
 S = newGame();
 rollMorning(true);
 buildRuntime();

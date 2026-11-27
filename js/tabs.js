@@ -64,7 +64,7 @@ function tabHoy() {
     <p>${tr('Gastos fijos al cierre')}: <span class="bad">${fmt(fixedCosts())}</span>
       <span class="muted">(${tr('sueldos')} ${fmt(wagesTotal())} · ${tr('alquiler')} ${fmt(rentCost())}${S.loan ? ' · ' + tr('cuota') + ' ' + fmt(S.loan.pay) : ''})</span>
       ${S.branches ? ` · ${tr('sucursales')} <span class="good">+${fmt(branchIncome())}</span>` : ''}</p>
-    <p>${tr('Te alcanza el stock para')}: ${S.menu.map(m => { const n = maxPizzas(m.id); return `${esc(tr(m.n))} <span class="${n < 10 ? 'bad' : 'good'}">${n}</span>`; }).join(' · ')}</p>
+    <p>${tr('Te alcanza el stock para')}: ${S.menu.map(m => { const n = maxPizzas(m.id); return `${esc(recName(m))} <span class="${n < 10 ? 'bad' : 'good'}">${n}</span>`; }).join(' · ')}</p>
     ${S.debtDays > 0 ? `<p class="bad">⚠ ${tr('Llevás {n} día(s) en rojo. Si llegás a 3, quebrás.', { n: S.debtDays })}</p>` : ''}`;
 }
 
@@ -120,7 +120,7 @@ function tabMenu() {
     <h3>🍕 ${tr('Tu menú')} (${S.menu.length}/${MENU_MAX})</h3>`;
   for (const m of S.menu) {
     const c = ingCostOf(m), pr = m.price, sug = suggested(m);
-    h += `<div class="row"><div class="grow"><b>${esc(tr(m.n))}</b>${m.classic ? '' : ` <span class="pill">${tr('propia')}</span>`}${S.trend && m.ing[S.trend] ? ` <span class="pill gold">🔥 ${tr('de moda')}</span>` : ''}
+    h += `<div class="row"><div class="grow"><b>${esc(recName(m))}</b>${m.classic ? '' : ` <span class="pill">${tr('propia')}</span>`}${S.trend && m.ing[S.trend] ? ` <span class="pill gold">🔥 ${tr('de moda')}</span>` : ''}
         <span class="muted">(${ingList(m)})</span><br>
         <span class="muted">${tr('Sugerido {s} · costo ~{c} · horno {t}s · ganancia', { s: fmt(sug), c: fmt(c), t: Math.round(cookTime(m)) })}</span> <span class="${pr - c > 0 ? 'good' : 'bad'}">${fmt(pr - c)}</span><br>${faces(m)}</div>
       <div class="btns">${btn('price', m.id + ':-1', '−', pr <= 1, '', tr('Bajar precio'))}<span class="gold price">${fmt(pr)}</span>${btn('price', m.id + ':1', '+', pr >= sug * 3, '', tr('Subir precio'))}

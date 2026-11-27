@@ -185,7 +185,7 @@ function startBulk(id, n, payAmt, due) {
   }
   R.bulk = b;
   R.orders.unshift(...b.orders);   // tienen prioridad en la cocina
-  const pz = tr(getRecipe(id).n);
+  const pz = recName(getRecipe(id));
   R.st.events.push('🎂 ' + tr('Pedido grande: {n} {pz}', { n, pz }));
   toast('🎂 ' + tr('Pedido aceptado: {n} {pz} para las {h}', { n, pz, h: clockStr(due) }));
 }

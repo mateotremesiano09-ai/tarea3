@@ -6,13 +6,13 @@
 let optPrevPaused = false, urgentPrevPaused = false;
 
 function spend(cost) {
-  if (S.cash < cost) { SFX.bad(); toast('💸 No te alcanza la plata.'); return false; }
+  if (S.cash < cost) { SFX.bad(); toast('💸 ' + tr('No te alcanza la plata.')); return false; }
   S.cash -= cost;
   SFX.buy();
   return true;
 }
 function buyIng(k, n) {
-  if (spaceLeft() < n) { toast('🧊 No hay lugar en la heladera.'); SFX.bad(); return; }
+  if (spaceLeft() < n) { toast('🧊 ' + tr('No hay lugar en la heladera.')); SFX.bad(); return; }
   const cost = packPrice(k, overlay === 'urgent' ? 1.5 : 1) * n / 10;
   if (!spend(cost)) return;
   addStock(k, n);
@@ -39,7 +39,7 @@ function restock() {
   if (!plan.n) return;
   plan.buys.forEach(k => { const p = packPrice(k); S.cash -= p; S.bought += p; addStock(k, 10); });
   SFX.buy();
-  toast(`🔁 Repusiste ${plan.n} unidades por ${fmt(plan.cost)}.`);
+  toast('🔁 ' + tr('Repusiste {n} unidades por {p}.', { n: plan.n, p: fmt(plan.cost) }));
 }
 
 function openUrgent() {
@@ -61,29 +61,34 @@ function openOptions() {
   }
   renderPanel();
 }
+// Pide confirmación si hay una partida guardada que se va a pisar
+function confirmNew(fn) {
+  if (!loadSave()) { fn(); return; }
+  openModal({
+    title: tr('¿Empezar de cero?'), html: tr('Se va a borrar la partida guardada.'),
+    buttons: [{ label: tr('Sí, empezar de nuevo'), cls: 'danger', fn }, { label: tr('Cancelar') }],
+  });
+}
 function wipeGame() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nada */ }
   gameActive = false; overlay = null; paused = false;
   S = newGame(); rollMorning(true); buildRuntime();
   phase = 'title';
   renderPanel();
-  toast('🗑 Partida borrada.');
+  toast('🗑 ' + tr('Partida borrada.'));
 }
 
 function act(a, v) {
   ac();
   switch (a) {
     case 'new':
-      if (loadSave()) {
-        openModal({
-          title: '¿Empezar de cero?', html: 'Se va a borrar la partida guardada.',
-          buttons: [{ label: 'Sí, empezar de nuevo', cls: 'danger', fn: newGameStart }, { label: 'Cancelar' }],
-        });
-      } else newGameStart();
+      if (typeof screenModes === 'function') { phase = 'modes'; break; }   // campaña o modo libre
+      confirmNew(() => newGameStart());
       return;
+    case 'lang': setLang(v); return;
     case 'continue': {
       const s = loadSave();
-      if (s) startFromSave(s); else { toast('⚠ No se pudo cargar la partida.'); renderPanel(); }
+      if (s) startFromSave(s); else { toast('⚠ ' + tr('No se pudo cargar la partida.')); renderPanel(); }
       return;
     }
     case 'help': phase = 'help'; break;
@@ -159,14 +164,14 @@ function act(a, v) {
     case 'fridge': if (S.fridge < 2 && spend(FRIDGE[S.fridge + 1].cost)) S.fridge++; break;
     case 'train': if (!S.trained && spend(TRAIN_COST)) S.trained = true; break;
     case 'delivery':
-      if (!S.delivery && spend(DELIVERY_COST)) { S.delivery = true; S.motos = 1; buildRuntime(); toast('🛵 ¡Delivery activado!'); }
+      if (!S.delivery && spend(DELIVERY_COST)) { S.delivery = true; S.motos = 1; buildRuntime(); toast('🛵 ' + tr('¡Delivery activado!')); }
       break;
     case 'moto': if (S.delivery && S.motos < MAX_MOTOS && spend(MOTO_COST)) { S.motos++; buildRuntime(); } break;
     case 'hire': {
       const i = Number(v), c = S.candidates[i];
       if (c && S.staff.length < MAX_COOKS) {
         S.staff.push(c); S.candidates.splice(i, 1); buildRuntime();
-        SFX.buy(); toast(`👨‍🍳 ${c.name} se suma al equipo.`);
+        SFX.buy(); toast('👨‍🍳 ' + tr('{n} se suma al equipo.', { n: c.name }));
       }
       break;
     }
@@ -174,8 +179,8 @@ function act(a, v) {
       const c = S.staff[Number(v)];
       if (!c || c.owner) return;
       openModal({
-        title: `¿Despedir a ${c.name}?`, html: `Hizo ${c.made} pizzas con vos. Si lo despedís, no vuelve.`,
-        buttons: [{ label: 'Despedir', cls: 'danger', fn: () => { S.staff.splice(S.staff.indexOf(c), 1); buildRuntime(); save(); } }, { label: 'Cancelar' }],
+        title: tr('¿Despedir a {n}?', { n: esc(c.name) }), html: tr('Hizo {n} pizzas con vos. Si lo despedís, no vuelve.', { n: c.made }),
+        buttons: [{ label: tr('Despedir'), cls: 'danger', fn: () => { S.staff.splice(S.staff.indexOf(c), 1); buildRuntime(); save(); } }, { label: tr('Cancelar') }],
       });
       return;
     }
@@ -186,13 +191,13 @@ function act(a, v) {
       if (!S.loan && LOANS[Number(v)]) {
         const amt = LOANS[Number(v)];
         S.loan = { amount: amt, left: LOAN_DAYS, pay: Math.round(amt * (1 + LOAN_RATE) / LOAN_DAYS) };
-        S.cash += amt; SFX.coin(); toast('🏦 Préstamo otorgado: +' + fmt(amt));
+        S.cash += amt; SFX.coin(); toast('🏦 ' + tr('Préstamo otorgado: +{p}', { p: fmt(amt) }));
       }
       break;
-    case 'payLoan': if (S.loan && spend(S.loan.pay * S.loan.left)) { S.loan = null; toast('🏦 Préstamo cancelado.'); } break;
+    case 'payLoan': if (S.loan && spend(S.loan.pay * S.loan.left)) { S.loan = null; toast('🏦 ' + tr('Préstamo cancelado.')); } break;
     case 'branch':
       if (S.branches < MAX_BRANCHES && S.rep >= BRANCH_REP && spend(BRANCH_COST[S.branches])) {
-        S.branches++; checkAch(); toast('🏪 ¡Abriste una sucursal!'); SFX.fanfare();
+        S.branches++; checkAch(); toast('🏪 ' + tr('¡Abriste una sucursal!')); SFX.fanfare();
       }
       break;
     case 'open': openShop(); return;
@@ -202,13 +207,13 @@ function act(a, v) {
       return;
     case 'winok': phase = 'morning'; break;
     case 'urgentClose': overlay = null; paused = urgentPrevPaused; renderPanel(); return;
-    case 'export': if (gameActive) { exportSave(); toast('💾 Partida exportada.'); } return;
+    case 'export': if (gameActive) { exportSave(); toast('💾 ' + tr('Partida exportada.')); } return;
     case 'import': $('importFile').click(); return;
-    case 'resetHints': S.hints = {}; CFG.tutorial = true; saveCfg(); toast('Las pistas se van a volver a mostrar.'); break;
+    case 'resetHints': S.hints = {}; CFG.tutorial = true; saveCfg(); toast(tr('Las pistas se van a volver a mostrar.')); break;
     case 'wipe':
       openModal({
-        title: '¿Borrar la partida?', html: 'Se borra el guardado y volvés al menú principal. No se puede deshacer.',
-        buttons: [{ label: 'Borrar', cls: 'danger', fn: wipeGame }, { label: 'Cancelar' }],
+        title: tr('¿Borrar la partida?'), html: tr('Se borra el guardado y volvés al menú principal. No se puede deshacer.'),
+        buttons: [{ label: tr('Borrar'), cls: 'danger', fn: wipeGame }, { label: tr('Cancelar') }],
       });
       return;
   }

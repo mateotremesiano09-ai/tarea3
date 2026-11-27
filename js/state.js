@@ -192,6 +192,7 @@ function importSave(file, done) {
 }
 
 // ---------- Recetas ----------
+const recName = m => (m.classic ? tr(m.n) : m.n);   // los nombres propios no se traducen
 const recTops = rec => Object.keys(rec.ing).filter(k => !ING[k].base);
 const getRecipe = id => (S && S.menu.find(x => x.id === id)) || PZ[id] || PZ.muzza;
 const ingCostOf = rec => Object.entries(rec.ing).reduce((a, [k, q]) => a + ING[k].p * q, 0);
