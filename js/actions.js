@@ -206,6 +206,7 @@ function act(a, v) {
       if (c && S.staff.length < MAX_COOKS) {
         S.staff.push(c); S.candidates.splice(i, 1); buildRuntime();
         SFX.buy(); toast('👨‍🍳 ' + tr('{n} se suma al equipo.', { n: c.name }));
+        questDone('hire');
       }
       break;
     }

@@ -200,6 +200,7 @@ const QUESTS = [
   ['faina', 'Regalale fainá a un cliente impaciente (tocalo)'],
   ['clean', 'Limpiá una mesa sucia (tocala)'],
   ['fuga', 'Aprendé la fugazzeta para Doña Rosa (🍕 Menú)'],
+  ['hire', 'Contratá un cocinero para las horas pico (👨‍🍳 Equipo)'],
 ];
 function questDone(id) {
   if (!S || !gameActive || S.mode !== 'campaign' || S.chapter !== 0 || S.flags['q_' + id]) return;
