@@ -13,7 +13,7 @@ Tycoon de pizzería de barrio en pixel art. Heredaste el local de tu abuela en M
 ## Cómo se juega
 **Mañana (gestión):** comprás insumos, armás el menú (con recetas propias), amueblás el salón, armás el equipo, elegís publicidad y manejás el banco. Mirá el clima, el ingrediente de moda, las noticias, quién viene hoy y el pronóstico de demanda.
 
-**Jornada (11:00 a 23:00):** los clientes hacen fila, piden y pagan; los cocineros arman la pizza y la llevan al horno (2 por horno); después comen en una mesa o se la llevan.
+**Jornada (11:00 a 23:00):** los clientes hacen fila, piden y pagan; los cocineros arman la pizza y la llevan al horno (2 por horno); después comen en una mesa o se la llevan. A las 23:00 se cierra la puerta y se atiende a los que quedan (el tiempo corre más rápido ⏩).
 
 | Durante el día | Cómo |
 |---|---|

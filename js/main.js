@@ -11,7 +11,8 @@ function loop(now) {
   try {
     if (phase === 'title' && R && !gameActive) attractTick(dt);
     if (phase === 'day' && !paused && R) {
-      const sub = dt * speed, n = Math.ceil(sub / 0.02);   // pasos chicos: x3 no rompe la simulación
+      // con la puerta cerrada el tiempo corre 2,5x: mismo resultado, menos espera mirando el local cerrado
+      const sub = dt * speed * (R.closing ? 2.5 : 1), n = Math.ceil(sub / 0.02);   // pasos chicos: x3 no rompe la simulación
       for (let i = 0; i < n && phase === 'day' && !paused; i++) update(sub / n);
       saveAcc += dt;
       if (saveAcc > 3) { saveAcc = 0; persist(); }
