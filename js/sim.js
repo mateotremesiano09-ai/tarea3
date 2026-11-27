@@ -18,7 +18,7 @@ function buildRuntime() {
     st: {
       served: 0, lostWait: 0, lostPrice: 0, lostStock: 0, lostMenu: 0, lostFull: 0, lostClosed: 0,
       revenue: 0, tips: 0, drinks: 0, refunds: 0, deliv: 0, delivLost: 0, fainas: 0, bulkPay: 0, extraCost: 0,
-      sold: {}, rej: {},
+      sold: {}, rej: {}, rep0: S.rep, dirtyT: 0,
       types: {}, events: [],
     },
     criticAt: -1, criticSpawned: false, midAt: -1, midDone: false,
@@ -80,7 +80,12 @@ function willingness(id, a, type, special) {
 
 // ---------- Reputación y dinero ----------
 // La reputación es un promedio móvil de la satisfacción (0-1 → 0-5 estrellas)
-function repSample(sat) { S.rep = clamp(S.rep + (sat * 5 - S.rep) * 0.03, 0, 5); }
+// Promedio de opiniones, pero un solo día no mueve la reputación más de ±REP_DAY_CAP (los eventos sí)
+const REP_DAY_CAP = 0.5;
+function repSample(sat) {
+  const r0 = R.st.rep0 != null ? R.st.rep0 : S.rep;
+  S.rep = clamp(S.rep + (sat * 5 - S.rep) * 0.03, Math.max(0, Math.min(S.rep, r0 - REP_DAY_CAP)), Math.min(5, Math.max(S.rep, r0 + REP_DAY_CAP)));
+}
 function bumpRep(d) { S.rep = clamp(S.rep + d, 0, 5); }
 function pay(amount, x, y) { S.cash += amount; R.st.revenue += amount; floatText(x, y, '+$' + amount, '#f7c548'); addFx(x + 6, y + 8, 'coin'); SFX.coin(); }
 function cancelOrder(o) {
@@ -192,8 +197,19 @@ function decide(c) {
   c.order = o;
   if (c.kind === 'vip') R.orders.unshift(o); else R.orders.push(o);
   c.state = 'waiting';
-  c.path = [{ x: 180, y: 117 }, { x: Math.round(rnd(196, 312)), y: Math.round(rnd(104, 117)) }];
+  c.spot = waitSpot();
+  const dst = c.spot >= 0 ? WAIT_SPOTS[c.spot] : { x: Math.round(rnd(196, 312)), y: Math.round(rnd(104, 117)) };
+  c.path = [{ x: 180, y: 117 }, dst];
   say(c, { pizza: ch.id }, 99);
+}
+// Lugares para esperar el pedido: dos filas escalonadas para que los globitos no se tapen entre sí
+const WAIT_SPOTS = [];
+for (let i = 0; i < 8; i++) WAIT_SPOTS.push({ x: 198 + i * 16, y: 105 });
+for (let i = 0; i < 7; i++) WAIT_SPOTS.push({ x: 206 + i * 16, y: 116 });
+function waitSpot() {
+  const used = new Set(R.customers.filter(o => o.state === 'waiting').map(o => o.spot));
+  const free = WAIT_SPOTS.map((s, i) => i).filter(i => !used.has(i));
+  return free.length ? pick(free) : -1;
 }
 function freeSeat() {
   const free = R.seats.map((s, i) => (!s.occ && !s.dirty && s.route ? i : -1)).filter(i => i >= 0);
@@ -272,6 +288,7 @@ function updateCustomers(dt) {
 // ---------- Bucle de la jornada ----------
 function update(dt) {
   R.t += dt;
+  if (!R.closing && dirtyTables() > 0) R.st.dirtyT += dt;
   const h = hourNow();
   if (!R.closing) {
     if (R.t >= DAY_LEN) { R.closing = true; toast('🔒 ' + tr('Cerramos la puerta. Atendemos a los que quedan.')); }

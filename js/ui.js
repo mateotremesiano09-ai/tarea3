@@ -138,6 +138,7 @@ function screenOptions() {
 function tipFor(L) {
   if (L.lostStock > 2) return tr('💡 Te quedaste sin insumos. Comprá más a la mañana (y mirá cuánto usaste ayer).');
   if (L.lostMenu > 2) return tr('💡 A algunos no les gustó nada del menú. Mirá las caritas en 🍕 Menú y sumá recetas para ese público.');
+  if ((L.dirtyT || 0) > 30 && !S.waiters) return tr('💡 Hubo mesas sucias mucho rato y eso baja la reputación: tocalas para limpiarlas o contratá un mozo.');
   if (L.lostWait > 3) return tr('💡 Mucha espera: contratá cocineros, comprá otro horno o usá la fainá y el 🔥.');
   if (L.delivLost > 2) return tr('💡 Se cancelaron deliveries: necesitás más motos o más velocidad en la cocina.');
   if (L.lostPrice > 4) return tr('💡 Muchos dijeron "¡caro!". Bajá precios o subí la reputación.');
@@ -147,6 +148,13 @@ function tipFor(L) {
   return '';
 }
 
+// ▲/▼ cuánto cambió la reputación en el día
+function repDelta(L) {
+  if (L.rep0 == null) return '';
+  const d = L.rep - L.rep0;
+  if (Math.abs(d) < 0.005) return '';
+  return ` <span class="${d > 0 ? 'good' : 'bad'}">${d > 0 ? '▲' : '▼'}${Math.abs(d).toFixed(2)}</span>`;
+}
 function screenReport() {
   const L = lastReport;
   const row = (label, val, cls = '') => `<tr><td>${tr(label)}</td><td class="${cls}">${val}</td></tr>`;
@@ -177,7 +185,7 @@ function screenReport() {
       ${L.loanPay ? row('Cuota del préstamo', neg(L.loanPay), 'bad') : ''}
       ${row('<b>Resultado del día</b>', `<b>${fmt(L.net)}</b>`, L.net >= 0 ? 'good' : 'bad')}
       ${row('Caja', fmt(L.cash), 'gold')}
-      ${row('Reputación', `${stars(L.rep)} (${L.rep.toFixed(2)})`, 'gold')}
+      ${row('Reputación', `${stars(L.rep)} (${L.rep.toFixed(2)})${repDelta(L)}`, 'gold')}
     </table>
     ${L.events.length ? `<p>📰 ${tr('Hoy pasó')}: ${L.events.join(' · ')}</p>` : ''}
     ${L.fainas ? `<p class="muted">🫓 ${tr('Regalaste {n} porción(es) de fainá.', { n: L.fainas })}</p>` : ''}
@@ -236,11 +244,13 @@ modalEl.addEventListener('click', e => {
 function showHint(text) {
   hintEl.querySelector('span').textContent = text;
   hintEl.classList.remove('hidden');
+  document.documentElement.style.setProperty('--hintH', hintEl.offsetHeight + 'px');
   if (!hintOpen) { hintOpen = true; hintPrevPaused = paused; }
   if (phase === 'day') paused = true;
 }
 function closeHint() {
   hintEl.classList.add('hidden');
+  document.documentElement.style.setProperty('--hintH', '0px');
   if (!hintOpen) return;
   hintOpen = false;
   if (phase === 'day' && !modal) paused = hintPrevPaused;

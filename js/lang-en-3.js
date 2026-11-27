@@ -86,6 +86,7 @@ LANGS.en = Object.assign(LANGS.en || {}, {
   'La guerra de las pizzas': `The pizza war`, 'Ciudad Vieja': `Old Town`,
   'Fugazzeta de Doña Rosa': `Doña Rosa's Fugazzeta`,
   'Juego completo': `Full game`,
+  '💡 Hubo mesas sucias mucho rato y eso baja la reputación: tocalas para limpiarlas o contratá un mozo.': `💡 Tables stayed dirty for a long time, which hurts your reputation: tap them to clean them or hire a waiter.`,
   'El pasillo tiene que quedar libre': `The aisle must stay clear`,
   'Ayer: vendiste {n}': `Yesterday: sold {n}`,
   '{n} dijeron "¡caro!"': `{n} said "too expensive!"`,

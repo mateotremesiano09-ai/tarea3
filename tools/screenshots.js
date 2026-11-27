@@ -20,16 +20,16 @@ const SCENES = [
     setup: () => {
       CFG.tutorial = false; CFG.muted = true;
       newGameStart('campaign', 2);
-      while (modal) modalEl.querySelector('button').click();
+      while (modal) modalEl.querySelector('button:not([disabled])').click();
       S.regulars = { jenny: 99 };   // sin diálogos de recompensa en medio de la foto
       S.cash = 9000; S.wood = true; S.decor = 2; S.waiters = 1;
       for (const t of ['rocola', 'bebidas', 'farol', 'planta', 'planta']) { const it = autoPlace(t); if (it) S.layout.push(it); }
       for (const k of TOPS) if (!S.ings.includes(k)) S.ings.push(k);
       DRAFT.tops = ['palmitos', 'rucula']; DRAFT.name = 'La Rambla'; act('createRecipe');
-      for (const k in ING) S.stock[k] = [{ q: 60, age: 0 }];
-      S.fridge = 2; S.weather = 'sol';
+      for (const k in ING) S.stock[k] = [{ q: ['masa', 'queso', 'salsa'].includes(k) ? 70 : 22, age: 0 }];   // entra en la heladera grande
+      S.fridge = 2; S.weather = 'sol'; S.day = 9; S.totalSales = 2600; S.rep = 4.1;
       act('open');
-      for (let i = 0; i < 1100; i++) { while (modal) modalEl.querySelector('button').click(); update(0.05); }
+      for (let i = 0; i < 1100; i++) { while (modal) modalEl.querySelector('button:not([disabled])').click(); update(0.05); }
       speed = 0; closeHint();
     },
   },
@@ -37,7 +37,8 @@ const SCENES = [
     file: '02-noche-con-lluvia.png', lang: 'es',
     setup: () => {
       speed = 1; S.weather = 'lluvia';
-      for (let i = 0; i < 900; i++) { while (modal) modalEl.querySelector('button').click(); if (phase !== 'day') break; update(0.05); }
+      for (const k of ['masa', 'queso', 'salsa']) S.stock[k] = [{ q: 60, age: 0 }];
+      for (let i = 0; i < 900; i++) { while (modal) modalEl.querySelector('button:not([disabled])').click(); if (phase !== 'day') break; update(0.05); }
       speed = 0; closeHint();
     },
   },
@@ -77,14 +78,14 @@ const SCENES = [
     setup: () => {
       CFG.tutorial = false; CFG.muted = true;
       newGameStart('campaign', 3);
-      while (modal) modalEl.querySelector('button').click();
+      while (modal) modalEl.querySelector('button:not([disabled])').click();
       S.regulars = { cacho: 99 };
       S.event = 'partido'; S.wood = true;
       for (const t of ['tele', 'planta', 'farol']) { const it = autoPlace(t); if (it) S.layout.push(it); }
-      for (const k in ING) S.stock[k] = [{ q: 60, age: 0 }];
+      for (const k in ING) S.stock[k] = [{ q: ['masa', 'queso', 'salsa'].includes(k) ? 70 : 22, age: 0 }];   // entra en la heladera grande
       S.fridge = 2;
       act('open');
-      for (let i = 0; i < 1500; i++) { while (modal) modalEl.querySelector('button').click(); update(0.05); }
+      for (let i = 0; i < 1500; i++) { while (modal) modalEl.querySelector('button:not([disabled])').click(); update(0.05); }
       speed = 0; closeHint();
     },
   },
@@ -107,7 +108,9 @@ const SCENES = [
     await page.evaluate(sc.setup);
     await page.waitForTimeout(sc.wait || 250);
     // foto limpia: sin avisos flotantes (los diálogos de la escena de Don Pepino se dejan a propósito)
-    await page.evaluate(keep => { toastBox.innerHTML = ''; if (!keep) while (modal) modalEl.querySelector('button').click(); }, !!sc.keepModal);
+    await page.evaluate(keep => {
+      toastBox.innerHTML = ''; confettiT0 = -1e9; if (R) R.cardT0 = -1e9;   // sin cartel de "Día N" ni confeti
+      if (!keep) while (modal) modalEl.querySelector('button:not([disabled])').click(); }, !!sc.keepModal);
     await page.screenshot({ path: path.join(OUT, sc.file) });
     console.log('✔', sc.file);
   }
