@@ -27,7 +27,9 @@ Tycoon de pizzería de barrio en pixel art. Heredaste el local de tu abuela en M
 **Decisiones con consecuencias:** pedidos grandes con hora de entrega, hornos rotos, cortes de luz, inspecciones, una influencer que quiere pasar primero, ofertas de proveedores.
 
 ## Sistemas
-- **Clientes:** familias, estudiantes, oficinistas, jubilados, turistas e hinchas. Cada tipo tiene sus gustos, cuánto paga, cuánta paciencia tiene y cuánta propina deja. Quién viene depende de la hora, la noticia del día y el barrio.
+- **Clientes:** familias, estudiantes, oficinistas, jubilados, turistas e hinchas. Cada tipo tiene sus gustos, cuánto paga, cuánta paciencia tiene y cuánta propina deja. Quién viene depende de la hora, el día de la semana, la noticia del día y el barrio.
+- **Semana:** el día 1 es lunes. Lunes tranquilo; viernes y fin de semana viene más gente (más familias y turistas, casi sin oficinistas). El pronóstico avisa qué día viene mañana.
+- **Reputación:** promedio de lo que opinan los clientes (espera, precio, gustos, mesas limpias, decoración). Un solo día no la mueve más de ±0,5★ (los eventos como el crítico sí); el cierre muestra cuánto subió o bajó y por qué.
 - **Recetas:** 5 clásicas para aprender y un creador de recetas propias (masa + queso + hasta 3 de 13 ingredientes). Cada receta muestra con caritas a quién le gusta. Ingredientes nuevos con proveedores.
 - **Salón:** editor por grilla (mesas, plantas, faroles, rocola, tele para el partido, heladera de bebidas) y ampliación del local. La decoración suma ambiente: más clientes, más paciencia y más satisfacción. Clientes y mozos caminan esquivando los muebles.
 - **Insumos:** se vencen, la heladera tiene capacidad y se usa primero lo más viejo. El botón "Reponer" compra según un pronóstico de demanda.
@@ -65,7 +67,7 @@ Copiá `js/lang-en.js`, `js/lang-en-2.js` y `js/lang-en-3.js`, cambiá `LANGS.en
 ## Estructura
 ```
 index.html          estructura, HUD y carga de scripts
-style.css           estilos (responsive y modo celular vertical)
+style.css           estilos (responsive, celular vertical y acostado)
 js/data.js          constantes: recetas, ingredientes, clientes, muebles, clima, noticias, logros
 js/engine.js        utilidades, traducción tr(), fuente pixel, configuración, sonido y música
 js/state.js         estado, guardado y migración, recetas, insumos, economía, logros
