@@ -122,6 +122,18 @@ const RANKS = [
 ];
 
 // w = peso al sortear · flow = clientes en el local · deliv = pedidos por teléfono
+// Semana: el día 1 es lunes. flow = cuánta gente viene (el promedio de la semana da 1) · mix = quién viene más o menos
+const WEEK = [
+  { n: 'Lunes', s: 'Lun', flow: 0.85 },
+  { n: 'Martes', s: 'Mar', flow: 0.9 },
+  { n: 'Miércoles', s: 'Mié', flow: 0.95 },
+  { n: 'Jueves', s: 'Jue', flow: 1 },
+  { n: 'Viernes', s: 'Vie', flow: 1.1, mix: { estudiante: 1.4, hincha: 1.3 } },
+  { n: 'Sábado', s: 'Sáb', flow: 1.2, mix: { familia: 1.6, turista: 1.4, oficinista: 0.3 } },
+  { n: 'Domingo', s: 'Dom', flow: 1, mix: { familia: 1.8, jubilado: 1.3, oficinista: 0.2 } },
+];
+const weekday = d => WEEK[(Math.max(1, d) - 1) % 7];
+
 const WEATHER = [
   { id: 'sol',    n: '☀️ Soleado', w: 4,   flow: 1,    deliv: 1,   d: 'Día normal.' },
   { id: 'nube',   n: '⛅ Nublado', w: 3,   flow: 1,    deliv: 1.2, d: 'Algunos prefieren pedir a domicilio.' },

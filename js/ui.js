@@ -195,7 +195,7 @@ function screenReport() {
     ${L.fainas ? `<p class="muted">🫓 ${tr('Regalaste {n} porción(es) de fainá.', { n: L.fainas })}</p>` : ''}
     ${spoiled ? `<p class="bad">🗑 ${tr('Esta noche se venció')}: ${spoiled}.</p>` : ''}
     ${L.campaign || ''}
-    <p>🔮 ${tr('Pronóstico para mañana')}: <b>${tr(curWeather().n)}</b> <span class="muted">— ${tr(curWeather().d)}</span></p>
+    <p>🔮 ${tr('Pronóstico para mañana')} (${tr(weekday(S.day).n)}): <b>${tr(curWeather().n)}</b> <span class="muted">— ${tr(curWeather().d)}</span>${weekday(S.day).flow > 1 ? ` <span class="good">${tr('viene más gente')}</span>` : ''}</p>
     ${S.debtDays > 0 ? `<p class="bad">⚠ ${tr('Estás en rojo ({n}/3 días). Si llegás a 3, quebrás. El banco te puede prestar.', { n: S.debtDays })}</p>` : ''}
     ${tip ? `<p class="muted">${tip}</p>` : ''}
     <div class="menu-btns">${btn('next', '', '🌅 ' + tr('Siguiente día'), false, 'big')}</div>`;
@@ -265,7 +265,7 @@ function updateHud() {
   if (!S) return;
   const day = phase === 'day' && !!R;
   const show = gameActive && phase !== 'title' && phase !== 'help' && phase !== 'modes' && phase !== 'demoEnd';
-  $('hDay').textContent = show ? tr('Día {d}', { d: S.day }) : 'Pizzería Pixel';
+  $('hDay').textContent = show ? tr('Día {d}', { d: S.day }) + ' ' + tr(weekday(S.day).s) : 'Pizzería Pixel';
   $('hClock').textContent = !show ? '' : day ? (R.closing ? '23:00 🔒' : clockStr(R.t)) : '🌅 ' + tr('Mañana');
   $('hWeather').textContent = show ? curWeather().n.split(' ')[0] : '';
   $('hWeather').title = show ? tr(curWeather().n) : '';

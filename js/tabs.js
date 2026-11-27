@@ -15,7 +15,7 @@ function screenMorning() {
     hoy: tabHoy, ins: () => tabInsumos(false), menu: tabMenu, local: tabLocal, equipo: tabEquipo,
     pub: tabPub, banco: tabBanco, stats: tabStats, logros: tabLogros,
   }[tab] || tabHoy;
-  return `<div class="mhead"><b>${tr('Día {d}', { d: S.day })}</b> · <span class="gold">${fmt(S.cash)}</span> · ${tr(curWeather().n)} · <span class="gold">${stars(S.rep)}</span></div>
+  return `<div class="mhead"><b>${tr('Día {d}', { d: S.day })}</b> <span class="muted">(${tr(weekday(S.day).n)})</span> · <span class="gold">${fmt(S.cash)}</span> · ${tr(curWeather().n)} · <span class="gold">${stars(S.rep)}</span></div>
     <div class="tabs">${TABS.map(([k, n]) => btn('tab', k, tr(n), false, k === tab ? 'on' : '')).join('')}</div>
     ${body()}
     <div class="footer-btn">${btn('open', '', '🍕 ' + tr('¡Abrir la pizzería!'), false, 'big')}</div>`;
@@ -32,8 +32,8 @@ const typeName = k => tr(CTYPES[k].n);
 const faces = rec => `<span class="faces">${Object.keys(CTYPES).map(k => `<span title="${esc(typeName(k))}">${TYPE_ICON[k]}${appealFace(appeal(rec, k))}</span>`).join(' ')}</span>`;
 // Quién viene hoy (promedio del día según noticia y barrio)
 function typeShares() {
-  const ev = curEvent(), tot = {};
-  for (const m of MIX) for (const k in CTYPES) tot[k] = (tot[k] || 0) + m.w[k] * ((ev && ev.mix && ev.mix[k]) || 1) * chapterMix(k);
+  const ev = curEvent(), tot = {}, wd = weekday(S.day).mix || {};
+  for (const m of MIX) for (const k in CTYPES) tot[k] = (tot[k] || 0) + m.w[k] * ((ev && ev.mix && ev.mix[k]) || 1) * (wd[k] || 1) * chapterMix(k);
   const sum = Object.values(tot).reduce((a, b) => a + b, 0);
   return Object.keys(tot).sort((a, b) => tot[b] - tot[a]).map(k => ({ k, p: Math.round(tot[k] / sum * 100) }));
 }
@@ -54,10 +54,10 @@ function tabHoy() {
     <p>${tr('Caja')} ${fmt(S.cash)} / ${fmt(GOAL_CASH)}</p><div class="bar"><div style="width:${pc}%"></div></div>
     <p>${tr('Reputación')} ${S.rep.toFixed(2)} / ${GOAL_REP}★</p><div class="bar"><div style="width:${pr}%"></div></div>`;
   return `<h2>${rankOf(S.totalSales)}</h2>
-    <div class="card"><b>${tr(w.n)}</b> <span class="muted">— ${tr(w.d)}</span><br><span class="muted">🔮 ${tr('Mañana')}: ${tr(nw.n)}</span></div>
+    <div class="card"><b>${tr(w.n)}</b> <span class="muted">— ${tr(w.d)}</span><br><span class="muted">🔮 ${tr('Mañana, {d}', { d: tr(weekday(S.day + 1).n) })}: ${tr(nw.n)}${weekday(S.day + 1).flow > 1 ? ' · ' + tr('viene más gente') : ''}</span></div>
     ${ev ? `<div class="card"><b>📰 ${tr(ev.n)}</b><br><span class="muted">${tr(ev.d)}</span></div>` : `<div class="card muted">📰 ${tr('Sin noticias importantes hoy.')}</div>`}
     ${trend}${rival}
-    <div class="card">👥 ${tr('Hoy vienen')}: ${typeShares().slice(0, 4).map(x => `${TYPE_ICON[x.k]} ${typeName(x.k)} ${x.p}%`).join(' · ')}</div>
+    <div class="card">📅 <b>${tr(weekday(S.day).n)}</b>${weekday(S.day).flow !== 1 ? ` <span class="${weekday(S.day).flow > 1 ? 'good' : 'muted'}">(${weekday(S.day).flow > 1 ? '+' : ''}${Math.round((weekday(S.day).flow - 1) * 100)}% ${tr('de gente')})</span>` : ''}<br>👥 ${tr('Hoy vienen')}: ${typeShares().slice(0, 4).map(x => `${TYPE_ICON[x.k]} ${typeName(x.k)} ${x.p}%`).join(' · ')}</div>
     ${spoiled ? `<div class="card"><span class="bad">🗑 ${tr('Anoche se venció')}: ${spoiled}.</span></div>` : ''}
     ${goal}
     <h3>${tr('Hoy')}</h3>

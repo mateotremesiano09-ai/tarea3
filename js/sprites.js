@@ -158,11 +158,12 @@ function drawDayCard() {
   const e = (performance.now() - (R.cardT0 || -1e9)) / 2200;
   if (e < 0 || e > 1) return;
   const a = e < 0.15 ? e / 0.15 : e > 0.7 ? (1 - e) / 0.3 : 1;
-  const t1 = tr('Día {d}', { d: S.day }), t2 = tr(curWeather().n).replace(/^[^A-Za-zÀ-ÿ]+/, '');
+  const t1 = tr('Día {d}', { d: S.day }), t2 = tr(weekday(S.day).n) + ' - ' + tr(curWeather().n).replace(/^[^A-Za-zÀ-ÿ]+/, '');
   cx.globalAlpha = a * 0.55; cx.fillStyle = '#1b1020'; cx.fillRect(0, 44, W, 42); cx.globalAlpha = a;
   const x1 = Math.round((W - textW(t1, 4)) / 2), x2 = Math.round((W - textW(t2, 2)) / 2);
-  ptext(t1, x1 + 1, 51, '#2a1b22', null, 4); ptext(t1, x1, 50, '#f7c548', null, 4);
-  ptext(t2, x2 + 1, 75, '#2a1b22', null, 2); ptext(t2, x2, 74, '#fbefd5', null, 2);
+  // contorno oscuro completo: se lee aunque pase un cocinero de delantal blanco por atrás
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) { ptext(t1, x1 + dx, 50 + dy, '#2a1b22', null, 4); ptext(t2, x2 + dx, 74 + dy, '#2a1b22', null, 2); }
+  ptext(t1, x1, 50, '#f7c548', null, 4); ptext(t2, x2, 74, '#fbefd5', null, 2);
   cx.globalAlpha = 1;
 }
 

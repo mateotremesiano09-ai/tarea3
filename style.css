@@ -266,7 +266,8 @@ input[type=checkbox] { accent-color: var(--gold); width: 16px; height: 16px; ver
   #wrap { justify-content: flex-start; }
   #hud, #stock, #stage { width: 100%; }
   #panel, #modal { position: fixed; inset: 0; border: 3px solid var(--border); }
-  #panel { padding-top: 10px; }
+  #panel { padding-top: 10px; background: var(--bg); }   /* opaco: a pantalla completa no se transparenta el HUD */
+  #fade { position: fixed; inset: 0; }
   #hint { position: fixed; bottom: 3px; left: 3px; right: 3px; }   /* adentro del borde del panel */
   #toast { position: fixed; top: auto; bottom: 96px; }   /* por encima del botón principal del panel */
   #toast div { font-size: 12px; padding: 4px 10px; opacity: .95; }
@@ -332,7 +333,8 @@ a.btnlink:hover { background: #cf4b3d; }
   #stock { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; font-size: 11px; padding: 2px 6px; min-height: 22px; }
   #game { box-shadow: none; }
   #panel, #modal { position: fixed; inset: 0; border: 3px solid var(--border); }
-  #panel { font-size: 12px; padding: 8px 12px 0; }
+  #panel { font-size: 12px; padding: 8px 12px 0; background: var(--bg); }
+  #fade { position: fixed; inset: 0; }
   #hint { position: fixed; bottom: 3px; left: 3px; right: 3px; font-size: 12px; padding: 5px 10px; }
   #toast div { font-size: 11px; padding: 3px 8px; }
   /* editor: la barra de muebles al costado del canvas (abajo no entra) */
