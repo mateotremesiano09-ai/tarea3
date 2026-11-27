@@ -58,6 +58,13 @@ npm i -D playwright && npx playwright install chromium   # una sola vez
 node tools/screenshots.js                               # genera marketing/screenshots/*.png (1920×1080)
 ```
 
+## Pruebas automáticas
+```bash
+node tools/test.js          # casos borde, traducciones completas y "mono loco" (~2 min)
+node tools/test.js --long   # además un bot juega y tiene que ganar los 5 capítulos (~4 min más)
+```
+Usa el mismo Playwright que las capturas. Sale con código 1 si algo falla: correlo antes de subir cambios.
+
 ## Lanzamiento
 En `marketing/` están el texto de la tienda en español e inglés (`store-page.md`), el plan de lanzamiento con las imágenes de Steam, el guion del tráiler y una checklist (`launch-plan.md`), y el kit de prensa (`press-kit.md`).
 
@@ -85,7 +92,7 @@ js/actions.js       acciones de los botones y pronóstico de demanda
 js/lang-en*.js      traducción al inglés
 js/main.js          bucle principal, entrada y arranque
 desktop/            versión de escritorio con Electron
-tools/              generador de capturas
+tools/              pruebas automáticas (test.js) y generador de capturas
 marketing/          textos de tienda, plan de lanzamiento, kit de prensa y capturas
 ```
 Son scripts clásicos (no módulos ES) para que funcione abriendo el archivo directo, sin servidor. Con `index.html?debug` el juego expone `window.__pp` para pruebas automáticas.
