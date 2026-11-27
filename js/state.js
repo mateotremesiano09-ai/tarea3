@@ -313,7 +313,7 @@ function unlockAch(id) {
   if (!S || !gameActive || S.ach[id]) return;
   S.ach[id] = S.day;
   const a = ACH.find(x => x.id === id);
-  if (a) { toast('🏆 ' + tr('Logro: {n}', { n: tr(a.n) })); SFX.fanfare(); }
+  if (a) { toast('🏆 ' + tr('Logro: {n}', { n: tr(a.n) })); SFX.fanfare(); confettiT0 = performance.now(); }
 }
 function checkAch() {
   if (S.sold >= 1) unlockAch('primera');

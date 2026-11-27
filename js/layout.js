@@ -128,7 +128,7 @@ function editorClick(x, y) {
   const tile = tileAt(x, y);
   if (ED.held) {
     const it = editCandidate(ED.held.t, tile), p = placeProblem(it);
-    if (p) { ED.msg = tr(p); SFX.bad(); } else { S.layout.push(it); ED.held = null; ED.msg = tr('Mueble ubicado.'); SFX.pop(); }
+    if (p) { ED.msg = tr(p); SFX.bad(); } else { S.layout.push(it); ED.held = null; ED.msg = tr('Mueble ubicado.'); SFX.place(); }
   } else if (ED.tool === 'move' || ED.tool === 'sell') {
     const it = itemAt(tile.c, tile.r);
     if (!it) return;
@@ -138,7 +138,7 @@ function editorClick(x, y) {
   } else if (ITEMS[ED.tool]) {
     const it = editCandidate(ED.tool, tile), p = placeProblem(it);
     if (p) { ED.msg = tr(p); SFX.bad(); }
-    else if (spend(ITEMS[ED.tool].cost)) { S.layout.push(it); ED.msg = tr('¡Listo! {n} ubicado.', { n: tr(ITEMS[ED.tool].n) }); }
+    else if (spend(ITEMS[ED.tool].cost)) { S.layout.push(it); SFX.place(); ED.msg = tr('¡Listo! {n} ubicado.', { n: tr(ITEMS[ED.tool].n) }); }
   }
   renderEditBar();
 }

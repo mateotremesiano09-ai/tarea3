@@ -109,7 +109,7 @@ function makeLook(ctype, kind) {
   if (ctype === 'jubilado') look.hair = pick(['#dfe6e9', '#b2bec3', '#f5f6fa']);
   if (ctype === 'oficinista') { look.shirt = pick(['#ecf0f1', '#dfe6e9', '#a4b0be']); look.pants = '#2d3436'; }
   if (ctype === 'hincha') look.shirt = '#74b9ff';
-  if (kind === 'critic') look.shirt = '#111';
+  if (kind === 'critic') look.shirt = '#111111';
   if (kind === 'vip') look.shirt = '#ff6ec7';
   return look;
 }

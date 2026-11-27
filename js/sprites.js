@@ -21,6 +21,7 @@ function drawPizza(x, y, id) {
 function drawOven(ov, i) {
   const x = ov.x, y = 22, works = ovenWorks(ov);
   const baking = ov.slots.length > 0 && works;
+  if (baking && !S.wood) drawSteam(x, y + 6, i);
   const flick = Math.sin(performance.now() / (R.turbo > 0 ? 35 : 70) + i) > 0;
   if (S.wood) {
     r(x + 2, y + 30, 26, 6, '#5d4037');
@@ -56,16 +57,9 @@ function drawOven(ov, i) {
 function drawCook(k) {
   const x = Math.round(k.x), y = COOK_Y;
   const walking = k.state === 'toOven' || Math.abs(k.x - k.home) > 0.5;
-  const lg = walking ? Math.floor(k.anim / 2) % 2 : 0;
+  const frame = k.state === 'rest' ? 3 : walking ? 1 + Math.floor(k.anim / 2) % 2 : 0;
   const skin = k.c.owner ? '#e0ac69' : '#f5cba7';
-  r(x - 3, y - 4, 2, 4 - lg, '#2d3436'); r(x + 1, y - 4, 2, 3 + lg, '#2d3436');
-  r(x - 4, y - 11, 8, 7, '#ffffff'); r(x - 4, y - 6, 8, 2, k.c.owner ? '#e74c3c' : '#dfe6e9');
-  r(x - 1, y - 10, 2, 1, '#e74c3c');
-  r(x - 3, y - 16, 6, 5, skin);
-  if (k.state === 'rest') { r(x - 2, y - 14, 1, 1, '#2d3436'); r(x + 1, y - 14, 1, 1, '#2d3436'); }
-  else { r(x - 2, y - 14, 1, 1, '#000'); r(x + 1, y - 14, 1, 1, '#000'); }
-  r(x - 2, y - 12, 4, 1, '#6b3e1e');
-  r(x - 3, y - 18, 6, 2, '#fff'); r(x - 4, y - 21, 8, 3, '#fff'); r(x - 3, y - 22, 6, 1, '#fff');
+  cx.drawImage(cookSprite(k, frame), x - 10, y - 26);
   if (k.state === 'prep') { const a = Math.floor(k.anim) % 2; r(x - 6, y - 9 + a, 2, 2, skin); r(x + 4, y - 8 - a, 2, 2, skin); }
   if (k.order && k.state !== 'rest') { r(x - 4, y - 5, 9, 2, '#f1d9a7'); if (k.state !== 'prep' || k.t < 1.5) r(x - 3, y - 6, 7, 1, '#f7dc6f'); }
   if (k.state === 'needOven') ptext('...', x - 5, y - 30, '#fff');
@@ -81,31 +75,9 @@ function drawCook(k) {
 function drawCustomer(c) {
   const x = Math.round(c.x), y = Math.round(c.y), L = c.look;
   const sitting = c.state === 'eating';
-  const lg = c.path.length ? Math.floor(c.frame / 2) % 2 : 0;
-  if (!sitting) {
-    r(x - 3, y - 4, 2, 4 - lg, L.pants); r(x + 1, y - 4, 2, 3 + lg, L.pants);
-    r(x - 3, y - 1, 2, 1, '#111'); r(x + 1, y - 1, 2, 1, '#111');
-  } else r(x - 3, y - 4, 7, 2, L.pants);
-  r(x - 4, y - 10, 8, 6, L.shirt);
-  r(x - 5, y - 9, 1, 4, L.skin); r(x + 4, y - 9, 1, 4, L.skin);
-  r(x - 3, y - 15, 6, 5, L.skin);
-  r(x - 3, y - 16, 6, 2, L.hair);
-  if (L.long) { r(x - 4, y - 15, 1, 5, L.hair); r(x + 3, y - 15, 1, 5, L.hair); }
-  if (c.kind === 'vip') r(x - 3, y - 13, 6, 1, '#111');
-  else { r(x - 2, y - 13, 1, 1, '#000'); r(x + 1, y - 13, 1, 1, '#000'); }
+  const frame = sitting ? 3 : c.path.length ? 1 + Math.floor(c.frame / 2) % 2 : 0;
+  cx.drawImage(customerSprite(c, frame), x - 12, y - 26);
   if (c.bubble === 'angry') r(x - 1, y - 11, 2, 1, '#000');
-  // Accesorio según el tipo de cliente: así se ve de un vistazo quién está en la fila
-  const ct = c.ctype;
-  if (ct === 'estudiante') { r(x - 6, y - 10, 2, 5, '#e17055'); r(x - 5, y - 11, 1, 1, '#e17055'); }
-  else if (ct === 'oficinista') r(x - 1, y - 10, 2, 4, '#2d3436');
-  else if (ct === 'jubilado') { r(x - 3, y - 13, 2, 1, '#636e72'); r(x + 1, y - 13, 2, 1, '#636e72'); if (!sitting) r(x + 5, y - 8, 1, 8, '#6d4c41'); }
-  else if (ct === 'turista') { r(x - 5, y - 17, 10, 1, '#f5f6fa'); r(x - 3, y - 19, 6, 2, '#f5f6fa'); r(x + 1, y - 9, 3, 2, '#2d3436'); }
-  else if (ct === 'hincha') { r(x - 4, y - 11, 8, 2, '#f5f6fa'); r(x + 2, y - 11, 2, 4, '#f5f6fa'); }
-  else if (ct === 'familia' && c.id % 3 === 0 && !sitting) {   // a veces viene con un nene
-    r(x + 6, y - 7, 4, 4, '#e84393'); r(x + 6, y - 10, 4, 3, L.skin); r(x + 6, y - 11, 4, 1, L.hair);
-    r(x + 6, y - 3, 1, 3, L.pants); r(x + 9, y - 3, 1, 3, L.pants);
-  }
-  if (c.kind === 'critic') { r(x - 4, y - 18, 8, 2, '#111'); r(x - 2, y - 19, 4, 1, '#111'); r(x - 2, y - 9, 4, 1, '#f7c548'); }
   if (c.reg && canTouch(c)) { const nm = tr(c.reg.short); ptext(nm, x - Math.floor(textW(nm) / 2), y - 29, '#f7c548'); }
   if (c.box) { r(x + 2, y - 9, 8, 3, '#efebe9'); r(x + 2, y - 9, 8, 1, '#c0392b'); }
   if (canTouch(c)) {
@@ -117,12 +89,7 @@ function drawCustomer(c) {
 
 function drawWaiter(w) {
   const x = Math.round(w.x), y = Math.round(w.y);
-  const lg = w.path.length ? Math.floor(w.frame / 2) % 2 : 0;
-  r(x - 3, y - 4, 2, 4 - lg, '#111'); r(x + 1, y - 4, 2, 3 + lg, '#111');
-  r(x - 4, y - 10, 8, 6, '#fff'); r(x - 4, y - 10, 2, 6, '#2d3436'); r(x + 2, y - 10, 2, 6, '#2d3436');
-  r(x - 1, y - 10, 2, 1, '#c0392b');
-  r(x - 3, y - 15, 6, 5, '#e0ac69'); r(x - 3, y - 16, 6, 2, '#2c1b0e');
-  r(x - 2, y - 13, 1, 1, '#000'); r(x + 1, y - 13, 1, 1, '#000');
+  cx.drawImage(waiterSprite(w.path.length ? 1 + Math.floor(w.frame / 2) % 2 : 0), x - 10, y - 26);
   if (w.state === 'clean') { const a = Math.floor(performance.now() / 120) % 2; r(x + 4 + a * 2, y - 8, 3, 2, '#74b9ff'); }
   else { r(x + 4, y - 9, 1, 4, '#e0ac69'); r(x + 3, y - 11, 5, 1, '#bdc3c7'); }
 }
@@ -197,6 +164,7 @@ function draw() {
   const day = phase === 'day';
   const h = day ? Math.min(OPEN_H + HOURS, hourNow()) : 11;
   drawBackground(h);
+  drawPassersby(h);
   drawFridge();
   R.ovens.forEach(drawOven);
   R.cooks.forEach(drawCook);
@@ -212,6 +180,7 @@ function draw() {
   R.customers.forEach(drawBubble);
   drawFx();
   R.floats.forEach(f => ptext(f.txt, Math.round(f.x), Math.round(f.y), f.col));
+  drawConfetti();
   if (day && R.hover && !modal) drawHover(R.hover);
 
   if (h >= 20) { cx.fillStyle = `rgba(20,10,60,${clamp((h - 20) / 3, 0, 1) * 0.18})`; cx.fillRect(0, 0, W, H); }

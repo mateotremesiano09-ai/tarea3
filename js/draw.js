@@ -196,6 +196,10 @@ function drawItem(it) {
 function drawTable(ti) {
   const tb = R.tables[ti], x = tb.px, y = tb.py;
   drawTableAt(x, y);
+  if (phase === 'day' && hourNow() >= 19.5) {   // velita en la mesa a la noche
+    cx.fillStyle = 'rgba(255,200,90,.16)'; cx.fillRect(x - 12, y - 14, 24, 18);
+    r(x - 1, y - 7, 2, 3, '#f5f6fa'); r(x - 1, y - 9 - (Math.floor(performance.now() / 180) % 2), 2, 2, '#f9ca24');
+  }
   for (let side = 0; side < 2; side++) {
     const seat = R.seats[tb.seats[side]];
     if (!seat) continue;

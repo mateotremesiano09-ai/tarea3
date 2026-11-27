@@ -32,7 +32,8 @@ function wpickIdx(weights) {
   for (let i = 0; i < weights.length; i++) { t -= weights[i]; if (t <= 0) return i; }
   return weights.length - 1;
 }
-function r(x, y, w, h, c) { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), w, h); }
+let RCTX = null;   // si no es null, r() dibuja ahí (sprites cacheados en canvas aparte)
+function r(x, y, w, h, c) { const g = RCTX || cx; g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
 
 // ---------- Fuente pixel 3x5 (texto dentro del canvas) ----------
 const FONT = {
@@ -87,48 +88,74 @@ function applyVolume() {
   busSfx.gain.value = CFG.muted ? 0 : CFG.sfx;
   busMus.gain.value = CFG.muted || !CFG.musicOn ? 0 : CFG.music * 0.6;
 }
-function tone(f, t, d, type = 'square', vol = 0.05, bus = busSfx) {
+let NOISE = null;   // ruido blanco para la percusión y los efectos
+function tone(f, t, d, type = 'square', vol = 0.05, bus = busSfx, slide = 0) {
   if (!AC || !bus) return;
   const o = AC.createOscillator(), g = AC.createGain();
-  o.type = type; o.frequency.value = f;
+  o.type = type;
+  o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f * slide), t + d);
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + d);
   o.connect(g).connect(bus);
   o.start(t); o.stop(t + d + 0.02);
 }
-function beep(f, d = 0.1, type = 'square', vol = 0.05, when = 0) {
-  if (AC && !CFG.muted) tone(f, AC.currentTime + when, d, type, vol);
+function noise(t, d, vol = 0.05, bus = busSfx, freq = 6000, type = 'highpass') {
+  if (!AC || !bus) return;
+  if (!NOISE) {
+    NOISE = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.5), AC.sampleRate);
+    const ch = NOISE.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  }
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = NOISE; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  s.connect(f).connect(g).connect(bus);
+  s.start(t); s.stop(t + d + 0.02);
+}
+function beep(f, d = 0.1, type = 'square', vol = 0.05, when = 0, slide = 0) {
+  if (AC && !CFG.muted) tone(f, AC.currentTime + when, d, type, vol, busSfx, slide);
+}
+function hiss(d, vol, when = 0, freq = 5000, type = 'highpass') {
+  if (AC && !CFG.muted) noise(AC.currentTime + when, d, vol, busSfx, freq, type);
 }
 const SFX = {
-  coin: () => { beep(988, 0.07); beep(1319, 0.14, 'square', 0.05, 0.07); },
-  bell: () => beep(1568, 0.3, 'triangle', 0.035),
-  angry: () => beep(160, 0.22, 'sawtooth', 0.04),
-  buy: () => beep(660, 0.07, 'square', 0.04),
-  ding: () => { beep(1047, 0.1, 'triangle', 0.05); beep(1568, 0.25, 'triangle', 0.05, 0.1); },
-  bad: () => { beep(200, 0.15, 'square', 0.05); beep(120, 0.3, 'square', 0.05, 0.15); },
-  fanfare: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.2, 'square', 0.05, i * 0.12)),
-  phone: () => { for (let i = 0; i < 4; i++) beep(i % 2 ? 1320 : 1180, 0.06, 'square', 0.03, i * 0.07); },
-  clean: () => { beep(2093, 0.05, 'triangle', 0.03); beep(2637, 0.08, 'triangle', 0.03, 0.05); },
-  pop: () => { beep(523, 0.05, 'triangle', 0.05); beep(784, 0.1, 'triangle', 0.05, 0.05); },
-  whoosh: () => { for (let i = 0; i < 6; i++) beep(200 + i * 120, 0.06, 'sawtooth', 0.03, i * 0.04); },
-  moto: () => { beep(90, 0.25, 'sawtooth', 0.03); beep(120, 0.2, 'sawtooth', 0.03, 0.15); },
+  coin: () => { hiss(0.03, 0.04, 0, 8000); beep(1568, 0.06, 'square', 0.035); beep(2093, 0.16, 'square', 0.035, 0.06); },
+  bell: () => { beep(1319, 0.35, 'triangle', 0.03); beep(1760, 0.45, 'triangle', 0.025, 0.12); },
+  angry: () => beep(180, 0.25, 'sawtooth', 0.035, 0, 0.7),
+  buy: () => { beep(660, 0.06, 'square', 0.035); beep(880, 0.06, 'square', 0.03, 0.05); },
+  ding: () => { beep(1047, 0.08, 'triangle', 0.045); beep(1568, 0.3, 'triangle', 0.045, 0.08); },
+  bad: () => { beep(220, 0.15, 'square', 0.045, 0, 0.8); beep(140, 0.3, 'square', 0.045, 0.15, 0.8); },
+  fanfare: () => { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.18, 'square', 0.04, i * 0.11)); beep(1319, 0.5, 'triangle', 0.04, 0.44); hiss(0.4, 0.02, 0.44, 7000); },
+  phone: () => { for (let i = 0; i < 6; i++) beep(i % 2 ? 1320 : 1180, 0.05, 'square', 0.025, i * 0.06); },
+  clean: () => { hiss(0.18, 0.05, 0, 3000, 'bandpass'); beep(2637, 0.08, 'triangle', 0.025, 0.12); },
+  pop: () => { beep(523, 0.05, 'triangle', 0.05, 0, 1.5); beep(784, 0.09, 'triangle', 0.045, 0.05); },
+  whoosh: () => { hiss(0.5, 0.06, 0, 900, 'bandpass'); for (let i = 0; i < 5; i++) beep(200 + i * 140, 0.06, 'sawtooth', 0.025, i * 0.05); },
+  moto: () => { beep(80, 0.5, 'sawtooth', 0.03, 0, 1.8); hiss(0.4, 0.015, 0, 400, 'lowpass'); },
+  place: () => { beep(140, 0.08, 'square', 0.05, 0, 0.6); hiss(0.05, 0.03, 0, 1200, 'lowpass'); },
 };
 
 // ---------- Música chiptune con planificador (sin cortes) ----------
+// Pasos de 32: mel/bass en Hz (0 = silencio). perc: k = bombo, h = güira/charleston, s = redoblante.
 const TRACKS = {
-  // Tarantela rápida para la jornada
+  // Cumbia para la jornada (se acelera cuando la fila se llena)
   day: {
-    step: 0.15,
-    mel: [440, 523, 659, 523, 440, 523, 659, 880, 784, 659, 587, 659, 523, 494, 440, 0,
-          392, 494, 587, 494, 392, 494, 587, 784, 698, 659, 587, 523, 494, 523, 440, 0],
-    bass: [110, 110, 165, 165, 98, 98, 147, 110],
+    step: 0.14,
+    mel: [659, 0, 784, 659, 0, 587, 523, 0, 587, 0, 659, 587, 0, 523, 440, 0,
+          523, 0, 587, 659, 0, 784, 880, 0, 784, 0, 659, 587, 0, 523, 587, 0],
+    bass: [110, 0, 0, 165, 0, 0, 110, 0, 147, 0, 0, 196, 0, 0, 147, 0,
+           131, 0, 0, 196, 0, 0, 131, 0, 165, 0, 0, 247, 0, 0, 165, 0],
+    perc: 'k.hhs.hhk.hhs.hh',
   },
-  // Vals tranquilo para menús y mañana
+  // Habanera tranquila (aire de tango) para menús y mañana
   calm: {
-    step: 0.24,
-    mel: [523, 0, 659, 0, 784, 0, 659, 0, 587, 0, 698, 0, 880, 0, 698, 0,
-          523, 0, 659, 0, 784, 0, 1047, 0, 988, 0, 784, 0, 659, 0, 587, 0],
-    bass: [131, 175, 131, 196, 131, 175, 196, 131],
+    step: 0.2,
+    mel: [440, 0, 0, 523, 659, 0, 587, 523, 494, 0, 0, 523, 587, 0, 0, 0,
+          392, 0, 0, 494, 587, 0, 523, 494, 440, 0, 0, 494, 523, 0, 0, 0],
+    bass: [110, 0, 0, 110, 165, 0, 0, 0, 82, 0, 0, 82, 123, 0, 0, 0,
+           98, 0, 0, 98, 147, 0, 0, 0, 110, 0, 0, 110, 165, 0, 0, 0],
+    perc: 'k..hk...k..hk...',
   },
 };
 let musStep = 0, musNext = 0, musTrack = 'calm';
@@ -137,15 +164,17 @@ setInterval(() => {
   const want = phase === 'day' ? 'day' : 'calm';
   if (want !== musTrack) { musTrack = want; musStep = 0; }
   const T = TRACKS[musTrack];
+  const rush = musTrack === 'day' && R && R.queue && R.queue.length >= 5;
+  const step = T.step * (rush ? 0.85 : 1);
   if (musNext < AC.currentTime) musNext = AC.currentTime + 0.05;
   while (musNext < AC.currentTime + 0.3) {
-    const n = T.mel[musStep % T.mel.length];
-    if (n) tone(n, musNext, T.step * 0.9, 'triangle', 0.05, busMus);
-    if (musStep % 4 === 0) {
-      const b = T.bass[(musStep / 4) % T.bass.length];
-      if (b) tone(b, musNext, T.step * 3, 'square', 0.025, busMus);
-    }
+    const i = musStep % T.mel.length, n = T.mel[i], b = T.bass[i], p = T.perc[musStep % T.perc.length];
+    if (n) { tone(n, musNext, step * 0.8, 'square', 0.022, busMus); tone(n * 2, musNext, step * 0.5, 'triangle', 0.012, busMus); }
+    if (b) tone(b, musNext, step * 1.6, 'triangle', 0.06, busMus);
+    if (p === 'k') tone(110, musNext, 0.12, 'sine', 0.09, busMus, 0.4);
+    else if (p === 'h') noise(musNext, 0.04, 0.025, busMus, 7000);
+    else if (p === 's') noise(musNext, 0.1, 0.04, busMus, 1800, 'bandpass');
     musStep++;
-    musNext += T.step;
+    musNext += step;
   }
 }, 60);
