@@ -28,6 +28,7 @@ LANGS.en = Object.assign(LANGS.en || {}, {
   'Desafío del día': `Daily challenge`,
   '{n} jornadas con el mismo escenario para todos los que juegan hoy. No toca tu partida guardada.': `{n} days with the same scenario for everyone playing today. It doesn't touch your saved game.`,
   'Continuar (día {d})': `Continue (day {d})`,
+  'Seguir el desafío del día (día {d})': `Continue the daily challenge (day {d})`,
   'Empezar de nuevo': `Start over`,
   'Desafío terminado': `Challenge complete`,
   'Desafío del {d}': `Challenge of {d}`,

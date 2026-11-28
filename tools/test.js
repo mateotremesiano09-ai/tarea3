@@ -117,6 +117,8 @@ const EDGE = {
     const main0 = localStorage.getItem(SAVE_KEY);
     newGameStart('challenge');
     const plan1 = JSON.stringify(S.challenge.plan), twist = S.challenge.twist, enChal = !!localStorage.getItem(CHAL_KEY);
+    goTitle(); const enTitulo = !!panel.querySelector('[data-a="continue"][data-v="chal"]');   // el título ofrece seguir el desafío
+    act('continue', 'chal'); const retoma = S.mode === 'challenge';
     newGameStart('challenge');
     const same = JSON.stringify(S.challenge.plan) === plan1 && S.challenge.twist === twist;
     let g = 0;
@@ -128,9 +130,9 @@ const EDGE = {
       closeModals();
     }
     const rec = dailyRecord();
-    return { enChal, same, fin: phase, dias: S.day, puntaje: S.challenge.score ? S.challenge.score.total : -1,
+    return { enChal, enTitulo, retoma, same, fin: phase, dias: S.day, puntaje: S.challenge.score ? S.challenge.score.total : -1,
       borrado: !localStorage.getItem(CHAL_KEY), rec: !!rec.done && rec.best === S.challenge.score.total, mainSigue: localStorage.getItem(SAVE_KEY) === main0 };
-  }, r => r.enChal && r.same && r.fin === 'challengeEnd' && r.dias === 5 && r.puntaje >= 0 && r.borrado && r.rec && r.mainSigue],
+  }, r => r.enChal && r.enTitulo && r.retoma && r.same && r.fin === 'challengeEnd' && r.dias === 5 && r.puntaje >= 0 && r.borrado && r.rec && r.mainSigue],
   // Concurso: aparece los domingos del modo libre, se presenta una sola vez y el premio cuenta en el cierre
   concurso: [() => {
     newGameStart('free'); quickBuild();

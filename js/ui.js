@@ -86,14 +86,15 @@ function flash() {
 
 // ---------- Pantallas ----------
 function screenTitle() {
-  const s = loadSave();
+  const s = loadSave(), ch = DEMO ? null : loadSave(CHAL_KEY), chOk = ch && ch.challenge && ch.challenge.date === dateKey();
   const where = s ? (s.mode === 'campaign' && typeof chapterName === 'function' ? chapterName(s.chapter) + ' · ' : '') + tr('día {d}', { d: s.day }) + ' · ' + fmt(s.cash) : '';
   return `<div class="tcard"><img class="logo" src="${logoURL()}" alt="Pizzería Pixel">
     <p class="center gold">${tr('Construí y gestioná tu propia pizzería')}${DEMO ? ' · <b>DEMO</b>' : ''}</p>
     <p class="center muted">${tr('Empezás con un terreno vacío y un presupuesto. El resto depende de vos.')}</p>
     <div class="menu-btns">
       ${s ? btn('continue', '', `${tr('Continuar')} (${where})`, false, 'big') : ''}
-      ${btn('new', '', tr('Nueva partida'), false, s ? '' : 'big')}
+      ${chOk ? btn('continue', 'chal', tr('Seguir el desafío del día (día {d})', { d: ch.day }), false, s ? '' : 'big') : ''}
+      ${btn('new', '', tr('Nueva partida'), false, s || chOk ? '' : 'big')}
       ${btn('help', '', tr('Cómo jugar'))}
       ${btn('options', '', tr('Opciones'))}
     </div>
