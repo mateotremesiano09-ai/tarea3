@@ -1,27 +1,29 @@
-# 🍕 Pizzería Pixel
+# Pizzería Pixel
 
-Tycoon de pizzería de barrio en pixel art. Heredaste el local de tu abuela en Montevideo con un horno viejo y $300: inventá recetas, armá el salón y ganale la guerra de las pizzas a Don Pepino.
+Tycoon de pizzería de barrio en pixel art. Arrancás con un terreno vacío en Montevideo y un presupuesto: construí el local, equipá la cocina, inventá recetas, armá el salón y ganale la guerra de las pizzas a Don Pepino.
 
 ## Cómo ejecutarlo
 - **Navegador:** abrí `index.html` (doble clic). No necesita servidor, internet ni instalar nada. Funciona en PC y celular.
 - **Escritorio:** ver [Versión de escritorio](#versión-de-escritorio-electron).
 
 ## Modos de juego
-- **Campaña:** 5 barrios (Cordón, Centro, Pocitos, La Blanqueada, Ciudad Vieja). Cada uno tiene su público, objetivos, límite de días y estrellas según qué tan rápido lo terminás. Historia con Doña Rosa y Don Pepino, y vecinos habituales que te recompensan si les servís lo que les gusta. El capítulo 1 funciona de tutorial.
+- **Campaña:** 5 barrios (Cordón, Centro, Pocitos, La Blanqueada, Ciudad Vieja). Cada uno arranca en un terreno vacío con su presupuesto y tiene su público, objetivos, límite de días y estrellas según qué tan rápido lo terminás. Historia con Doña Rosa y Don Pepino, y vecinos habituales que te recompensan si les servís lo que les gusta. El capítulo 1 funciona de tutorial.
 - **Modo libre:** sin límite de días. Meta: $5.000 y 4★; después sucursales, rangos y logros.
 
 ## Cómo se juega
+**Arranque:** tenés un terreno y un presupuesto. Para abrir hay que hacer la obra del local e instalar mostrador, horno y heladera (tarjeta *Puesta en marcha* en Hoy o Local). La plata para lo básico queda reservada hasta que esté todo, así nunca te quedás trabado. Lo que sobre va a insumos y mesas; lo que ganes, a crecer.
+
 **Mañana (gestión):** comprás insumos, armás el menú (con recetas propias), amueblás el salón, armás el equipo, elegís publicidad y manejás el banco. Mirá el clima, el ingrediente de moda, las noticias, quién viene hoy y el pronóstico de demanda.
 
-**Jornada (11:00 a 23:00):** los clientes hacen fila, piden y pagan; los cocineros arman la pizza y la llevan al horno (2 por horno); después comen en una mesa o se la llevan. A las 23:00 se cierra la puerta y se atiende a los que quedan (el tiempo corre más rápido ⏩).
+**Jornada (11:00 a 23:00):** los clientes hacen fila, piden y pagan; los cocineros arman la pizza y la llevan al horno (2 por horno); después comen en una mesa o se la llevan. A las 23:00 se cierra la puerta y se atiende a los que quedan (el tiempo corre más rápido).
 
 | Durante el día | Cómo |
 |---|---|
 | Regalar fainá a un cliente impaciente (gasta 1 de masa, con espera) | Tocar al cliente |
 | Limpiar una mesa sucia | Tocar la mesa |
 | Mandar a descansar a un cocinero cansado | Tocar al cocinero |
-| Cocina "a full" un rato (cansa al equipo) | 🔥 o tecla `T` |
-| Pedido urgente de insumos (+50%) | 📦 |
+| Turbo en la cocina un rato (cansa al equipo) | Botón de turbo o tecla `T` |
+| Pedido urgente de insumos (+50%) | Botón de la caja en el HUD |
 | Pausa / velocidad | `Espacio`, `1` `2` `3` |
 
 **Decisiones con consecuencias:** pedidos grandes con hora de entrega, hornos rotos, cortes de luz, inspecciones, una influencer que quiere pasar primero, ofertas de proveedores.
@@ -30,14 +32,16 @@ Tycoon de pizzería de barrio en pixel art. Heredaste el local de tu abuela en M
 - **Clientes:** familias, estudiantes, oficinistas, jubilados, turistas e hinchas. Cada tipo tiene sus gustos, cuánto paga, cuánta paciencia tiene y cuánta propina deja. Quién viene depende de la hora, el día de la semana, la noticia del día y el barrio.
 - **Semana:** el día 1 es lunes. Lunes tranquilo; viernes y fin de semana viene más gente (más familias y turistas, casi sin oficinistas). El pronóstico avisa qué día viene mañana.
 - **Reputación:** promedio de lo que opinan los clientes (espera, precio, gustos, mesas limpias, decoración). Un solo día no la mueve más de ±0,5★ (los eventos como el crítico sí); el cierre muestra cuánto subió o bajó y por qué.
-- **Recetas:** 5 clásicas para aprender y un creador de recetas propias (masa + queso + hasta 3 de 13 ingredientes). Cada receta muestra con caritas a quién le gusta. Ingredientes nuevos con proveedores.
-- **Salón:** editor por grilla (mesas, plantas, faroles, rocola, tele para el partido, heladera de bebidas) y ampliación del local. La decoración suma ambiente: más clientes, más paciencia y más satisfacción. Clientes y mozos caminan esquivando los muebles.
+- **Recetas:** 5 clásicas para aprender y un creador de recetas propias (masa + queso + hasta 3 de 13 ingredientes). Cada receta muestra con una tira de colores a qué tipo de cliente le gusta. Ingredientes nuevos con proveedores.
+- **Construcción:** obra del local, mostrador, hornos (hasta 4, a leña opcional), heladera en 3 tamaños, vidriera y decoración, y dos ampliaciones del salón sobre el mismo terreno.
+- **Salón:** editor por grilla (mesas, plantas, faroles, rocola, tele para el partido, heladera de bebidas) y ampliación del salón. La decoración suma ambiente: más clientes, más paciencia y más satisfacción. Clientes y mozos caminan esquivando los muebles.
 - **Insumos:** se vencen, la heladera tiene capacidad y se usa primero lo más viejo. El botón "Reponer" compra según un pronóstico de demanda.
 - **Equipo:** cocineros con velocidad, aguante, sueldo y nivel; se cansan. Mozos que limpian solos. Delivery con motos.
-- **Economía:** precios por receta, mercado diario, alquiler, sueldos, préstamos, sucursales y la pizzería rival.
+- **Economía:** precios por receta, mercado diario, servicios e impuestos, sueldos, préstamos, sucursales y la pizzería rival.
 - **Progresión:** 6 rangos, 19 logros y estadísticas con gráfico.
+- **Interfaz:** sin emojis; íconos pixel art propios dibujados por el juego (`js/icons.js`).
 - **Idiomas:** español e inglés (detecta el del navegador; se cambia en el título u Opciones).
-- **Guardado:** automático (cada mañana y cada pocos segundos durante el día). Exportar/importar en Opciones. Las partidas viejas se migran solas.
+- **Guardado:** automático (cada mañana y cada pocos segundos durante el día). Exportar/importar en Opciones. Las partidas viejas se migran solas (las de antes del terreno se cargan como ya construidas).
 
 ## Versión demo
 En `js/data.js` poné `DEMO_BUILD = true` (o abrí `index.html?demo` para probarla). La demo tiene los capítulos 1 y 2 y 7 días de modo libre, y termina con una pantalla que invita a la lista de deseos. Poné el link de tu tienda en `STORE_URL`.
@@ -77,13 +81,14 @@ index.html          estructura, HUD y carga de scripts
 style.css           estilos (responsive, celular vertical y acostado)
 js/data.js          constantes: recetas, ingredientes, clientes, muebles, clima, noticias, logros
 js/engine.js        utilidades, traducción tr(), fuente pixel, configuración, sonido y música
+js/icons.js         íconos pixel art de la interfaz (se dibujan al cargar, sin archivos de imagen)
 js/state.js         estado, guardado y migración, recetas, insumos, economía, logros
 js/layout.js        salón: grilla, caminos (BFS), validación y editor de muebles
 js/sim.js           salón: clientes, demanda, satisfacción, interacción con mouse y dedo
 js/kitchen.js       cocina: cocineros, hornos, delivery, mozos, pedidos grandes
 js/events.js        eventos con decisión, transiciones de fase y cierre del día
 js/campaign.js      campaña: capítulos, objetivos, diálogos, vecinos, demo
-js/draw.js          local y muebles
+js/draw.js          terreno, local, marcas de lo que falta instalar y muebles
 js/art.js           sprites con contorno (cacheados), retratos y efectos de ambiente
 js/sprites.js       pizzas, hornos, personas, motos y composición de cada cuadro
 js/ui.js            panel, pantallas, modal, pistas, HUD e idioma

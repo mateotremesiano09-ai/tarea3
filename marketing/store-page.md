@@ -3,22 +3,22 @@
 > Textos listos para copiar en Steam / itch.io. Revisá que el nombre "Pizzería Pixel" esté libre (marca y buscadores) antes de publicar.
 
 ## Gancho (una frase)
-**ES:** Heredaste la pizzería de tu abuela en un barrio de Montevideo: inventá recetas, armá el salón y ganale la guerra de las pizzas a Don Pepino.
-**EN:** Inherit your grandma's pizzeria in a Montevideo neighborhood: invent recipes, design your dining room and win the pizza war against Don Pepino.
+**ES:** Arrancás con un terreno vacío en Montevideo y un presupuesto: construí tu pizzería, inventá recetas y ganale la guerra de las pizzas a Don Pepino.
+**EN:** Start with an empty lot in Montevideo and a budget: build your pizzeria, invent recipes and win the pizza war against Don Pepino.
 
 ## Descripción corta (máx. ~300 caracteres)
-**ES:** Tycoon de pizzería de barrio en pixel art. Inventá pizzas para cada tipo de cliente, amueblá tu salón, manejá cocineros cansados, insumos que se vencen y días de partido, y conquistá cinco barrios de Montevideo en una campaña con historia.
+**ES:** Tycoon de pizzería de barrio en pixel art. Construí el local desde el terreno, inventá pizzas para cada tipo de cliente, amueblá tu salón, manejá cocineros cansados, insumos que se vencen y días de partido, y conquistá cinco barrios de Montevideo en una campaña con historia.
 
-**EN:** A cozy-chaotic pixel-art pizzeria tycoon. Invent pizzas for every kind of customer, design your dining room, juggle tired cooks, expiring stock and match-day rushes, and conquer five Montevideo neighborhoods in a story campaign.
+**EN:** A cozy-chaotic pixel-art pizzeria tycoon. Build your place from an empty lot, invent pizzas for every kind of customer, design your dining room, juggle tired cooks, expiring stock and match-day rushes, and conquer five Montevideo neighborhoods in a story campaign.
 
 ## Descripción larga
 **ES**
 
-Tu abuela tuvo una pizzería cuarenta años en el barrio Cordón. Ahora es tuya: un horno viejo, dos mesas y $300. Doña Rosa, la vecina, confía en vos. Don Pepino, el dueño de la cadena de pizzerías, quiere tu local.
+Tu abuela tuvo una pizzería cuarenta años en el barrio Cordón. Hoy no queda nada en pie: solo el terreno y unos ahorros. Hacé la obra, comprá el horno, la heladera y las mesas, y levantá tu pizzería desde cero. Doña Rosa, la vecina, confía en vos. Don Pepino, el dueño de la cadena de pizzerías, quiere tu terreno.
 
 **Cada cliente es distinto.** Oficinistas apurados al mediodía, familias a la noche, jubilados pacientes, estudiantes con poca plata, turistas que pagan bien e hinchas que llenan el local cuando juega la celeste. Cada uno tiene sus gustos.
 
-**Inventá tus pizzas.** Combiná ingredientes (¿ananá? polémico), ponele nombre y precio, y mirá con caritas a quién le va a gustar. La fugazzeta de Doña Rosa, la "Hinchada" con panceta, la gourmet con rúcula y palmitos para los turistas...
+**Inventá tus pizzas.** Combiná ingredientes (¿ananá? polémico), ponele nombre y precio, y mirá en la tira de gustos a quién le va a encantar. La fugazzeta de Doña Rosa, la "Hinchada" con panceta, la gourmet con rúcula y palmitos para los turistas...
 
 **Armá tu salón.** Ubicá mesas, plantas, faroles, la rocola o la tele para el fútbol. Ampliá el local cuando el barrio te quede chico. La decoración trae más gente y mejores propinas.
 
@@ -30,11 +30,11 @@ Tu abuela tuvo una pizzería cuarenta años en el barrio Cordón. Ahora es tuya:
 
 **EN**
 
-Your grandma ran a pizzeria in the Cordón neighborhood for forty years. Now it's yours: an old oven, two tables and $300. Doña Rosa, the neighbor, believes in you. Don Pepino, owner of the big pizza chain, wants your shop.
+Your grandma ran a pizzeria in the Cordón neighborhood for forty years. Nothing is left standing: just the lot and some savings. Do the building works, buy the oven, the fridge and the tables, and build your pizzeria from scratch. Doña Rosa, the neighbor, believes in you. Don Pepino, owner of the big pizza chain, wants your lot.
 
 **Every customer is different.** Office workers in a hurry at noon, families at night, patient retirees, broke students, big-spending tourists and football fans who pack the place when the national team plays. Each one has their own taste.
 
-**Invent your pizzas.** Mix toppings (pineapple? controversial), name them, price them and see with little faces who's going to love them.
+**Invent your pizzas.** Mix toppings (pineapple? controversial), name them, price them and check the taste strip to see who's going to love them.
 
 **Design your dining room.** Place tables, plants, street lamps, a jukebox or a TV for the match. Expand when the neighborhood gets too small. Decor brings more people and better tips.
 
@@ -45,14 +45,15 @@ Your grandma ran a pizzeria in the Cordón neighborhood for forty years. Now it'
 **Free mode** with no day limit: branches, scooter delivery, loans, ranks and 19 achievements.
 
 ## Características (viñetas)
-- 🍕 Creador de recetas con 13 ingredientes y gustos por tipo de cliente / Recipe creator with 13 toppings and per-customer tastes
-- 🛋️ Editor del salón por grilla con ampliaciones / Grid-based dining room editor with expansions
-- 👥 6 tipos de clientes que cambian según la hora, el clima y las noticias / 6 customer types shaped by time, weather and news
-- 📖 Campaña de 5 barrios con historia, vecinos y rival / 5-neighborhood story campaign with regulars and a rival
-- 🔥 Decisiones en tiempo real: fainá para calmar, mesas sucias, cocineros cansados, ¡A full! / Real-time decisions
-- 📦 Insumos que se vencen, pronóstico de demanda y heladera limitada / Expiring stock, demand forecast, limited fridge
-- 🌐 Español e inglés / Spanish and English
-- 💾 Se guarda solo, incluso a mitad del día / Autosave, even mid-day
+- Construcción desde un terreno vacío: obra, cocina, heladera y ampliaciones / Build from an empty lot: works, kitchen, fridge and expansions
+- Creador de recetas con 13 ingredientes y gustos por tipo de cliente / Recipe creator with 13 toppings and per-customer tastes
+- Editor del salón por grilla con ampliaciones / Grid-based dining room editor with expansions
+- 6 tipos de clientes que cambian según la hora, el clima y las noticias / 6 customer types shaped by time, weather and news
+- Campaña de 5 barrios con historia, vecinos y rival / 5-neighborhood story campaign with regulars and a rival
+- Decisiones en tiempo real: fainá para calmar, mesas sucias, cocineros cansados, turbo en la cocina / Real-time decisions
+- Insumos que se vencen, pronóstico de demanda y heladera limitada / Expiring stock, demand forecast, limited fridge
+- Español e inglés / Spanish and English
+- Se guarda solo, incluso a mitad del día / Autosave, even mid-day
 
 ## Etiquetas sugeridas (Steam)
 Tycoon, Management, Simulation, Pixel Graphics, Cooking, Economy, Casual, Singleplayer, Cute, Building, Time Management, Strategy, 2D, Colorful, Story Rich.

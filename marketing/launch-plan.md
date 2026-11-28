@@ -35,10 +35,10 @@ Consejo: en la cápsula pequeña el logo tiene que leerse en 2 segundos. Usá lo
 | Tiempo | Imagen | Texto en pantalla |
 |---|---|---|
 | 0–4 s | Puerta del local vieja, Doña Rosa: "Tu abuela te dejó la pizzería" | — |
-| 4–10 s | Primer cliente, la pizza sale del horno, ¡ding!, monedas | "Heredaste una pizzería de barrio" |
-| 10–16 s | Creador de recetas: ananá + jamón, caritas 😍 y 🙁 | "Inventá tus pizzas" |
+| 4–10 s | Primer cliente, la pizza sale del horno, ¡ding!, monedas | "Empezá con un terreno vacío" |
+| 10–16 s | Creador de recetas: ananá + jamón, la tira de gustos en verde y rojo | "Inventá tus pizzas" |
 | 16–22 s | Editor: rocola, tele, mesas | "Armá tu salón" |
-| 22–30 s | Día de partido: fila llena, 🔥 ¡A full!, fainá, mesas sucias | "Sobreviví la hora pico" |
+| 22–30 s | Día de partido: fila llena, turbo en la cocina, fainá, mesas sucias | "Sobreviví la hora pico" |
 | 30–36 s | Lluvia, motos de delivery saliendo | "Delivery, clima, eventos" |
 | 36–42 s | Don Pepino: "Este barrio es mío, pibe" | "Ganale la guerra a Don Pepino" |
 | 42–45 s | Logo + "Agregalo a tu lista de deseos" | Fecha / Steam |
@@ -46,7 +46,7 @@ Consejo: en la cápsula pequeña el logo tiene que leerse en 2 segundos. Usá lo
 Música: la cumbia de la jornada, acelerando en la hora pico.
 
 ## 5. Videos cortos para redes (TikTok / Shorts / Reels)
-- "Le serví ananá a un jubilado" (cara 🙁 + bastón).
+- "Le serví ananá a un jubilado" (gusto en rojo + bastón).
 - "Día de partido en mi pizzería" (x3, fila llena, ¡A full!).
 - "Armé la pizzería más linda del barrio" (time-lapse del editor).
 - "La receta secreta de la abuela" (diálogo con Doña Rosa).

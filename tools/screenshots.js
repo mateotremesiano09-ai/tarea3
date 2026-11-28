@@ -22,6 +22,7 @@ const SCENES = [
       newGameStart('campaign', 2);
       while (modal) modalEl.querySelector('button:not([disabled])').click();
       S.regulars = { jenny: 99 };   // sin diálogos de recompensa en medio de la foto
+      buildAll({ ovens: 2, area: 1, tables: 4 });
       S.cash = 9000; S.wood = true; S.decor = 2; S.waiters = 1;
       for (const t of ['rocola', 'bebidas', 'farol', 'planta', 'planta']) { const it = autoPlace(t); if (it) S.layout.push(it); }
       for (const k of TOPS) if (!S.ings.includes(k)) S.ings.push(k);
@@ -46,7 +47,7 @@ const SCENES = [
     file: '03-creador-de-recetas.png', lang: 'es',
     setup: () => {
       CFG.tutorial = false; CFG.muted = true;
-      newGameStart('free');
+      newGameStart('free'); buildAll({ tables: 2 });
       S.cash = 3000; act('learn', 'fuga'); act('learn', 'pepe');
       for (const k of ['panceta', 'anana', 'rucula', 'palmitos']) S.ings.push(k);
       DRAFT.tops = ['anana', 'jamon']; DRAFT.name = 'La Polémica';
@@ -58,7 +59,7 @@ const SCENES = [
     file: '04-editor-del-salon.png', lang: 'es',
     setup: () => {
       CFG.tutorial = false; CFG.muted = true;
-      newGameStart('free');
+      newGameStart('free'); buildAll({});
       S.cash = 5000; S.area = 2;
       for (const t of ['mesa', 'mesa', 'rocola', 'tele', 'planta']) { const it = autoPlace(t); if (it) S.layout.push(it); }
       buildRuntime(); openEditor(); closeHint();
@@ -74,12 +75,21 @@ const SCENES = [
     wait: 400, keepModal: true,
   },
   {
+    file: '07-terreno.png', lang: 'es',
+    setup: () => {
+      CFG.tutorial = false; CFG.muted = true;
+      newGameStart('free');
+      act('peek');   // saca el panel para ver el terreno
+    },
+  },
+  {
     file: '06-english.png', lang: 'en',
     setup: () => {
       CFG.tutorial = false; CFG.muted = true;
       newGameStart('campaign', 3);
       while (modal) modalEl.querySelector('button:not([disabled])').click();
       S.regulars = { cacho: 99 };
+      buildAll({ ovens: 2, tables: 2 }); S.delivery = true; S.motos = 1;
       S.event = 'partido'; S.wood = true; S.day = 6;
       for (const t of ['tele', 'planta', 'farol']) { const it = autoPlace(t); if (it) S.layout.push(it); }
       for (const k in ING) S.stock[k] = [{ q: ['masa', 'queso', 'salsa'].includes(k) ? 70 : 22, age: 0 }];   // entra en la heladera grande
@@ -103,6 +113,16 @@ const SCENES = [
       page.on('pageerror', e => errors.push(sc.file + ': ' + e.message));
       await page.goto(URL(sc.lang));
       await page.waitForTimeout(300);
+      // la partida arranca en un terreno: para las fotos del local se arma lo básico (como si ya lo hubieran construido)
+      await page.evaluate(() => {
+        window.buildAll = o => {
+          S.built = { local: true, mostrador: true };
+          S.ovens = Math.max(S.ovens, o.ovens || 1); S.fridge = Math.max(S.fridge, o.fridge || 0);
+          if (o.area) S.area = o.area;
+          if (o.tables) S.layout = DEFAULT_TABLES.slice(0, o.tables).map(([c, r]) => ({ t: 'mesa', c, r }));
+          buildRuntime();
+        };
+      });
       lang = sc.lang;
     }
     await page.evaluate(sc.setup);
