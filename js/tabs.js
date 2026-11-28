@@ -7,6 +7,7 @@ const TABS = [
   ['hoy', 'Hoy'], ['ins', 'Insumos'], ['menu', 'Menú'], ['local', 'Local'], ['equipo', 'Equipo'],
   ['pub', 'Publicidad'], ['banco', 'Banco'], ['stats', 'Números'], ['logros', 'Logros'],
 ];
+const TAB_ICON = { hoy: 'sol', ins: 'crate', menu: 'pizza', local: 'house', equipo: 'chef', pub: 'mega', banco: 'coin', stats: 'chart', logros: 'trophy' };
 const DRAFT = { salsa: true, tops: [], name: '' };   // receta que se está inventando
 
 function screenMorning() {
@@ -15,7 +16,7 @@ function screenMorning() {
     pub: tabPub, banco: tabBanco, stats: tabStats, logros: tabLogros,
   }[tab] || tabHoy;
   return `<div class="mhead"><b>${tr('Día {d}', { d: S.day })}</b> <span class="muted">(${tr(weekday(S.day).n)})</span> · <span class="gold">${fmt(S.cash)}</span> · ${tr(curWeather().n)} · <span class="gold">${stars(S.rep)}</span></div>
-    <div class="tabs">${TABS.map(([k, n]) => btn('tab', k, tr(n), false, k === tab ? 'on' : '')).join('')}${btn('peek', '', tr('Ver el local'), false, 'peekbtn')}</div>
+    <div class="tabs">${TABS.map(([k, n]) => btn('tab', k, ic(TAB_ICON[k]) + ' ' + tr(n), false, k === tab ? 'on' : '')).join('')}${btn('peek', '', tr('Ver el local'), false, 'peekbtn')}</div>
     ${body()}
     <div class="footer-btn">${openHint()}${btn('open', '', tr('Abrir la pizzería'), missingToOpen().length > 0, 'big')}</div>`;
 }
@@ -34,7 +35,7 @@ function setupCard() {
     ${step(S.fridge >= 0, tr(FRIDGE[0].n), tr('{c} lugares para guardar insumos. Después se puede agrandar.', { c: FRIDGE[0].cap }), 'fridge', '', tr('Comprar'), FRIDGE[0].cost, true)}`;
 }
 
-const bars = (v, lo, hi) => { const n = clamp(Math.round((v - lo) / (hi - lo) * 4) + 1, 1, 5); return '▮'.repeat(n) + '▯'.repeat(5 - n); };
+const bars = (v, lo, hi) => meter(clamp(Math.round((v - lo) / (hi - lo) * 4) + 1, 1, 5), 5);
 function upRow(title, desc, action, label, cost, done, extraDis = false) {
   return `<div class="row"><div class="grow"><b>${title}</b><br><span class="muted">${desc}</span></div>
     <div class="btns">${done ? `<span class="good">${tr('Listo')}</span>` : btn(action, '', `${label} ${fmt(cost)}`, S.cash < cost || extraDis)}</div></div>`;
@@ -66,7 +67,7 @@ function tabHoy() {
     ${S.ings.includes(S.trend) ? '' : `<span class="bad">${tr('Todavía no tenés ese proveedor.')}</span>`}</div>` : '';
   const goal = S.mode === 'campaign' && typeof campaignCard === 'function' ? campaignCard() : `<h3>${tr('Meta')}</h3>
     <p>${tr('Caja')} ${fmt(S.cash)} / ${fmt(GOAL_CASH)}</p><div class="bar"><div style="width:${pc}%"></div></div>
-    <p>${tr('Reputación')} ${S.rep.toFixed(2)} / ${GOAL_REP}★</p><div class="bar"><div style="width:${pr}%"></div></div>`;
+    <p>${tr('Reputación')} ${S.rep.toFixed(2)} / ${GOAL_REP} ${ic('star')}</p><div class="bar"><div style="width:${pr}%"></div></div>`;
   return `<h2>${rankOf(S.totalSales)}</h2>
     ${setupCard()}
     <div class="card"><b>${tr(w.n)}</b> <span class="muted">— ${tr(w.d)}</span><br><span class="muted">${tr('Mañana, {d}', { d: tr(weekday(S.day + 1).n) })}: ${tr(nw.n)}${weekday(S.day + 1).flow > 1 ? ' · ' + tr('viene más gente') : ''}</span></div>
@@ -103,7 +104,7 @@ function tabInsumos(urgent) {
     if (!S.ings.includes(k) && !q) continue;
     if (!need.has(k) && !q) { h += `<div class="row dim"><div class="grow">${tr(ING[k].n)} <span class="muted">— ${tr('ninguna receta del menú lo usa')}</span></div>${btn('ing', k + ':10', '+10', S.cash < packPrice(k, mult) || space < 10)}</div>`; continue; }
     const p = packPrice(k, mult), dl = daysLeft(k), m = S.market[k];
-    const trend = m > 1.1 ? `<span class="bad">▲ ${tr('caro')}</span>` : m < 0.92 ? `<span class="good">▼ ${tr('barato')}</span>` : '';
+    const trend = m > 1.1 ? `<span class="bad">${tr('caro')}</span>` : m < 0.92 ? `<span class="good">${tr('barato')}</span>` : '';
     const exp = dl === null ? '' : dl === 0 ? ` · <span class="bad">${tr('una parte se vence esta noche')}</span>` : ' · ' + tr('lo más viejo vence en {n} día(s)', { n: dl });
     const usedY = (FC.use[k] ? ' · ' + tr('hoy se estiman {n}', { n: FC.use[k] }) : '') + (S.lastUse[k] ? ' · ' + tr('ayer usaste {n}', { n: S.lastUse[k] }) : '') + (S.lastMiss[k] ? ` <span class="bad">(${tr('faltaron {n}', { n: S.lastMiss[k] })})</span>` : '');
     h += `<div class="row"><div class="grow">${tr(ING[k].n)}: <b class="${need.has(k) && q < 10 ? 'bad' : ''}">${q}</b>
@@ -235,7 +236,7 @@ function tabBanco() {
     });
   }
   h += `<h3>${tr('Sucursales')} (${S.branches}/${MAX_BRANCHES})</h3>
-    <p class="muted">${tr('Cada sucursal deja una ganancia diaria según tu reputación (hoy: {p} por sucursal). Necesitás {r}★ para abrir una.', { p: fmt(Math.round(80 + 50 * S.rep)), r: BRANCH_REP })}</p>`;
+    <p class="muted">${tr('Cada sucursal deja una ganancia diaria según tu reputación (hoy: {p} por sucursal). Necesitás {r} estrellas para abrir una.', { p: fmt(Math.round(80 + 50 * S.rep)), r: BRANCH_REP })}</p>`;
   if (S.branches < MAX_BRANCHES) {
     const cost = BRANCH_COST[S.branches];
     h += `<div class="row"><div class="grow">${tr('Abrir la sucursal número {n}', { n: S.branches + 1 })}${S.rep < BRANCH_REP ? ` <span class="bad">(${tr('te falta reputación')})</span>` : ''}</div>
@@ -247,7 +248,7 @@ function tabBanco() {
 function tabStats() {
   const hs = S.history, last = hs.slice(-7).reverse(), tot = hs.reduce((a, x) => a + x.net, 0);
   return `<h3>${tr('Últimos {n} días', { n: Math.min(30, hs.length) })}</h3>
-    ${hs.length ? `<canvas id="chart" width="640" height="200"></canvas><p class="muted"><span class="good">■</span> ${tr('ganancia')} · <span class="bad">■</span> ${tr('pérdida')} · <span class="gold">━</span> ${tr('reputación')}</p>` : `<p class="muted">${tr('Todavía no cerraste ningún día.')}</p>`}
+    ${hs.length ? `<canvas id="chart" width="640" height="200"></canvas><p class="muted"><span class="sw" style="background:#2ecc71"></span> ${tr('ganancia')} · <span class="sw" style="background:#e74c3c"></span> ${tr('pérdida')} · <span class="sw" style="background:#f7c548;height:4px"></span> ${tr('reputación')}</p>` : `<p class="muted">${tr('Todavía no cerraste ningún día.')}</p>`}
     <table class="rep">
       <tr><td>${tr('Pizzas vendidas')}</td><td>${S.sold}</td></tr>
       <tr><td>${tr('Facturación total')}</td><td>${fmt(S.totalSales)}</td></tr>

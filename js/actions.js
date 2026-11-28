@@ -154,6 +154,10 @@ function act(a, v) {
     case 'help': phase = 'help'; break;
     case 'back': case 'title': goTitle(); return;
     case 'options': openOptions(); return;
+    case 'fullscreen':
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => toast(tr('El navegador no dejó pasar a pantalla completa.')));
+      return;
     case 'optBack':
       if (overlay === 'options') { overlay = null; paused = optPrevPaused; }
       else phase = backPhase || 'title';

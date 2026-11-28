@@ -134,7 +134,7 @@ function dialog(lines, done) {
   const [first, ...rest] = lines, ch = CHARS[first.who] || CHARS.vos;
   openModal({
     title: tr(ch.n), portrait: portraitURL(ch.p), html: `<p class="talk">${tr(first.t)}</p>`,
-    buttons: [{ label: rest.length ? tr('Seguir') + ' ▸' : tr('¡Vamos!'), fn: () => dialog(rest, done) }],
+    buttons: [{ label: rest.length ? tr('Seguir') : tr('¡Vamos!'), fn: () => dialog(rest, done) }],
   });
 }
 function chapterMorning() {
@@ -170,11 +170,11 @@ function goalDone(g) {
 function goalText(g) {
   switch (g.k) {
     case 'cash': return tr('Tener {v} en caja', { v: fmt(g.v) }) + ` (${fmt(S.cash)})`;
-    case 'rep': return tr('Llegar a {v}★ de reputación', { v: g.v }) + ` (${S.rep.toFixed(2)})`;
+    case 'rep': return tr('Llegar a {v} estrellas de reputación', { v: g.v }) + ` (${S.rep.toFixed(2)})`;
     case 'sold': return tr('Vender {v} pizzas', { v: g.v }) + ` (${S.sold})`;
     case 'day': return tr('Atender {v} clientes en un solo día', { v: g.v }) + ` (${tr('récord')}: ${S.bestDay || 0})`;
     case 'amb': return tr('Llegar a {v} de ambiente en el salón', { v: g.v }) + ` (${ambiance()})`;
-    case 'rival': return tr('Superar a Don Pepino por 0,2★') + (S.rival ? ` (${S.rep.toFixed(2)} vs ${S.rival.rep.toFixed(2)})` : '');
+    case 'rival': return tr('Superar a Don Pepino por 0,2 estrellas') + (S.rival ? ` (${S.rep.toFixed(2)} vs ${S.rival.rep.toFixed(2)})` : '');
   }
   return '';
 }
@@ -183,7 +183,7 @@ function friendsLine() {
   const ch = curChapter();
   return (ch.regulars || []).map(id => {
     const n = Math.min(3, S.regulars[id] || 0), done = (S.regulars[id] || 0) >= 99;
-    return `${tr(CHARS[REGULARS[id].who].n)} <span class="gold">${done ? tr('amigo de la casa') : '▮'.repeat(n) + '▯'.repeat(3 - n)}</span> <span class="muted">(${tr('le encanta: {i}', { i: tr(ING[REGULARS[id].likes].n) })})</span>`;
+    return `${tr(CHARS[REGULARS[id].who].n)} <span class="gold">${done ? tr('amigo de la casa') : meter(n, 3)}</span> <span class="muted">(${tr('le encanta: {i}', { i: tr(ING[REGULARS[id].likes].n) })})</span>`;
   }).join(' · ');
 }
 // Primeros pasos del capítulo 1: tareas de Doña Rosa ($15 cada una)
@@ -193,7 +193,7 @@ const QUESTS = [
   ['buy', 'Comprá algún insumo (Insumos)'],
   ['open', 'Abrí la pizzería'],
   ['menu', 'Revisá el menú y los gustos de cada tipo de cliente (Menú)'],
-  ['mesa', 'Poné una mesa en el salón (Local → Editar salón)'],
+  ['mesa', 'Poné una mesa en el salón (Local › Editar salón)'],
   ['faina', 'Regalale fainá a un cliente impaciente (tocalo)'],
   ['clean', 'Limpiá una mesa sucia (tocala)'],
   ['fuga', 'Aprendé la fugazzeta para Doña Rosa (Menú)'],
@@ -277,7 +277,7 @@ function regularReward(reg) {
       rec.price = suggested(rec); S.menu.push(rec); extra = tr('Nueva receta en el menú: {n}', { n: rec.n });
     } else { S.cash += 200; extra = tr('El menú estaba lleno: te regala {p}.', { p: fmt(200) }); }
   } else if (reg.give === 'supplier') { if (!S.ings.includes('aceitunas')) S.ings.push('aceitunas'); S.cash += 100; extra = tr('Proveedor de aceitunas gratis y {p} de propina.', { p: fmt(100) }); }
-  else if (reg.give === 'rep') { bumpRep(0.4); extra = tr('+0,4★ de reputación.'); }
+  else if (reg.give === 'rep') { bumpRep(0.4); extra = tr('+0,4 estrellas de reputación.'); }
   else if (reg.give === 'tele') {
     const it = !hasItem('tele') && autoPlace('tele');
     if (it) { S.layout.push(it); extra = tr('Una tele nueva en el salón.'); } else { S.cash += 300; extra = tr('Te regala {p}.', { p: fmt(300) }); }
@@ -292,7 +292,7 @@ function screenModes() {
   const p = campProgress();
   const cards = CHAPTERS.map((ch, i) => {
     const demoLock = DEMO && i >= DEMO_CHAPTERS, locked = i > p.unlocked || demoLock, st = p.stars[ch.id] || 0;
-    return `<div class="row${locked ? ' dim' : ''}"><div class="grow"><b>${locked ? ic('lock') + ' ' : ''}${chapterName(i)}</b> <span class="gold">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span><br>
+    return `<div class="row${locked ? ' dim' : ''}"><div class="grow"><b>${locked ? ic('lock') + ' ' : ''}${chapterName(i)}</b> ${starIcons(st, 3)}<br>
       <span class="muted">${tr(ch.barrio)} · ${tr('{d} días', { d: ch.days })} · ${ch.goals.map(g => goalText(g).replace(/ \(.*\)$/, '')).join(' · ')}</span></div>
       ${btn('playChapter', i, demoLock ? tr('Juego completo') : locked ? tr('Bloqueado') : tr('Jugar'), locked, locked ? '' : 'on')}</div>`;
   }).join('');
@@ -300,15 +300,15 @@ function screenModes() {
     <p class="muted">${tr('Cinco barrios de Montevideo, cada uno con su público y sus objetivos. Terminá rápido para ganar más estrellas.')}</p>
     ${cards}
     <h2>${tr('Modo libre')}</h2>
-    <div class="row"><div class="grow">${tr('Sin límite de días. Meta: {c} y {r}★, después sucursales y logros.', { c: fmt(GOAL_CASH), r: GOAL_REP })}</div>${btn('playFree', '', tr('Jugar'), false, 'on')}</div>
-    <div class="menu-btns">${btn('back', '', '← ' + tr('Volver'))}</div>`;
+    <div class="row"><div class="grow">${tr('Sin límite de días. Meta: {c} y {r} estrellas, después sucursales y logros.', { c: fmt(GOAL_CASH), r: GOAL_REP })}</div>${btn('playFree', '', tr('Jugar'), false, 'on')}</div>
+    <div class="menu-btns">${btn('back', '', tr('Volver'))}</div>`;
 }
 function screenChapterEnd() {
   const ch = curChapter(), win = S.chapterDone === 'win', next = CHAPTERS[S.chapter + 1];
   const st = S.chapterStars || 1;
   return win
     ? `<h1>${tr('¡Capítulo completo!')}</h1>
-      <p class="center gold" style="font-size:28px">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</p>
+      <p class="center bigstars">${starIcons(st, 3)}</p>
       <p class="center">${chapterName(S.chapter)} — ${tr('lo terminaste en {d} días.', { d: S.day })}</p>
       <div class="card">${goalList()}</div>
       <div class="menu-btns">${next ? btn('chapterNext', '', chapterName(S.chapter + 1), false, 'big') : `<p class="center gold">${tr('¡Terminaste la campaña! Sos la leyenda del barrio.')}</p>`}
@@ -322,7 +322,7 @@ function screenChapterEnd() {
 function screenDemoEnd() {
   return `<h1>${tr('¡Gracias por jugar la demo!')}</h1>
     <p class="center">${tr('En el juego completo te esperan los 5 barrios de la campaña, el modo libre sin límite, sucursales, delivery y todos los logros.')}</p>
-    ${S ? `<p class="center muted">${tr('Vendiste {n} pizzas y llegaste a {r}★.', { n: S.sold, r: S.rep.toFixed(1) })}</p>` : ''}
+    ${S ? `<p class="center muted">${tr('Vendiste {n} pizzas y llegaste a {r} estrellas.', { n: S.sold, r: S.rep.toFixed(1) })}</p>` : ''}
     <div class="menu-btns">${STORE_URL ? `<a class="btnlink" href="${esc(STORE_URL)}" target="_blank" rel="noopener">${tr('Agregalo a tu lista de deseos')}</a>` : `<p class="center gold">${tr('Agregalo a tu lista de deseos en la tienda')}</p>`}
       ${btn('title', '', tr('Menú principal'))}</div>`;
 }

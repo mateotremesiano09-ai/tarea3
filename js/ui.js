@@ -9,7 +9,7 @@ let modalPrevPaused = false, hintOpen = false, hintPrevPaused = false, panelKey 
 function btn(a, v, label, dis = false, cls = '', title = '') {
   return `<button data-a="${a}" data-v="${v}" class="${cls}"${dis ? ' disabled' : ''}${title ? ` title="${esc(title)}"` : ''}>${label}</button>`;
 }
-function stars(rep) { const f = clamp(Math.round(rep), 0, 5); return '★'.repeat(f) + '☆'.repeat(5 - f); }
+const stars = rep => starIcons(clamp(Math.round(rep), 0, 5));   // HTML con íconos
 function toast(msg) {
   const d = document.createElement('div');
   d.textContent = msg;
@@ -115,12 +115,12 @@ function screenHelp() {
       ${li('Usar el turbo para acelerar la cocina en la hora pico (cansa al equipo).')}
       ${li('Decidir qué hacer cuando pasa algo: pedidos grandes, hornos rotos, cortes de luz, inspecciones...')}
     </ul>
-    <p><b>${tr('Salón')}:</b> ${tr('en Local → Editar salón ubicás mesas y decoración. La decoración suma ambiente: más clientes, más paciencia y más propina.')}</p>
+    <p><b>${tr('Salón')}:</b> ${tr('en Local › Editar salón ubicás mesas y decoración. La decoración suma ambiente: más clientes, más paciencia y más propina.')}</p>
     <p><b>${tr('Insumos')}:</b> ${tr('se vencen y la heladera tiene lugar limitado. Se usa primero lo más viejo.')}</p>
     <p><b>${tr('Reputación')}:</b> ${tr('sube con atención rápida, precios justos, recetas que gusten, un local limpio y lindo. Ojo con Don Pepino, la pizzería rival.')}</p>
     <p>${tr('Al cierre pagás sueldos, servicios y cuotas.')} <span class="bad">${tr('3 días seguidos en rojo = quiebra.')}</span></p>
     <p>${tr('Espacio = pausa · 1/2/3 = velocidad · T = turbo · Se guarda solo, incluso a mitad del día.')}</p>
-    <div class="menu-btns">${btn('back', '', '← ' + tr('Volver'))}</div>`;
+    <div class="menu-btns">${btn('back', '', tr('Volver'))}</div>`;
 }
 
 function screenOptions() {
@@ -135,7 +135,8 @@ function screenOptions() {
     <div class="row"><div class="grow">${tr('Guardá tu partida en un archivo o cargá una guardada.')}</div>
       <div class="btns">${btn('export', '', tr('Exportar'), !inGame)}${btn('import', '', tr('Importar'))}</div></div>
     ${inGame ? `<div class="row"><div class="grow">${tr('Abandonar esta partida y borrar el guardado.')}</div>${btn('wipe', '', tr('Borrar partida'), false, 'danger')}</div>` : ''}
-    <div class="menu-btns">${btn('optBack', '', '← ' + tr('Volver'), false, 'big')}</div>`;
+    <div class="row"><div class="grow">${tr('Pantalla completa')}</div>${btn('fullscreen', '', document.fullscreenElement ? tr('Salir') : tr('Activar'))}</div>
+    <div class="menu-btns">${btn('optBack', '', tr('Volver'), false, 'big')}</div>`;
 }
 
 function tipFor(L) {
@@ -162,7 +163,7 @@ function repDelta(L) {
   if (L.rep0 == null) return '';
   const d = L.rep - L.rep0;
   if (Math.abs(d) < 0.005) return '';
-  return ` <span class="${d > 0 ? 'good' : 'bad'}">${d > 0 ? '▲' : '▼'}${Math.abs(d).toFixed(2)}</span>`;
+  return ` <span class="${d > 0 ? 'good' : 'bad'}">${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(2)}</span>`;
 }
 function screenReport() {
   const L = lastReport;
@@ -234,11 +235,41 @@ function renderModal() {
   modalEl.innerHTML = `<div class="mbox" role="dialog" aria-modal="true">${modal.portrait ? `<img class="portrait" alt="" src="${modal.portrait}">` : ''}<h2>${modal.title}</h2><div>${modal.html}</div>
     <div class="mbtns">${modal.buttons.map((b, i) => `<button data-m="${i}" class="${b.cls || ''}"${b.dis ? ' disabled' : ''}>${b.label}</button>`).join('')}</div></div>`;
   modalEl.classList.remove('hidden');
+  modalEl.classList.toggle('story', !!modal.portrait);   // diálogo con personaje: caja de texto abajo, estilo RPG
+  const talk = modal.portrait && modalEl.querySelector('.talk');
+  if (talk) typewrite(talk);
   const first = modalEl.querySelector('button:not([disabled])');
   if (first) first.focus();
 }
+// Texto que se escribe solo, letra por letra (un toque lo completa)
+let typing = null, typingEl = null, typingFull = '';
+function typewrite(el) {
+  clearInterval(typing);
+  typingEl = el; typingFull = el.textContent; el.textContent = '';
+  let i = 0;
+  typing = setInterval(() => {
+    i = Math.min(typingFull.length, i + 2);
+    el.textContent = typingFull.slice(0, i);
+    if (i % 8 === 0) SFX.type();
+    if (i >= typingFull.length) finishTyping();
+  }, 24);
+}
+function finishTyping() {
+  if (!typingEl) return false;
+  clearInterval(typing); typing = null;
+  typingEl.textContent = typingFull; typingEl = null;
+  return true;
+}
+// En un diálogo: el primer toque completa el texto; el siguiente (en cualquier parte de la caja) avanza
+function advanceStory() {
+  if (!modal || !modal.portrait) return false;
+  if (!finishTyping()) { const b = modalEl.querySelector('[data-m]:not([disabled])'); if (b) b.click(); }
+  return true;
+}
 modalEl.addEventListener('click', e => {
+  if (modal && modal.portrait && typingEl) { finishTyping(); return; }
   const b = e.target.closest('[data-m]');
+  if (!b && modal && modal.portrait && e.target.closest('.mbox')) { advanceStory(); return; }
   if (!b || b.disabled || !modal) return;
   const fn = modal.buttons[Number(b.dataset.m)].fn;
   modal = null;
@@ -279,7 +310,7 @@ function updateHud() {
   $('hWeather').title = show ? tr(curWeather().n) : '';
   $('hCash').textContent = show ? fmt(S.cash) : '';
   $('hCash').classList.toggle('neg', S.cash < 0);
-  $('hRep').textContent = show ? stars(S.rep) : '';
+  setHTML($('hRep'), show ? stars(S.rep) : '');
   $('hRep').title = tr('Reputación') + ' ' + S.rep.toFixed(2);
   $('hRank').textContent = show ? rankOf(S.totalSales) : '';
   const bP = $('bPause');

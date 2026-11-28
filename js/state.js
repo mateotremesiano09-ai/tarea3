@@ -165,7 +165,7 @@ function save() {
   if (!gameActive) return false;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); return true; } catch (e) {
     // navegador sin almacenamiento (modo privado, disco lleno): avisar una vez en vez de perder la partida en silencio
-    if (!saveWarned) { saveWarned = true; toast(tr('No se pudo guardar en este navegador. Usá Opciones → Exportar para no perder la partida.')); }
+    if (!saveWarned) { saveWarned = true; toast(tr('No se pudo guardar en este navegador. Usá Opciones › Exportar para no perder la partida.')); }
     return false;
   }
 }

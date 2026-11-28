@@ -114,6 +114,7 @@ $('hintSkip').onclick = () => { CFG.tutorial = false; saveCfg(); closeHint(); to
 
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
+  if ((e.code === 'Space' || e.code === 'Enter') && modal && modal.portrait) { e.preventDefault(); advanceStory(); return; }
   if (e.code === 'Space') { e.preventDefault(); togglePause(); }
   else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') document.querySelector(`.spd[data-spd="${e.code.slice(-1)}"]`).click();
   else if (e.code === 'KeyT') { ac(); useTurbo(); }
@@ -137,6 +138,10 @@ const wantLang = qLang || CFG.lang || (/^es/i.test(navigator.language || 'es') ?
 LANG = wantLang === 'es' || LANGS[wantLang] ? wantLang : 'es';
 document.documentElement.lang = LANG;
 applyStaticTexts();
+// Sensación de juego: clic con sonidito en todos los botones y sin el menú del navegador con el botón derecho
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) SFX.ui(); }, true);
+document.addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.preventDefault(); });
+document.addEventListener('fullscreenchange', () => { if (phase === 'options' || overlay === 'options') renderPanel(); });
 goTitle();
 // Ícono de la pestaña: la pizza pixel del juego (en vez de un emoji)
 (() => {

@@ -126,7 +126,7 @@ const SCENES = [
       lang = sc.lang;
     }
     await page.evaluate(sc.setup);
-    await page.waitForTimeout(sc.wait || 250);
+    await page.waitForTimeout(sc.wait || 800);   // que termine el fundido de la transición
     // foto limpia: sin avisos flotantes (los diálogos de la escena de Don Pepino se dejan a propósito)
     await page.evaluate(keep => {
       toastBox.innerHTML = ''; confettiT0 = -1e9; if (R) R.cardT0 = -1e9;   // sin cartel de "Día N" ni confeti

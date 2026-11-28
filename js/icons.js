@@ -6,7 +6,7 @@
    ========================================================= */
 const ICON_PAL = {
   w: '#fbefd5', y: '#f7c548', o: '#ff9f43', r: '#e74c3c', b: '#74b9ff', c: '#dfe6e9',
-  g: '#c8b6c6', n: '#8d6e63', l: '#d7a86e', s: '#2ecc71', S: '#1e8449',
+  g: '#c8b6c6', n: '#8d6e63', l: '#d7a86e', s: '#2ecc71', S: '#1e8449', d: '#5c4a5e', k: '#120a16', m: '#a0522d',
 };
 const ICON_SRC = {
   pause: ['.........', '..ww.ww..', '..ww.ww..', '..ww.ww..', '..ww.ww..', '..ww.ww..', '..ww.ww..', '..ww.ww..', '.........'],
@@ -24,6 +24,15 @@ const ICON_SRC = {
   frio:  ['....b....', '.b..b..b.', '..b.b.b..', '...bbb...', 'bbbbbbbbb', '...bbb...', '..b.b.b..', '.b..b..b.', '....b....'],
   box:   ['.........', '.ggggggg.', '.g.....g.', '.g.....g.', '.g.....g.', '.g.....g.', '.g.....g.', '.ggggggg.', '.........'],
   done:  ['.........', '.SSSSSSS.', '.SSSSSwS.', '.SSSSwwS.', '.SwSwwSS.', '.SwwwSSS.', '.SSwSSSS.', '.SSSSSSS.', '.........'],
+  star:  ['....y....', '....y....', '...yyy...', 'yyyyyyyyy', '.yyyyyyy.', '..yyyyy..', '..yy.yy..', '.yy...yy.', '.y.....y.'],
+  star0: ['....d....', '....d....', '...ddd...', 'ddddddddd', '.ddddddd.', '..ddddd..', '..dd.dd..', '.dd...dd.', '.d.....d.'],
+  pizza: ['..lllll..', '.lyyyyyl.', 'lyyryyryl', 'lyyyyyyyl', 'lyryyyyyl', 'lyyyyryyl', 'lyyyyyyyl', '.lyyyyyl.', '..lllll..'],
+  house: ['....r....', '...rrr...', '..rrrrr..', '.rrrrrrr.', 'rrrrrrrrr', '.lllllll.', '.lcl.lcl.', '.lll.lll.', '.lll.lll.'],
+  chef:  ['..wwwww..', '.wwwwwww.', 'wwwwwwwww', 'wwwwwwwww', '.wwwwwww.', '..wwwww..', '..wwwww..', '..ggggg..', '.........'],
+  mega:  ['.......r.', '.....rrr.', 'ww.rrrrr.', 'wwrrrrrr.', 'wwrrrrrr.', 'ww.rrrrr.', '.....rrr.', '.......r.', '.........'],
+  coin:  ['..ooooo..', '.oyyyyyo.', 'oyywyyyyo', 'oyyyyyyyo', 'oyyyyyyyo', 'oyyyyyyyo', 'oyyyyyyyo', '.oyyyyyo.', '..ooooo..'],
+  chart: ['.........', '.......s.', '.......s.', '....b..s.', '....b..s.', '.r..b..s.', '.r..b..s.', '.r..b..s.', 'ggggggggg'],
+  trophy: ['yyyyyyyyy', 'y.yyyyy.y', 'y.yyyyy.y', '.yyyyyyy.', '..yyyyy..', '...yyy...', '....y....', '..yyyyy..', '..ooooo..'],
   lock:  ['...ggg...', '..g...g..', '..g...g..', '.ggggggg.', '.glllllg.', '.gll.llg.', '.glllllg.', '.ggggggg.', '.........'],
 };
 (function buildIcons() {
@@ -40,4 +49,23 @@ const ICON_SRC = {
   st.textContent = css;
   document.head.appendChild(st);
 })();
+// Cursores pixel: flecha y mano (12x12, al doble de tamaño)
+const CURSORS = {
+  arrow: ['k...........', 'kk..........', 'kwk.........', 'kwwk........', 'kwwwk.......', 'kwwwwk......', 'kwwwwwk.....', 'kwwwwwwk....', 'kwwwwkkk....', 'kwkwwk......', 'kk.kwwk.....', '....kk......'],
+  hand:  ['...kk.......', '..kwwk......', '..kwwk......', '..kwwkkkk...', '..kwwkwwkkk.', 'kkkwwkwwkwwk', 'kwkwwwwwwwwk', 'kwwwwwwwwwwk', '.kwwwwwwwwwk', '..kwwwwwwwk.', '...kwwwwwk..', '....kkkkk...'],
+};
+(function buildCursors() {
+  for (const [name, rows] of Object.entries(CURSORS)) {
+    const c = document.createElement('canvas'), sc = 2;
+    c.width = rows[0].length * sc; c.height = rows.length * sc;
+    const g = c.getContext('2d');
+    rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ICON_PAL[ch]) { g.fillStyle = ICON_PAL[ch]; g.fillRect(x * sc, y * sc, sc, sc); } }));
+    const hot = name === 'hand' ? '7 1' : '1 1';
+    document.documentElement.style.setProperty('--cur-' + name, `url(${c.toDataURL()}) ${hot}`);
+  }
+})();
 const ic = (name, title = '') => `<i class="ic ic-${name}"${title ? ` title="${esc(title)}"` : ''} aria-hidden="true"></i>`;
+// Estrellas de reputación como íconos (la fuente pixel no tiene ★)
+const starIcons = (n, of = 5) => `<span class="stars">${ic('star').repeat(n)}${ic('star0').repeat(of - n)}</span>`;
+// Barrita de nivel (reemplaza a ▮▯)
+const meter = (n, of) => `<span class="meter">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(of - n)}</span>`;

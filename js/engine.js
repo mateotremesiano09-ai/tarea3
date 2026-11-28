@@ -128,6 +128,8 @@ function hiss(d, vol, when = 0, freq = 5000, type = 'highpass') {
   if (AC && !CFG.muted && !ATTRACT) noise(AC.currentTime + when, d, vol, busSfx, freq, type);
 }
 const SFX = {
+  ui: () => beep(1180, 0.025, 'square', 0.012),
+  type: () => beep(820 + Math.random() * 160, 0.018, 'square', 0.008),
   coin: () => { hiss(0.03, 0.04, 0, 8000); beep(1568, 0.06, 'square', 0.035); beep(2093, 0.16, 'square', 0.035, 0.06); },
   bell: () => { beep(1319, 0.35, 'triangle', 0.03); beep(1760, 0.45, 'triangle', 0.025, 0.12); },
   angry: () => beep(180, 0.25, 'sawtooth', 0.035, 0, 0.7),

@@ -41,7 +41,9 @@ Tycoon de pizzería de barrio en pixel art. Arrancás con un terreno vacío en M
 - **Economía:** precios por receta, mercado diario, servicios e impuestos, sueldos, préstamos, sucursales y la pizzería rival.
 - **Progresión:** 6 rangos, 19 logros y estadísticas con gráfico.
 - **Ambiente:** atardecer cálido y noche con luces de verdad (lámparas colgantes, velas en las mesas, faroles, neón y la cocina iluminada); riel de comandas en la cocina que muestra cuántos pedidos esperan; estantes donde todavía no hay hornos.
-- **Interfaz:** sin emojis; íconos pixel art propios dibujados por el juego (`js/icons.js`).
+- **Interfaz de juego:** todo en fuente pixel (Pixelify Sans, licencia SIL OFL 1.1 en `fonts/OFL.txt`, incrustada en `fonts.css` para que ande abriendo el archivo directo), un solo marco de pantalla para HUD, escenario y barra de abajo, botones con bisel, ventanas y casilleros con borde pixel, pestañas con íconos, barras de scroll pixel, cursores pixel, sonido en cada botón y sin el menú del clic derecho del navegador. Sin emojis: los íconos los dibuja el propio juego (`js/icons.js`).
+- **Diálogos:** los personajes de la campaña hablan en una caja tipo RPG abajo de la pantalla, con retrato y el texto que se escribe solo (un toque lo completa; otro, o Espacio/Enter, avanza).
+- **Pantalla completa:** en Opciones (en la versión de escritorio también F11).
 - **Idiomas:** español e inglés (detecta el del navegador; se cambia en el título u Opciones).
 - **Guardado:** automático (cada mañana y cada pocos segundos durante el día). Exportar/importar en Opciones. Las partidas viejas se migran solas (las de antes del terreno se cargan como ya construidas).
 
@@ -80,7 +82,8 @@ Copiá `js/lang-en.js`, `js/lang-en-2.js` y `js/lang-en-3.js`, cambiá `LANGS.en
 ## Estructura
 ```
 index.html          estructura, HUD y carga de scripts
-style.css           estilos (responsive, celular vertical y acostado)
+style.css           estilos de la interfaz de juego (responsive, celular vertical y acostado)
+fonts.css           fuente pixel incrustada (licencia en fonts/OFL.txt)
 js/data.js          constantes: recetas, ingredientes, clientes, muebles, clima, noticias, logros
 js/engine.js        utilidades, traducción tr(), fuente pixel, configuración, sonido y música
 js/icons.js         íconos pixel art de la interfaz (se dibujan al cargar, sin archivos de imagen)
