@@ -29,9 +29,10 @@ const classicRecipe = (id, price) => ({ id, n: PZ[id].n, ing: { ...PZ[id].ing },
 
 function newGame() {
   const s = {
-    v: SAVE_VERSION, mode: 'free', chapter: -1, day: 1, cash: 300, rep: 2.5,
-    ovens: 1, wood: false, trained: false, decor: 0, fridge: 0, area: 0,
-    layout: [{ t: 'mesa', c: 0, r: 8 }, { t: 'mesa', c: 4, r: 8 }],
+    v: SAVE_VERSION, mode: 'free', chapter: -1, day: 1, cash: START_BUDGET, rep: 2.5,
+    built: { local: false, mostrador: false },   // terreno vacío: horno, heladera y mesas también se compran
+    ovens: 0, wood: false, trained: false, decor: 0, fridge: -1, area: 0,
+    layout: [],
     delivery: false, motos: 0, waiters: 0, branches: 0,
     staff: [{ name: 'Vos', owner: true, speed: 1, stamina: 1, wage: 0, made: 0 }],
     candidates: [],
@@ -44,7 +45,6 @@ function newGame() {
     history: [], ach: {}, hints: {}, regulars: {}, flags: {}, yday: { sold: {}, rej: {} }, bestDay: 0, chapterDone: null, chapterStars: 0, dayRun: null,
   };
   for (const k in ING) s.stock[k] = [];
-  for (const k of ['masa', 'salsa', 'queso']) s.stock[k] = [{ q: 30, age: 0 }];
   return s;
 }
 
@@ -61,9 +61,12 @@ function normalize(d) {
   for (const k of ['wood', 'trained', 'delivery', 'won', 'wasInRed']) s[k] = !!d[k];
   s.day = Math.max(1, Math.floor(s.day));
   s.rep = clamp(s.rep, 0, 5);
-  s.ovens = int(d.ovens, 1, 1, 4);
+  // Partidas de antes del terreno (v1-v3): ya tenían el local, el mostrador, un horno y la heladera
+  const legacy = !d.built || typeof d.built !== 'object';
+  s.built = { local: legacy || !!d.built.local, mostrador: legacy || !!d.built.mostrador };
+  s.ovens = int(d.ovens, legacy ? 1 : 0, legacy ? 1 : 0, 4);
   s.decor = int(d.decor, 0, 0, 3);
-  s.fridge = int(d.fridge, 0, 0, 2);
+  s.fridge = int(d.fridge, legacy ? 0 : -1, legacy ? 0 : -1, 2);
   s.motos = s.delivery ? int(d.motos, 1, 1, MAX_MOTOS) : 0;
   s.waiters = int(d.waiters, 0, 0, MAX_WAITERS);
   s.branches = int(d.branches, 0, 0, MAX_BRANCHES);
@@ -268,9 +271,9 @@ function rollMorning(fresh = false) {
 // ---------- Insumos (lotes con vencimiento, FIFO) ----------
 const stockQty = k => S.stock[k].reduce((a, l) => a + l.q, 0);
 const totalStock = () => Object.keys(ING).reduce((a, k) => a + stockQty(k), 0);
-const capacity = () => FRIDGE[S.fridge].cap;
+const capacity = () => (S.fridge < 0 ? 0 : FRIDGE[S.fridge].cap);
 const spaceLeft = () => Math.max(0, capacity() - totalStock());
-const shelfLife = k => ING[k].life + FRIDGE[S.fridge].life;
+const shelfLife = k => ING[k].life + (S.fridge < 0 ? 0 : FRIDGE[S.fridge].life);
 function daysLeft(k) {   // días que le quedan al lote más viejo (null si no hay)
   if (!S.stock[k].length) return null;
   return shelfLife(k) - Math.max(...S.stock[k].map(l => l.age));
@@ -312,7 +315,20 @@ const maxPizzas = id => Math.min(...Object.entries(getRecipe(id).ing).map(([k, q
 
 // ---------- Economía ----------
 const packPrice = (k, mult = 1) => Math.max(1, Math.round(ING[k].p * 10 * S.market[k] * mult));
-const rentCost = () => 30 + 15 * (S.ovens - 1) + 5 * Math.max(0, tablesCount() - 2) + AREA[S.area].rent + 15 * S.decor + 10 * S.fridge;
+// Servicios e impuestos por día (el terreno solo paga impuestos; el local, luz, gas y agua)
+const rentCost = () => (S.built.local ? 30 : 10) + 15 * Math.max(0, S.ovens - 1) + 5 * Math.max(0, tablesCount() - 2) + AREA[S.area].rent + 15 * S.decor + 10 * Math.max(0, S.fridge);
+// Lo mínimo para abrir y cuánto cuesta lo que falta
+function missingToOpen() {
+  const m = [];
+  if (!S.built.local) m.push('local');
+  if (!S.built.mostrador) m.push('mostrador');
+  if (S.ovens < 1) m.push('horno');
+  if (S.fridge < 0) m.push('heladera');
+  return m;
+}
+const MISSING_TXT = { local: 'la obra del local', mostrador: 'el mostrador', horno: 'un horno', heladera: 'una heladera' };
+const MISSING_COST = { local: () => BUILD.local.cost, mostrador: () => BUILD.mostrador.cost, horno: () => OVEN_COST[0], heladera: () => FRIDGE[0].cost };
+const missingCost = () => missingToOpen().reduce((a, k) => a + MISSING_COST[k](), 0);
 const wagesTotal = () => S.staff.reduce((a, c) => a + c.wage, 0) + S.waiters * WAITER_WAGE + S.motos * MOTO_WAGE;
 const branchIncome = () => S.branches * Math.round(80 + 50 * S.rep);
 const fixedCosts = () => rentCost() + wagesTotal() + (S.loan ? S.loan.pay : 0);

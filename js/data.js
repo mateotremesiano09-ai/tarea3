@@ -10,7 +10,7 @@ const OPEN_H = 11, HOURS = 12;
 const HOUR_LEN = DAY_LEN / HOURS;       // 10 s de juego por hora
 const SAVE_KEY = 'pizzeriaPixel_v1';    // misma clave que la v1: las partidas viejas se migran
 const CFG_KEY = 'pizzeriaPixel_cfg';
-const SAVE_VERSION = 3;
+const SAVE_VERSION = 4;   // v4: la partida arranca en un terreno vacío
 const GOAL_CASH = 5000, GOAL_REP = 4;
 
 // Versión demo: capítulos 1-2 de la campaña y 7 días de modo libre.
@@ -26,14 +26,20 @@ const MAX_COOKS = 4, MAX_WAITERS = 2, MAX_MOTOS = 2, MAX_BRANCHES = 3;
 const MENU_MAX = 6, MAX_TOPS = 3;       // recetas en el menú · ingredientes extra por receta propia
 const WAITER_WAGE = 25, MOTO_WAGE = 25;
 
-const OVEN_COST = [0, 250, 500, 900];
+// La partida arranca con un terreno vacío y un presupuesto: primero hay que construir lo básico
+const START_BUDGET = 2300;
+const BUILD = {
+  local: { n: 'Obra del local', cost: 900, d: 'Paredes, piso, luz, gas y baño. Sin la obra no se puede instalar nada.' },
+  mostrador: { n: 'Mostrador y caja', cost: 250, d: 'Donde la gente hace el pedido y paga.' },
+};
+const OVEN_COST = [300, 250, 500, 900];   // el primero es el horno eléctrico básico
 const DECOR = [
   { n: 'Plantas en la vidriera', cost: 150 },
   { n: 'Guirnalda de luces', cost: 400 },
   { n: 'Cartel de neón y cuadros', cost: 900 },
 ];
 const FRIDGE = [
-  { n: 'Heladera chica', cap: 180, life: 0 },
+  { n: 'Heladera chica', cap: 180, life: 0, cost: 150 },
   { n: 'Heladera grande', cap: 320, life: 0, cost: 250 },
   { n: 'Cámara de frío', cap: 500, life: 2, cost: 700 },
 ];
@@ -49,8 +55,8 @@ const TILE = 9, GY0 = 62;               // la grilla arranca donde arranca el pi
 const GC = 17, GR0 = 7, GR1 = 12;       // columnas 0..16 · fila 7 = pasillo · filas 8..12 = muebles
 const AREA = [
   { cols: 9, cost: 0, rent: 0 },
-  { cols: 13, cost: 600, rent: 20, n: 'Comprar el local de al lado' },
-  { cols: 17, cost: 1200, rent: 40, n: 'Tirar la pared del fondo' },
+  { cols: 13, cost: 600, rent: 20, n: 'Ampliar el salón' },
+  { cols: 17, cost: 1200, rent: 40, n: 'Ampliar el salón hasta el fondo' },
 ];
 const ITEMS = {
   mesa:    { n: 'Mesa (2 sillas)', w: 4, h: 2, cost: 120, amb: 0 },
@@ -180,7 +186,7 @@ const ACH = [
 
 // Tutorial contextual: cada pista aparece una sola vez por partida
 const HINTS = {
-  welcome:  '¡Bienvenido! Esto es la mañana: acá preparás el día. Revisá las pestañas y cuando estés listo tocá "¡Abrir la pizzería!".',
+  welcome:  'Este es tu terreno. Con el presupuesto hacé la obra del local e instalá mostrador, horno y heladera (pestaña Hoy o Local). Después comprá insumos y abrí la pizzería.',
   insumos:  'Los insumos se vencen y la heladera tiene lugar limitado. Comprá lo que vas a usar: mirá cuántos días dura cada cosa.',
   recetas:  'Podés inventar tus propias pizzas. Cada tipo de cliente tiene sus gustos: la tira de colores muestra a quién le gusta cada receta.',
   editor:   'Este es tu salón: elegí un mueble abajo y tocá el piso para ubicarlo. Las sillas tienen que quedar con lugar para llegar.',

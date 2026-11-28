@@ -49,6 +49,7 @@ function canvasPos(e) {
   };
 }
 cv.addEventListener('pointerdown', e => {
+  if (overlay === 'peek') { endPeek(); return; }
   ac();
   const p = canvasPos(e);
   if (overlay === 'edit') { ED.hover = tileAt(p.x, p.y); if (!modal) editorClick(p.x, p.y); return; }
@@ -118,6 +119,7 @@ document.addEventListener('keydown', e => {
   else if (e.code === 'KeyT') { ac(); useTurbo(); }
   else if (e.code === 'Escape') {
     if (hintOpen) closeHint();
+    else if (overlay === 'peek') endPeek();
     else if (overlay === 'edit') { if (ED.held) { cancelHeld(); renderEditBar(); } else closeEditor(); }
     else if (overlay === 'urgent') act('urgentClose');
     else if (overlay === 'options' || phase === 'options') act('optBack');

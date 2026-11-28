@@ -156,6 +156,8 @@ function goMorning() {
   if (!talking) hint('welcome');
 }
 function openShop() {
+  const miss = missingToOpen();
+  if (miss.length) { toast(tr('Para abrir falta: {l}.', { l: miss.map(k => tr(MISSING_TXT[k])).join(', ') })); SFX.bad(); return; }
   const mk = MARKETING[S.marketing];
   if (mk.cost > 0 && mk.cost > S.cash) { toast(tr('No te alcanza para la publicidad elegida: elegí otra en Publicidad.')); SFX.bad(); return; }
   S.cash -= mk.cost;

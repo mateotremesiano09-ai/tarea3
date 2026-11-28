@@ -198,10 +198,10 @@ function draw() {
   const day = phase === 'day';
   const h = day ? Math.min(OPEN_H + HOURS, hourNow()) : 11;
   drawBackground(h);
-  drawPassersby(h);
+  if (S.built.local) drawPassersby(h);
   drawFridge();
   R.ovens.forEach(drawOven);
-  R.cooks.forEach(drawCook);
+  if (S.built.local) R.cooks.forEach(drawCook);   // en el terreno todavía no hay cocina
   drawCounter();
   const ents = [];
   R.tables.forEach((tb, ti) => ents.push({ y: tb.py + 1, d: () => drawTable(ti) }));

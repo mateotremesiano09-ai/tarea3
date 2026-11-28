@@ -33,14 +33,14 @@ const REGULARS = {
 
 const CHAPTERS = [
   {
-    id: 'cordon', n: 'El local de la abuela', barrio: 'Cordón', days: 7, stars: [5, 6],
+    id: 'cordon', n: 'El terreno de la abuela', barrio: 'Cordón', days: 7, stars: [5, 6],
     goals: [{ k: 'sold', v: 80 }, { k: 'cash', v: 700 }],
     mix: { estudiante: 1.5, jubilado: 1.5, familia: 1.2 }, regulars: ['rosa'],
     intro: [
-      L2('rosa', '¡Llegaste! Soy Rosa, la vecina. Tu abuela tuvo esta pizzería cuarenta años... y te la dejó a vos.'),
-      L2('rosa', 'El horno es viejo pero anda. Hacé buenas pizzas, atendé rápido y el barrio va a volver.'),
-      L2('vos', 'Voy a hacer que la Pizzería Pixel vuelva a ser la mejor del barrio.'),
-      L2('rosa', 'Así me gusta. Y ojo con Don Pepino, el de la cadena de pizzerías: hace años que quiere este local.'),
+      L2('rosa', '¡Llegaste! Soy Rosa, la vecina. En este terreno tu abuela tuvo su pizzería cuarenta años. Ya no queda nada en pie... pero el terreno es tuyo.'),
+      L2('rosa', 'También te dejó unos ahorros: alcanzan para levantar el local, un horno y lo básico. Hacé buenas pizzas y el barrio va a volver.'),
+      L2('vos', 'Voy a levantar la Pizzería Pixel desde cero y hacerla la mejor del barrio.'),
+      L2('rosa', 'Así me gusta. Y ojo con Don Pepino, el de la cadena de pizzerías: hace años que quiere este terreno.'),
     ],
     outro: [
       L2('rosa', '¡Tu abuela estaría orgullosa! Todo el barrio habla de tus pizzas.'),
@@ -49,21 +49,21 @@ const CHAPTERS = [
   },
   {
     id: 'centro', n: 'Mediodía en el Centro', barrio: 'Centro', days: 10, stars: [7, 9],
-    goals: [{ k: 'day', v: 40 }, { k: 'cash', v: 1500 }],
+    goals: [{ k: 'day', v: 40 }, { k: 'cash', v: 1800 }],
     mix: { oficinista: 3 }, mods: { will: 1.1 }, regulars: ['tano'],
-    start: { cash: 600, learn: ['fuga'], cooks: 1, stock: { cebolla: 20 } },
+    start: { cash: 2600, learn: ['fuga'], cooks: 1 },
     intro: [
       L2('tano', '¡Bienvenido al Centro! Al mediodía los oficinistas comen rápido y pagan bien. Si los hacés esperar, se van.'),
-      L2('vos', 'Un local nuevo en pleno Centro... ¡a meterle!'),
+      L2('vos', 'Un terreno en pleno Centro y todo por construir... ¡a meterle!'),
     ],
     beats: [{ day: 5, id: 'pepinoCentro', lines: [L2('pepino', 'Abrí una sucursal a dos cuadras. Que gane el mejor... o sea, yo.')], rival: 2.6 }],
     outro: [L2('tano', '¡Les ganaste a todos en el Centro! Hasta mis compañeros de la oficina piden acá.')],
   },
   {
     id: 'pocitos', n: 'Verano en la rambla', barrio: 'Pocitos', days: 12, stars: [9, 11],
-    goals: [{ k: 'amb', v: 8 }, { k: 'cash', v: 2500 }],
+    goals: [{ k: 'amb', v: 8 }, { k: 'cash', v: 3000 }],
     mix: { turista: 3, familia: 1.5 }, mods: { flow: 1.1 }, regulars: ['jenny'],
-    start: { cash: 1000, learn: ['fuga', 'pepe'], fridge: 1, ovens: 2, cooks: 1, area: 1, tables: 4, rival: 2.8, stock: { pepperoni: 20, cebolla: 20 } },
+    start: { cash: 4300, learn: ['fuga', 'pepe'], cooks: 1, rival: 2.8 },
     intro: [
       L2('jenny', 'Hello! Soy Jenny, vengo en el crucero todos los veranos. ¡Me encantan la rambla y las pizzas con palmitos!'),
       L2('vos', 'Turistas y familias de playa... El salón tiene que estar lindo: hay que poner ambiente.'),
@@ -75,7 +75,7 @@ const CHAPTERS = [
     id: 'estadio', n: 'Noche de clásico', barrio: 'La Blanqueada', days: 12, stars: [9, 11],
     goals: [{ k: 'sold', v: 400 }, { k: 'rep', v: 3.4 }],
     mix: { hincha: 3, estudiante: 1.3 }, news: { partido: 4 }, regulars: ['cacho'],
-    start: { cash: 1200, learn: ['pepe'], fridge: 1, ovens: 2, cooks: 1, delivery: true, rival: 3.0, stock: { pepperoni: 30 } },
+    start: { cash: 4300, learn: ['pepe'], cooks: 1, rival: 3.0 },
     intro: [
       L2('cacho', '¡Ehhh, maestro! Soy Cacho. Acá cuando juega la celeste el barrio explota. Panceta, eso queremos.'),
       L2('vos', 'Días de partido = mucha gente de golpe. Va a haber que tener la cocina a full.'),
@@ -84,9 +84,9 @@ const CHAPTERS = [
   },
   {
     id: 'ciudadvieja', n: 'La guerra de las pizzas', barrio: 'Ciudad Vieja', days: 15, stars: [11, 13],
-    goals: [{ k: 'rival' }, { k: 'cash', v: 4000 }],
+    goals: [{ k: 'rival' }, { k: 'cash', v: 5000 }],
     mix: { turista: 2, oficinista: 1.5 }, regulars: ['profe', 'rosa'],
-    start: { cash: 2000, learn: ['fuga', 'pepe', 'jym'], fridge: 1, ovens: 2, cooks: 2, area: 1, tables: 4, decor: 1, rival: 3.4, stock: { jamon: 20, morron: 20, pepperoni: 20, cebolla: 20 } },
+    start: { cash: 5600, learn: ['fuga', 'pepe', 'jym'], cooks: 2, rival: 3.4 },
     intro: [
       L2('pepino', 'Así que te atreviste a venir a la Ciudad Vieja. Acá está mi pizzería principal, pibe.'),
       L2('rosa', 'No le hagas caso. Hacé lo que sabés: buenas pizzas, buen trato y precios justos.'),
@@ -117,13 +117,8 @@ function campaignNewsW(id) { const ch = curChapter(); return (ch && ch.news && c
 function chapterSetup(s, idx) {
   const ch = CHAPTERS[idx], st = ch.start || {};
   s.mode = 'campaign'; s.chapter = idx;
+  // todos los barrios arrancan en un terreno vacío: el presupuesto (cash) es lo único que cambia de lo físico
   if (st.cash) s.cash = st.cash;
-  if (st.ovens) s.ovens = st.ovens;
-  if (st.decor) s.decor = st.decor;
-  if (st.fridge) s.fridge = st.fridge;
-  if (st.area) s.area = st.area;
-  if (st.tables) s.layout = DEFAULT_TABLES.slice(0, st.tables).map(([c, r]) => ({ t: 'mesa', c, r }));
-  if (st.delivery) { s.delivery = true; s.motos = 1; }
   if (st.rival) s.rival = { name: 'Don Pepino', rep: st.rival };
   for (let i = 0; i < (st.cooks || 0); i++) s.staff.push(makeCook(s.staff.map(c => c.name)));
   for (const id of st.learn || []) {
@@ -131,7 +126,6 @@ function chapterSetup(s, idx) {
     if (s.menu.length < MENU_MAX) s.menu.push(classicRecipe(id));
     Object.keys(PZ[id].ing).forEach(k => { if (!s.ings.includes(k)) s.ings.push(k); });
   }
-  for (const [k, q] of Object.entries(st.stock || {})) s.stock[k] = [{ q, age: 0 }];
 }
 
 // ---------- Diálogos con retrato ----------
@@ -194,9 +188,12 @@ function friendsLine() {
 }
 // Primeros pasos del capítulo 1: tareas de Doña Rosa ($15 cada una)
 const QUESTS = [
-  ['menu', 'Revisá el menú y los gustos de cada tipo de cliente (Menú)'],
+  ['local', 'Hacé la obra del local (Hoy)'],
+  ['basics', 'Instalá mostrador, horno y heladera'],
   ['buy', 'Comprá algún insumo (Insumos)'],
   ['open', 'Abrí la pizzería'],
+  ['menu', 'Revisá el menú y los gustos de cada tipo de cliente (Menú)'],
+  ['mesa', 'Poné una mesa en el salón (Local → Editar salón)'],
   ['faina', 'Regalale fainá a un cliente impaciente (tocalo)'],
   ['clean', 'Limpiá una mesa sucia (tocala)'],
   ['fuga', 'Aprendé la fugazzeta para Doña Rosa (Menú)'],
@@ -205,6 +202,7 @@ const QUESTS = [
 function questDone(id) {
   if (!S || !gameActive || S.mode !== 'campaign' || S.chapter !== 0 || S.flags['q_' + id]) return;
   if (!QUESTS.some(q => q[0] === id)) return;
+  if (id === 'basics' && missingToOpen().length) return;   // recién cuando están los tres
   S.flags['q_' + id] = true;
   S.cash += 15;
   if (phase === 'day' && R) floatText(150, 40, '+$15', '#2ecc71');

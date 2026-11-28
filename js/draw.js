@@ -10,25 +10,73 @@ function skyColor(h) {
   return ['#141a33', '#1e2a4a'];
 }
 
-// Parte del salón que todavía no alquilaste: obra sin terminar, cinta de peligro, cajas y cartel con el precio
+// Pasto con matas (terreno sin construir)
+function drawGrass(x0, y0, w, h) {
+  r(x0, y0, w, h, '#7cb342');
+  for (let y = y0 + 2; y < y0 + h; y += 6)
+    for (let x = x0 + ((y % 12) ? 0 : 3); x < x0 + w; x += 9) {
+      const n = (x * 13 + y * 7) % 17;
+      if (n < 4) r(x, y, 2, 1, '#689f38'); else if (n === 5) r(x + 1, y, 1, 2, '#8bc34a');
+    }
+}
+// Pila de ladrillos de obra
+function drawBricks(x, y) {
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) r(x + j * 10 + i * 5, y - i * 5, 9, 4, (i + j) % 2 ? '#c0392b' : '#a93226');
+}
+// Marca punteada donde va algo que todavía falta instalar
+function drawSlot(x, y, w, h, label) {
+  for (let i = 0; i < w; i += 4) { r(x + i, y, 2, 1, '#f7c548'); r(x + i, y + h - 1, 2, 1, '#f7c548'); }
+  for (let i = 0; i < h; i += 4) { r(x, y + i, 1, 2, '#f7c548'); r(x + w - 1, y + i, 1, 2, '#f7c548'); }
+  if (!label) return;
+  const lx = x + Math.round((w - textW(label)) / 2), ly = y + Math.round(h / 2) - 2;
+  r(lx - 2, ly - 2, textW(label) + 4, 9, '#2d3436');
+  ptext(label, lx, ly, '#f7c548', null);
+}
+// Terreno vacío (antes de la obra): cielo, casas vecinas, cerco, pasto, materiales y el cartel de la futura pizzería
+function drawLot(h) {
+  const [s1, s2] = skyColor(h), night = h >= 20.5, t = performance.now();
+  r(0, 0, W, 34, s1); r(0, 34, W, 28, s2);
+  if (night) for (const [x, y] of [[30, 8], [96, 14], [142, 5], [200, 12], [232, 4], [300, 16]]) r(x, y, 1, 1, '#fff');
+  for (let i = 0; i < 3; i++) {   // nubes que pasan
+    const x = Math.round((t / (700 + i * 300) + i * 120) % 380) - 40, y = 7 + i * 7, c = night ? '#3d4466' : '#ffffff';
+    r(x, y, 22, 4, c); r(x + 5, y - 3, 11, 3, c);
+  }
+  // edificios lejos y casas vecinas
+  r(80, 26, 30, 36, '#9aa5b1'); r(112, 34, 22, 28, '#8a96a3'); r(186, 22, 26, 40, '#9aa5b1'); r(214, 30, 30, 32, '#8a96a3');
+  for (let y = 30; y < 58; y += 8) for (const x of [84, 92, 100, 190, 198, 206, 218, 230]) r(x, y, 3, 4, night ? '#ffe08a' : '#c7d3dd');
+  r(0, 18, 70, 44, '#c9b79c'); r(0, 18, 70, 2, '#a89880');
+  for (const wx of [8, 30, 52]) { r(wx, 28, 12, 14, '#5d4037'); r(wx + 1, 29, 10, 12, night ? '#ffd166' : '#7ec8e3'); r(wx + 6, 29, 1, 12, '#5d4037'); }
+  r(250, 10, 70, 52, '#a0522d');
+  for (let y = 10; y < 62; y += 5) r(250, y, 70, 1, '#8b4513');
+  for (const wx of [258, 284, 304]) { r(wx, 20, 10, 12, '#3e2723'); r(wx + 1, 21, 8, 10, night ? '#ffd166' : '#9fd3ea'); }
+  // cerco de madera al fondo
+  r(0, 50, W, 12, '#8d6e63');
+  for (let x = 0; x < W; x += 8) { r(x, 48, 6, 14, '#a1887f'); r(x, 48, 6, 1, '#bcaaa4'); }
+  r(0, 54, W, 2, '#6d4c41');
+  // pasto, el camino desde la vereda y los materiales de obra
+  drawGrass(0, 62, W, H - 62);
+  r(0, 102, 70, 18, '#a1887f');
+  for (let x = 0; x < 70; x += 7) r(x + 2, 106 + (x % 3) * 3, 3, 1, '#8d6e63');
+  drawBricks(254, 168);
+  r(36, 168, 36, 12, '#e0c98a'); r(42, 163, 24, 5, '#e0c98a'); r(48, 159, 12, 4, '#ead7a2');
+  // cartel de la futura pizzería
+  r(128, 112, 2, 26, '#5d4037'); r(190, 112, 2, 26, '#5d4037');
+  r(116, 90, 88, 26, '#3e2723'); r(118, 92, 84, 22, '#fdfefe');
+  const l1 = tr('PROXIMAMENTE'), l2 = 'PIZZERIA PIXEL';
+  ptext(l1, 160 - Math.round(textW(l1) / 2), 96, '#c0392b', null);
+  ptext(l2, 160 - Math.round(textW(l2) / 2), 105, '#2d3436', null);
+}
+
+// Parte del salón que todavía no se construyó: terreno con cinta de obra y cartel con el precio de la ampliación
 function drawForRent(lc) {
   const x0 = lc * TILE, y0 = GY0 + (GR0 + 1) * TILE, w = (GC - lc) * TILE, h = H - y0;
-  r(x0, y0, w, h, '#9a8f86');                                            // cemento
-  for (let y = y0; y < H; y += 9)
-    for (let x = x0; x < x0 + w; x += 9) {
-      const n = (x * 7 + y * 13) % 11;
-      if (n < 3) r(x + n * 2, y + 3 + n, 3, 1, '#8a7f77');                 // manchas
-      if (n === 5) r(x + 4, y + 6, 1, 1, '#b3a89f');
-    }
-  r(x0 + 6, y0 + 14, 5, 1, '#7d736b'); r(x0 + 10, y0 + 15, 4, 1, '#7d736b'); r(x0 + 13, y0 + 16, 1, 3, '#7d736b');   // rajadura
-  // cajas apiladas en el rincón
-  const box = (bx, by) => { r(bx, by, 8, 7, '#c69c6d'); r(bx, by, 8, 1, '#d9b48a'); r(bx + 3, by, 2, 7, '#e6c79c'); r(bx, by + 6, 8, 1, '#a47d52'); };
-  box(x0 + w - 11, H - 8); box(x0 + w - 20, H - 8); box(x0 + w - 15, H - 15);
+  drawGrass(x0, y0, w, h);
+  drawBricks(x0 + w - 26, H - 6);
   // cinta de peligro en el borde
   for (let y = y0; y < H; y += 4) { r(x0, y, 2, 2, '#f1c40f'); r(x0, y + 2, 2, 2, '#2d3436'); }
   for (let x = x0; x < x0 + w; x += 4) { r(x, y0, 2, 1, '#f1c40f'); r(x + 2, y0, 2, 1, '#2d3436'); }
   // cartel en un caballete
-  const label = tr('ALQUILER'), next = AREA[S.area + 1];
+  const label = tr('AMPLIAR'), next = AREA[S.area + 1];
   const price = next ? fmt(next.cost) : '';
   const bw = Math.max(textW(label), textW(price)) + 6, bx = Math.round(x0 + (w - bw) / 2), by = y0 + 7;
   r(bx + 3, by + 15, 1, 9, '#5d4037'); r(bx + bw - 4, by + 15, 1, 9, '#5d4037');   // patas
@@ -39,6 +87,7 @@ function drawForRent(lc) {
 }
 
 function drawBackground(h) {
+  if (!S.built.local) { drawLot(h); return; }
   // Pared del salón (ladrillo)
   r(0, 0, 150, 62, '#8e4a36');
   for (let y = 0; y < 62; y += 5) {
@@ -115,6 +164,10 @@ function drawBackground(h) {
   const lc = AREA[S.area].cols;
   if (lc < GC) drawForRent(lc);
 
+  if (!S.built.mostrador) drawSlot(150, 86, 170, 14, tr('MOSTRADOR'));
+  if (S.ovens < 1) drawSlot(ovenX(0), 28, 30, 30, tr('HORNO'));
+  if (S.fridge < 0) drawSlot(155, 34, 17, 25, '');
+
   // Puerta de entrada y felpudo
   r(0, 98, 5, 26, '#3e2723'); r(1, 100, 3, 22, '#6d4c41'); r(3, 110, 1, 2, '#f7c548');
   r(5, 108, 6, 16, '#7f5539');
@@ -129,6 +182,7 @@ function drawBackground(h) {
 }
 
 function drawFridge() {
+  if (S.fridge < 0) return;
   if (S.fridge === 0) {
     r(157, 36, 13, 22, '#ecf0f1'); r(157, 36, 13, 1, '#bdc3c7'); r(157, 44, 13, 1, '#bdc3c7');
     r(167, 39, 1, 3, '#7f8c8d'); r(167, 47, 1, 5, '#7f8c8d'); r(158, 57, 11, 1, '#7f8c8d');
@@ -145,6 +199,7 @@ function drawFridge() {
 }
 
 function drawCounter() {
+  if (!S.built.mostrador) return;
   r(150, 86, 170, 3, '#d9a066'); r(150, 89, 170, 11, '#8f563b');
   for (let x = 156; x < 320; x += 20) r(x, 91, 1, 7, '#6e4130');
   r(150, 99, 170, 1, '#5d3a28');

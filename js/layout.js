@@ -138,7 +138,7 @@ function editorClick(x, y) {
   } else if (ITEMS[ED.tool]) {
     const it = editCandidate(ED.tool, tile), p = placeProblem(it);
     if (p) { ED.msg = tr(p); SFX.bad(); }
-    else if (spend(ITEMS[ED.tool].cost)) { S.layout.push(it); SFX.place(); ED.msg = tr('¡Listo! {n} ubicado.', { n: tr(ITEMS[ED.tool].n) }); }
+    else if (spend(ITEMS[ED.tool].cost)) { S.layout.push(it); SFX.place(); ED.msg = tr('¡Listo! {n} ubicado.', { n: tr(ITEMS[ED.tool].n) }); if (it.t === 'mesa') questDone('mesa'); }
   }
   renderEditBar();
 }

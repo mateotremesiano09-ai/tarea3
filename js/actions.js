@@ -5,13 +5,19 @@
 
 let optPrevPaused = false, urgentPrevPaused = false;
 
-function spend(cost) {
+// basic = es parte de lo mínimo para abrir. Mientras falte algo, no se puede gastar la plata que eso necesita
+// (si no, alguien podría quedarse sin presupuesto para el local y trabado sin poder abrir).
+function spend(cost, basic = false) {
   if (S.cash < cost) { SFX.bad(); toast(tr('No te alcanza la plata.')); return false; }
+  if (!basic && gameActive && S.cash - cost < missingCost()) {
+    SFX.bad(); toast(tr('Primero reservá la plata para lo básico: te faltan {p} para poder abrir.', { p: fmt(missingCost()) })); return false;
+  }
   S.cash -= cost;
   SFX.buy();
   return true;
 }
 function buyIng(k, n) {
+  if (S.fridge < 0) { toast(tr('Necesitás una heladera para guardar insumos.')); SFX.bad(); return; }
   if (spaceLeft() < n) { toast(tr('No hay lugar en la heladera.')); SFX.bad(); return; }
   const cost = packPrice(k, overlay === 'urgent' ? 1.5 : 1) * n / 10;
   if (!spend(cost)) return;
@@ -51,6 +57,7 @@ function restockPlan() {
   return { n, cost, buys };
 }
 function restock() {
+  if (S.fridge < 0) { toast(tr('Necesitás una heladera para guardar insumos.')); SFX.bad(); return; }
   const plan = restockPlan();
   if (!plan.n) return;
   plan.buys.forEach(k => { const p = packPrice(k); S.cash -= p; S.bought += p; addStock(k, 10); });
@@ -92,11 +99,30 @@ function wipeGame() {
   toast(tr('Partida borrada.'));
 }
 // Título con el local funcionando de fondo (vitrina: no guarda nada ni suena)
+// Sin la obra del local no se puede instalar nada
+function needLocal() {
+  if (S.built.local) return false;
+  toast(tr('Primero hay que hacer la obra del local.')); SFX.bad();
+  return true;
+}
+// Saca el panel un momento para ver el local (y cómo quedó lo que se construyó)
+let peekT = 0;
+function peek(ms = 1500) {
+  if (phase !== 'morning' || overlay) return;
+  overlay = 'peek'; hidePanel(); flash();
+  clearTimeout(peekT); peekT = setTimeout(endPeek, ms);
+}
+function endPeek() {
+  clearTimeout(peekT);
+  if (overlay !== 'peek') return;
+  overlay = null; renderPanel();
+}
 function goTitle() {
   gameActive = false; overlay = null; paused = false; modal = null;
   renderModal();
   S = newGame();
   rollMorning(true);
+  S.built = { local: true, mostrador: true };   // la vitrina del título muestra una pizzería ya armada
   S.decor = 2; S.wood = true; S.ovens = 2; S.area = 1; S.waiters = 1; S.fridge = 2;
   S.layout = DEFAULT_TABLES.slice(0, 4).map(([c, r]) => ({ t: 'mesa', c, r }));
   for (const t of ['rocola', 'bebidas', 'planta', 'farol']) { const it = autoPlace(t); if (it) S.layout.push(it); }
@@ -185,20 +211,40 @@ function act(a, v) {
     case 'supplier':
       if (ING[v] && !ING[v].base && !S.ings.includes(v) && spend(ING[v].sup)) { S.ings.push(v); toast(tr('Nuevo proveedor: {n}', { n: tr(ING[v].n) })); }
       break;
-    case 'editor': openEditor(); return;
-    case 'oven': if (S.ovens < 4 && spend(OVEN_COST[S.ovens])) { S.ovens++; buildRuntime(); } break;
-    case 'wood': if (!S.wood && spend(WOOD_COST)) { S.wood = true; toast(tr('¡Hornos a leña instalados!')); } break;
+    case 'build':
+      if (BUILD[v] && !S.built[v] && (v === 'local' || !needLocal()) && spend(BUILD[v].cost, true)) {
+        S.built[v] = true; buildRuntime(); SFX.fanfare();
+        toast(tr('{n}: listo.', { n: tr(BUILD[v].n) }));
+        questDone(v === 'local' ? 'local' : 'basics');
+        peek();
+      }
+      break;
+    case 'peek': peek(2500); return;
+    case 'editor': if (needLocal()) break; openEditor(); return;
+    case 'oven':
+      if (!needLocal() && S.ovens < 4 && spend(OVEN_COST[S.ovens], S.ovens === 0)) {
+        S.ovens++; buildRuntime(); questDone('basics');
+        if (S.ovens === 1) peek();
+      }
+      break;
+    case 'wood': if (!needLocal() && !S.wood && spend(WOOD_COST)) { S.wood = true; toast(tr('¡Hornos a leña instalados!')); } break;
     case 'tables': {
+      if (needLocal()) break;
       const it = autoPlace('mesa');
       if (!it) { toast(tr('No entra otra mesa: ampliá el local o reacomodá en el editor.')); SFX.bad(); }
-      else if (spend(ITEMS.mesa.cost)) { S.layout.push(it); buildRuntime(); }
+      else if (spend(ITEMS.mesa.cost)) { S.layout.push(it); buildRuntime(); questDone('mesa'); }
       break;
     }
-    case 'decor': if (S.decor < 3 && spend(DECOR[S.decor].cost)) S.decor++; break;
-    case 'fridge': if (S.fridge < 2 && spend(FRIDGE[S.fridge + 1].cost)) S.fridge++; break;
+    case 'decor': if (!needLocal() && S.decor < 3 && spend(DECOR[S.decor].cost)) S.decor++; break;
+    case 'fridge':
+      if (!needLocal() && S.fridge < 2 && spend(FRIDGE[S.fridge + 1].cost, S.fridge < 0)) {
+        S.fridge++; questDone('basics');
+        if (S.fridge === 0) peek();
+      }
+      break;
     case 'train': if (!S.trained && spend(TRAIN_COST)) S.trained = true; break;
     case 'delivery':
-      if (!S.delivery && spend(DELIVERY_COST)) { S.delivery = true; S.motos = 1; buildRuntime(); toast(tr('¡Delivery activado!')); }
+      if (!needLocal() && !S.delivery && spend(DELIVERY_COST)) { S.delivery = true; S.motos = 1; buildRuntime(); toast(tr('¡Delivery activado!')); }
       break;
     case 'moto': if (S.delivery && S.motos < MAX_MOTOS && spend(MOTO_COST)) { S.motos++; buildRuntime(); } break;
     case 'hire': {

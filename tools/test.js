@@ -15,19 +15,19 @@ const LONG = process.argv.includes('--long');
 // ---------- Casos borde: cada uno devuelve datos y una condición que tiene que cumplirse ----------
 const EDGE = {
   sinMesas: [() => {
-    newGameStart('free'); S.layout = []; buildRuntime(); act('open');
+    newGameStart('free'); quickBuild(); S.layout = []; buildRuntime(); act('open');
     let g = 0; while (phase === 'day' && g++ < 40000) { closeModals(); update(0.05); }
     return { phase };
   }, r => r.phase === 'report'],
   menuDeNicho: [() => {
-    newGameStart('free'); S.ings.push('anana', 'rucula');
+    newGameStart('free'); quickBuild(); S.ings.push('anana', 'rucula');
     S.menu = [{ id: 'c1', n: 'Rara', ing: { masa: 1, queso: 1, anana: 1, rucula: 1 }, price: 12, classic: false }];
     S.stock.anana = [{ q: 50, age: 0 }]; S.stock.rucula = [{ q: 50, age: 0 }];
     act('open'); let g = 0; while (phase === 'day' && g++ < 40000) { closeModals(); update(0.05); }
     return { phase };
   }, r => r.phase === 'report'],
   quiebra: [() => {
-    newGameStart('free'); let d = 0;
+    newGameStart('free'); quickBuild(); let d = 0;
     while (phase !== 'over' && d++ < 6) {
       S.cash = -2000; closeModals(); act('open');
       let g = 0; while (phase === 'day' && g++ < 40000) { closeModals(); update(0.05); }
@@ -41,18 +41,18 @@ const EDGE = {
     return { recibido: c1 - c0, cancelado: S.loan === null };
   }, r => r.recibido > 0 && r.cancelado],
   idiomaEnJornada: [() => {
-    newGameStart('free'); act('open'); for (let i = 0; i < 300; i++) update(0.05);
+    newGameStart('free'); quickBuild(); act('open'); for (let i = 0; i < 300; i++) update(0.05);
     setLang('en'); for (let i = 0; i < 300; i++) update(0.05);
     const hud = $('hDay').textContent; setLang('es'); return { hud };
   }, r => r.hud.startsWith('Day')],
   hornoRotoYsinLuz: [() => {
-    newGameStart('free'); act('open'); for (let i = 0; i < 200; i++) update(0.05);
+    newGameStart('free'); quickBuild(); act('open'); for (let i = 0; i < 200; i++) update(0.05);
     breakOven(R.ovens[0]); R.powerCut = 30;
     let g = 0; while (phase === 'day' && g++ < 40000) { closeModals(); update(0.05); }
     return { phase };
   }, r => r.phase === 'report'],
   heladeraLlena: [() => {
-    newGameStart('free'); S.cash = 99999; let n = 0; while (spaceLeft() >= 10 && n++ < 100) act('ing', 'masa:10');
+    newGameStart('free'); quickBuild(); S.cash = 99999; let n = 0; while (spaceLeft() >= 10 && n++ < 100) act('ing', 'masa:10');
     const t0 = totalStock(); act('ing', 'queso:50'); return { igual: totalStock() === t0, total: totalStock(), cap: capacity() };
   }, r => r.igual && r.total <= r.cap],
   guardarYcargar: [() => {
@@ -63,7 +63,7 @@ const EDGE = {
     return { layout: s2.layout.length === S.layout.length, chapter: s2.chapter, limpio: !/[<>]/.test(s2.menu[s2.menu.length - 1].n) };
   }, r => r.layout && r.chapter === 2 && r.limpio],
   capituloPerdido: [() => {
-    newGameStart('campaign', 0); closeModals(); let d = 0;
+    newGameStart('campaign', 0); closeModals(); quickBuild(); let d = 0;
     while (phase !== 'chapter' && d++ < 10) {
       S.menu.forEach(m => { m.price = 99; }); act('open');
       let g = 0; while (phase === 'day' && g++ < 40000) { closeModals(); update(0.05); }
@@ -73,11 +73,23 @@ const EDGE = {
     return { res, phase, day: S.day, chapter: S.chapter };
   }, r => r.res === 'fail' && r.phase === 'morning' && r.day === 1 && r.chapter === 0],
   retomarJornada: [() => {
-    newGameStart('campaign', 4); closeModals(); act('open');
+    newGameStart('campaign', 4); closeModals(); quickBuild(); act('open');
     for (let i = 0; i < 900; i++) { closeModals(); update(0.05); }
     persist(); startFromSave(loadSave());
     return { phase, paused, t: Math.round(R.t) };
   }, r => r.phase === 'day' && r.paused && r.t > 30],
+  terrenoVacio: [() => {
+    newGameStart('free');
+    const c0 = S.cash, falta = missingToOpen().length; act('open'); const fase = phase;
+    act('learn', 'esp'); const especial = S.learned.includes('esp');   // la plata de lo básico está reservada
+    act('ing', 'masa:10'); act('oven');
+    quickBuild();
+    return { c0, budget: START_BUDGET, falta, fase, especial, listo: missingToOpen().length, abre: (act('open'), phase) };
+  }, r => r.c0 === r.budget && r.falta === 4 && r.fase === 'morning' && !r.especial && r.listo === 0 && r.abre === 'day'],
+  partidaVieja: [() => {
+    const s = normalize({ v: 3, day: 9, cash: 800, rep: 3, ovens: 2, fridge: 1, layout: [{ t: 'mesa', c: 0, r: 8 }] });
+    return { built: s.built, ovens: s.ovens, fridge: s.fridge };
+  }, r => r.built.local && r.built.mostrador && r.ovens === 2 && r.fridge === 1],
   editorReglas: [() => {
     newGameStart('free'); openEditor();
     const res = {
@@ -144,7 +156,7 @@ function monkey({ steps, seed }) {
         const code = pickR(['Space', 'Digit1', 'Digit2', 'Digit3', 'KeyT', 'Escape']);
         what = 'tecla ' + code; document.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
       } else if (r < 0.7) { what = 'idioma'; setLang(pickR(['es', 'en'])); }
-      else if (r < 0.73 && phase === 'morning') { what = 'plata'; S.cash += 500; }
+      else if (r < 0.73 && phase === 'morning') { what = 'plata'; S.cash += 500; if (missingToOpen().length && rand() < 0.5) { what = 'construir'; quickBuild(); } }
       else if (r < 0.78 && phase === 'morning' && !modal && !overlay) { what = 'abrir'; act('open'); }
       else if (r < 0.8 && phase === 'report' && !modal) { what = 'seguir'; act('next'); }
       else {
@@ -170,6 +182,10 @@ function campaignBot() {
   const out = [];
   function morning() {
     closeModals();
+    if (missingToOpen().length) {
+      act('build', 'local'); act('build', 'mostrador'); act('oven'); act('fridge'); endPeek();
+      act('tables'); act('tables');
+    }
     const fc = forecast(), tot = Object.values(fc.use).reduce((x, y) => x + y, 0);
     if (tot > capacity() * 0.9 && S.fridge < 2 && S.cash > FRIDGE[S.fridge + 1].cost + 150) act('fridge');
     act('restock');
@@ -223,7 +239,12 @@ function campaignBot() {
     await p.goto(URL(lang));
     await p.waitForTimeout(300);
     // ayudante común: cerrar diálogos tocando el primer botón habilitado
-    await p.evaluate(() => { window.closeModals = () => { let g = 0; while (modal && g++ < 30) modalEl.querySelector('button:not([disabled])').click(); }; CFG.muted = true; CFG.tutorial = false; });
+    await p.evaluate(() => {
+      window.closeModals = () => { let g = 0; while (modal && g++ < 30) modalEl.querySelector('button:not([disabled])').click(); };
+      // arma lo básico con los mismos botones que usa el jugador (más plata para que alcance siempre)
+      window.quickBuild = () => { S.cash += 2000; act('build', 'local'); act('build', 'mostrador'); act('oven'); act('fridge'); endPeek(); act('restock'); };
+      CFG.muted = true; CFG.tutorial = false;
+    });
     return p;
   };
   const check = (name, ok, detail) => { console.log(`${ok ? '✔' : '✘'} ${name}${detail ? ' — ' + detail : ''}`); if (!ok) fails.push(name); };

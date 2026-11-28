@@ -15,9 +15,23 @@ function screenMorning() {
     pub: tabPub, banco: tabBanco, stats: tabStats, logros: tabLogros,
   }[tab] || tabHoy;
   return `<div class="mhead"><b>${tr('Día {d}', { d: S.day })}</b> <span class="muted">(${tr(weekday(S.day).n)})</span> · <span class="gold">${fmt(S.cash)}</span> · ${tr(curWeather().n)} · <span class="gold">${stars(S.rep)}</span></div>
-    <div class="tabs">${TABS.map(([k, n]) => btn('tab', k, tr(n), false, k === tab ? 'on' : '')).join('')}</div>
+    <div class="tabs">${TABS.map(([k, n]) => btn('tab', k, tr(n), false, k === tab ? 'on' : '')).join('')}${btn('peek', '', tr('Ver el local'), false, 'peekbtn')}</div>
     ${body()}
-    <div class="footer-btn">${btn('open', '', tr('Abrir la pizzería'), false, 'big')}</div>`;
+    <div class="footer-btn">${openHint()}${btn('open', '', tr('Abrir la pizzería'), missingToOpen().length > 0, 'big')}</div>`;
+}
+const openHint = () => { const m = missingToOpen(); return m.length ? `<p class="muted center">${tr('Para abrir falta: {l}.', { l: m.map(k => tr(MISSING_TXT[k])).join(', ') })}</p>` : ''; };
+// Puesta en marcha: lo mínimo para abrir, con botón de compra en cada paso (se muestra hasta completarlo)
+function setupCard() {
+  if (!missingToOpen().length) return '';
+  const L = S.built.local;
+  const step = (done, title, desc, action, v, label, cost, needL) => `<div class="row${!done && needL && !L ? ' dim' : ''}"><div class="grow">${ic(done ? 'done' : 'box')} <b>${title}</b><br><span class="muted">${desc}</span></div>
+    <div class="btns">${done ? `<span class="good">${tr('Listo')}</span>` : btn(action, v, `${label} ${fmt(cost)}`, (needL && !L) || S.cash < cost)}</div></div>`;
+  return `<h3>${tr('Puesta en marcha')}</h3>
+    <p class="muted">${tr('Tenés el terreno y {p}. Para abrir necesitás la obra, un mostrador, un horno y una heladera; con lo que sobre comprá insumos y, si alcanza, mesas (sin mesas la gente se lleva la pizza).', { p: fmt(S.cash) })}</p>
+    ${step(L, tr(BUILD.local.n), tr(BUILD.local.d), 'build', 'local', tr('Construir'), BUILD.local.cost, false)}
+    ${step(S.built.mostrador, tr(BUILD.mostrador.n), tr(BUILD.mostrador.d), 'build', 'mostrador', tr('Comprar'), BUILD.mostrador.cost, true)}
+    ${step(S.ovens > 0, tr('Horno eléctrico'), tr('Cocina 2 pizzas a la vez. Después podés sumar más hornos.'), 'oven', '', tr('Comprar'), OVEN_COST[0], true)}
+    ${step(S.fridge >= 0, tr(FRIDGE[0].n), tr('{c} lugares para guardar insumos. Después se puede agrandar.', { c: FRIDGE[0].cap }), 'fridge', '', tr('Comprar'), FRIDGE[0].cost, true)}`;
 }
 
 const bars = (v, lo, hi) => { const n = clamp(Math.round((v - lo) / (hi - lo) * 4) + 1, 1, 5); return '▮'.repeat(n) + '▯'.repeat(5 - n); };
@@ -54,6 +68,7 @@ function tabHoy() {
     <p>${tr('Caja')} ${fmt(S.cash)} / ${fmt(GOAL_CASH)}</p><div class="bar"><div style="width:${pc}%"></div></div>
     <p>${tr('Reputación')} ${S.rep.toFixed(2)} / ${GOAL_REP}★</p><div class="bar"><div style="width:${pr}%"></div></div>`;
   return `<h2>${rankOf(S.totalSales)}</h2>
+    ${setupCard()}
     <div class="card"><b>${tr(w.n)}</b> <span class="muted">— ${tr(w.d)}</span><br><span class="muted">${tr('Mañana, {d}', { d: tr(weekday(S.day + 1).n) })}: ${tr(nw.n)}${weekday(S.day + 1).flow > 1 ? ' · ' + tr('viene más gente') : ''}</span></div>
     ${ev ? `<div class="card"><b>${tr(ev.n)}</b><br><span class="muted">${tr(ev.d)}</span></div>` : `<div class="card muted">${tr('Sin noticias importantes hoy.')}</div>`}
     ${trend}${rival}
@@ -62,7 +77,7 @@ function tabHoy() {
     ${goal}
     <h3>${tr('Hoy')}</h3>
     <p>${tr('Gastos fijos al cierre')}: <span class="bad">${fmt(fixedCosts())}</span>
-      <span class="muted">(${tr('sueldos')} ${fmt(wagesTotal())} · ${tr('alquiler')} ${fmt(rentCost())}${S.loan ? ' · ' + tr('cuota') + ' ' + fmt(S.loan.pay) : ''})</span>
+      <span class="muted">(${tr('sueldos')} ${fmt(wagesTotal())} · ${tr('servicios')} ${fmt(rentCost())}${S.loan ? ' · ' + tr('cuota') + ' ' + fmt(S.loan.pay) : ''})</span>
       ${S.branches ? ` · ${tr('sucursales')} <span class="good">+${fmt(branchIncome())}</span>` : ''}</p>
     <p>${tr('Te alcanza el stock para')}: ${S.menu.map(m => { const n = maxPizzas(m.id); return `${esc(recName(m))} <span class="${n < 10 ? 'bad' : 'good'}">${n}</span>`; }).join(' · ')}</p>
     ${S.debtDays > 0 ? `<p class="bad">${tr('Llevás {n} día(s) en rojo. Si llegás a 3, quebrás.', { n: S.debtDays })}</p>` : ''}`;
@@ -73,6 +88,7 @@ function tabInsumos(urgent) {
   let h = urgent
     ? `<h2>${tr('Delivery urgente')}</h2><p class="muted">${tr('El juego está en pausa. El pedido urgente cobra +50%.')}</p>`
     : `<p class="muted">${tr('Los precios cambian cada día. Se usa primero lo más viejo y lo vencido se tira a la noche.')}</p>`;
+  if (S.fridge < 0) return h + `<div class="card"><span class="bad">${tr('Necesitás una heladera para guardar insumos.')}</span> ${tr('Comprala en Hoy o en Local.')}</div>`;
   h += `<p>${tr(FRIDGE[S.fridge].n)}: <b>${used}/${cap}</b> ${tr('lugares')}</p>
     <div class="bar"><div style="width:${used / cap * 100}%;background:${used / cap > 0.9 ? '#e74c3c' : '#74b9ff'}"></div></div>`;
   if (!urgent) {
@@ -155,15 +171,16 @@ function tabMenu() {
 }
 
 function tabLocal() {
+  if (missingToOpen().length) return setupCard() + `<p class="muted">${tr('Las mejoras del local (más hornos, decoración, delivery) se habilitan cuando esté lo básico.')}</p>`;
   const nextArea = AREA[S.area + 1];
-  let h = `<div class="row"><div class="grow"><b>${tr('Salón')}</b><br><span class="muted">${tr('{m} mesas · ambiente {a} · {c} de {t} columnas alquiladas', { m: tablesCount(), a: ambiance(), c: AREA[S.area].cols, t: GC })}</span></div>
+  let h = `<div class="row"><div class="grow"><b>${tr('Salón')}</b><br><span class="muted">${tr('{m} mesas · ambiente {a} · {c} de {t} columnas construidas', { m: tablesCount(), a: ambiance(), c: AREA[S.area].cols, t: GC })}</span></div>
     <div class="btns">${btn('editor', '', tr('Editar salón'), false, 'on')}${btn('tables', '', tr('Mesa rápida {p}', { p: fmt(ITEMS.mesa.cost) }), S.cash < ITEMS.mesa.cost)}</div></div>`;
   if (nextArea) h += `<p class="muted">${tr('En el editor podés ampliar el local: {n} ({p}).', { n: tr(nextArea.n), p: fmt(nextArea.cost) })}</p>`;
-  h += upRow(tr('Hornos ({n}/4)', { n: S.ovens }), tr('Cada horno cocina 2 pizzas a la vez. +$15 de alquiler por día.'), 'oven', tr('Comprar'), OVEN_COST[S.ovens] || 0, S.ovens >= 4);
+  h += upRow(tr('Hornos ({n}/4)', { n: S.ovens }), tr('Cada horno cocina 2 pizzas a la vez. +$15 por día de servicios.'), 'oven', tr('Comprar'), OVEN_COST[S.ovens] || 0, S.ovens >= 4);
   h += upRow(tr('Hornos a leña'), tr('Cocinan 35% más rápido, la pizza sale más rica y no les afectan los cortes de luz.'), 'wood', tr('Instalar'), WOOD_COST, S.wood);
-  h += upRow(tr('Vidriera y paredes (nivel {n}/3)', { n: S.decor }), S.decor < 3 ? tr('{n}: más clientes, más paciencia y más satisfacción. +$15 de alquiler.', { n: tr(DECOR[S.decor].n) }) : tr('El local está hermoso.'), 'decor', tr('Mejorar'), S.decor < 3 ? DECOR[S.decor].cost : 0, S.decor >= 3);
+  h += upRow(tr('Vidriera y paredes (nivel {n}/3)', { n: S.decor }), S.decor < 3 ? tr('{n}: más clientes, más paciencia y más satisfacción. +$15 por día de servicios.', { n: tr(DECOR[S.decor].n) }) : tr('El local está hermoso.'), 'decor', tr('Mejorar'), S.decor < 3 ? DECOR[S.decor].cost : 0, S.decor >= 3);
   const nf = FRIDGE[S.fridge + 1];
-  h += upRow(tr('Heladera: {n} ({c} lugares)', { n: tr(FRIDGE[S.fridge].n), c: capacity() }), nf ? tr('{n}: {c} lugares', { n: tr(nf.n), c: nf.cap }) + (nf.life ? ' ' + tr('y los insumos duran {d} días más', { d: nf.life }) : '') + '. ' + tr('+$10 de alquiler.') : tr('La mejor cámara de frío del barrio.'), 'fridge', tr('Mejorar'), nf ? nf.cost : 0, !nf);
+  h += upRow(tr('Heladera: {n} ({c} lugares)', { n: tr(FRIDGE[S.fridge].n), c: capacity() }), nf ? tr('{n}: {c} lugares', { n: tr(nf.n), c: nf.cap }) + (nf.life ? ' ' + tr('y los insumos duran {d} días más', { d: nf.life }) : '') + '. ' + tr('+$10 por día de servicios.') : tr('La mejor cámara de frío del barrio.'), 'fridge', tr('Mejorar'), nf ? nf.cost : 0, !nf);
   h += upRow(tr('Capacitación de cocineros'), tr('Arman cada pizza en 2s en vez de 3s.'), 'train', tr('Pagar curso'), TRAIN_COST, S.trained);
   h += upRow(tr('Servicio de delivery'), tr('Entran pedidos por teléfono (+$3 de envío). Con lluvia o frío explotan. Incluye 1 moto y su repartidor.'), 'delivery', tr('Activar'), DELIVERY_COST, S.delivery);
   if (S.delivery) h += upRow(tr('Motos ({n}/{m})', { n: S.motos, m: MAX_MOTOS }), tr('Otra moto con repartidor ({p}/día).', { p: fmt(MOTO_WAGE) }), 'moto', tr('Comprar'), MOTO_COST, S.motos >= MAX_MOTOS);

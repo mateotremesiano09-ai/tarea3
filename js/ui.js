@@ -50,7 +50,7 @@ const langButtons = () => `<div class="center lang">${btn('lang', 'es', 'Españo
 function renderPanel() {
   // la barra del editor solo vive mientras el editor está abierto (p. ej. al importar o empezar otra partida)
   if (overlay !== 'edit' && !$('editbar').classList.contains('hidden')) renderEditBar();
-  if ((phase === 'day' && !overlay) || overlay === 'edit') { hidePanel(); updateHud(); return; }
+  if ((phase === 'day' && !overlay) || overlay === 'edit' || overlay === 'peek') { hidePanel(); updateHud(); return; }
   let h = '';
   if (overlay === 'options' || phase === 'options') h = screenOptions();
   else if (overlay === 'urgent') h = tabInsumos(true);
@@ -101,6 +101,7 @@ function screenTitle() {
 function screenHelp() {
   const li = s => `<li>${tr(s)}</li>`;
   return `<h2>${tr('Cómo jugar')}</h2>
+    <p><b>${tr('Arranque')}:</b> ${tr('empezás con un terreno vacío y un presupuesto. Hacé la obra del local, instalá mostrador, horno y heladera, comprá insumos y abrí. Lo que ganes lo reinvertís para crecer.')}</p>
     <p><b>${tr('Mañana')}:</b> ${tr('comprás insumos, armás el menú (¡con recetas propias!), amueblás el salón, armás tu equipo, elegís publicidad y manejás el banco. Mirá el clima, el ingrediente de moda, las noticias y quién viene hoy.')}</p>
     <p><b>${tr('Jornada (11:00 a 23:00)')}:</b> ${tr('los clientes hacen fila, piden y pagan. Los cocineros arman la pizza y la llevan al horno (2 por horno). Después comen en una mesa o se la llevan.')}</p>
     <p><b>${tr('Cada cliente es distinto')}:</b> ${tr('oficinistas apurados al mediodía, familias a la noche, hinchas los días de partido, turistas que pagan bien. Cada tipo tiene sus gustos: fijate en la tira de colores de cada receta.')}</p>
@@ -116,7 +117,7 @@ function screenHelp() {
     <p><b>${tr('Salón')}:</b> ${tr('en Local → Editar salón ubicás mesas y decoración. La decoración suma ambiente: más clientes, más paciencia y más propina.')}</p>
     <p><b>${tr('Insumos')}:</b> ${tr('se vencen y la heladera tiene lugar limitado. Se usa primero lo más viejo.')}</p>
     <p><b>${tr('Reputación')}:</b> ${tr('sube con atención rápida, precios justos, recetas que gusten, un local limpio y lindo. Ojo con Don Pepino, la pizzería rival.')}</p>
-    <p>${tr('Al cierre pagás sueldos, alquiler y cuotas.')} <span class="bad">${tr('3 días seguidos en rojo = quiebra.')}</span></p>
+    <p>${tr('Al cierre pagás sueldos, servicios y cuotas.')} <span class="bad">${tr('3 días seguidos en rojo = quiebra.')}</span></p>
     <p>${tr('Espacio = pausa · 1/2/3 = velocidad · T = turbo · Se guarda solo, incluso a mitad del día.')}</p>
     <div class="menu-btns">${btn('back', '', '← ' + tr('Volver'))}</div>`;
 }
@@ -186,7 +187,7 @@ function screenReport() {
       ${row('Publicidad', neg(L.mkt), L.mkt ? 'bad' : '')}
       ${L.extraCost ? row('Imprevistos', neg(L.extraCost), 'bad') : ''}
       ${row('Sueldos', neg(L.wages), L.wages ? 'bad' : '')}
-      ${row('Alquiler y servicios', neg(L.rent), 'bad')}
+      ${row('Servicios e impuestos', neg(L.rent), 'bad')}
       ${L.loanPay ? row('Cuota del préstamo', neg(L.loanPay), 'bad') : ''}
       ${row('<b>Resultado del día</b>', `<b>${fmt(L.net)}</b>`, L.net >= 0 ? 'good' : 'bad')}
       ${row('Caja', fmt(L.cash), 'gold')}
