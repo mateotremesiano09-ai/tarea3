@@ -455,3 +455,5 @@ a.btnlink:hover { background: #d84a3b; }
 .row a.btnlink { font-size: 15px; padding: 6px 14px; }
 .ver { font-size: 13px; margin-top: 6px; }
 .ver a { color: inherit; }
+.review { margin: 4px 0; }
+.review .stars { margin-right: 4px; }

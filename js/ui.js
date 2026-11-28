@@ -201,6 +201,7 @@ function screenReport() {
       ${row('Reputación', `${stars(L.rep)} (${L.rep.toFixed(2)})${repDelta(L)}`, 'gold')}
     </table>
     ${L.events.length ? `<p>${tr('Hoy pasó')}: ${L.events.join(' · ')}</p>` : ''}
+    ${L.reviews && L.reviews.length ? `<h3>${tr('Reseñas del día')}</h3>${L.reviews.map(rv => `<p class="review">${starIcons(rv.stars)} <b>${esc(rv.who)}</b>: "${esc(tr(rv.key, rv.pz ? { pz: recName(getRecipe(rv.pz)) } : null))}"</p>`).join('')}` : ''}
     ${L.fainas ? `<p class="muted">${tr('Regalaste {n} porción(es) de fainá.', { n: L.fainas })}</p>` : ''}
     ${spoiled ? `<p class="bad">${tr('Esta noche se venció')}: ${spoiled}.</p>` : ''}
     ${L.campaign || ''}

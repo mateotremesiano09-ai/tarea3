@@ -144,6 +144,7 @@ function i18nTour() {
   MIDDAY.forEach(m => { if (phase === 'day') { m.open(); closeModals(); } });
   while (phase === 'day') { closeModals(); update(0.05); }
   renderPanel(); act('next');
+  (reviewText.toString().match(/'[^']+'/g) || []).forEach(q => { if (q.includes(' ')) tr(q.slice(1, -1)); });   // todas las frases de las reseñas
   phase = 'win'; renderPanel(); phase = 'over'; renderPanel();
   CFG.tutorial = false;
   act('new'); renderPanel();

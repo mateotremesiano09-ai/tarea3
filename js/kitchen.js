@@ -110,6 +110,7 @@ function updateDelivery(dt) {
     if (!o.cancel && R.t - o.t0 > o.pat && cancelOrder(o)) {
       R.st.delivLost++;
       repSample(0.15);
+      noteReview(null, 0, 'delivLost', o);
       floatText(270, 70, tr('CANCELADO'), '#e74c3c');
       SFX.angry();
     }
@@ -141,6 +142,7 @@ function deliverDone(o) {
   o.done = true;
   const sat = satisfaction(o, clamp((R.t - o.t0) / (o.pat + 20), 0, 1), false, true);
   repSample(sat);
+  noteReview(null, sat, 'deliv', o);
   R.st.deliv++;
   S.delivered++;
   countSale(o);

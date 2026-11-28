@@ -25,7 +25,7 @@ function buildRuntime() {
       sold: {}, rej: {}, rep0: S.rep, dirtyT: 0,
       types: {}, events: [],
     },
-    criticAt: -1, criticSpawned: false, midAt: -1, midDone: false,
+    criticAt: -1, criticSpawned: false, midAt: -1, midDone: false, reviews: [],
     faina: 0, turbo: 0, turboCd: 0, powerCut: 0, boost: 1, phoneT: 0, bulk: null, hover: null,
   };
   buildSalon();
@@ -174,6 +174,16 @@ function verdict(c, sat) {
   }
   if (c.reg) regularVerdict(c, sat);
 }
+// Reseñas: cada cliente deja anotado cómo le fue y qué le pesó (al cierre se muestran 3)
+function noteReview(c, sat, reason, o) {
+  if (!R.reviews || R.reviews.length >= 60) return;
+  const ord = o || (c && c.order) || null;
+  R.reviews.push({
+    sat, reason, type: c ? c.ctype : pick(Object.keys(CTYPES)), id: c ? c.id : R.reviews.length + 1000, pz: ord ? ord.id : null,
+    wait: c ? 1 - clamp(c.pat / c.maxPat, 0, 1) : 0, price: ord ? ord.price / Math.max(1, ord.willing) : 0,
+    appeal: ord ? ord.appeal || 0 : 0, dirty: R.seats.filter(x => x.dirty).length,
+  });
+}
 function leave(c, reason) {
   const qi = R.queue.indexOf(c);
   if (qi >= 0) R.queue.splice(qi, 1);
@@ -185,6 +195,7 @@ function leave(c, reason) {
   else if (reason === 'stock') { R.st.lostStock++; say(c, 'stock', 3); repSample(0.25); SFX.angry(); verdict(c, 0.1); }
   else if (reason === 'menu') { R.st.lostMenu++; say(c, 'meh', 3); repSample(0.35); verdict(c, 0.2); }
   else if (reason === 'closed') { R.st.lostClosed++; say(c, 'sleep', 3); }
+  if (reason !== 'closed') noteReview(c, 0, reason);
 }
 function decide(c) {
   let ch = c.reg ? regularChoice(c) : chooseRecipe(c.ctype);
@@ -233,6 +244,7 @@ function serveWalk(o) {
   c.sat = sat;
   R.st.served++;
   repSample(sat);
+  noteReview(c, sat, null, o);
   verdict(c, sat);
   countSale(o);
   say(c, sat >= 0.7 ? 'heart' : sat >= 0.4 ? 'ok' : 'meh', 2.5);

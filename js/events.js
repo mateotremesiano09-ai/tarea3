@@ -191,6 +191,46 @@ function resumeDay() {
   toast(tr('Retomaste la jornada donde quedó. Sacá la pausa para seguir.'));
 }
 
+// ---------- Reseñas del cierre: la mejor, la peor y una al azar ----------
+const REVIEW_NAMES = {
+  familia: ['Flia. Pérez', 'Los Suárez', 'Flia. Correa'], estudiante: ['Fede', 'Sofi', 'Nico', 'Agus'],
+  oficinista: ['Inés', 'Gustavo', 'Carla'], jubilado: ['Don Rubén', 'Doña Elsa', 'Doña Marta'],
+  turista: ['Anna', 'Mike', 'João'], hincha: ['Pato', 'Gringo', 'Tucu'],
+};
+// [estrellas, texto en español (se traduce al mostrarlo), receta para {pz}]
+function reviewText(rv) {
+  const fixed = { wait: [1, 'Esperé una eternidad y me fui sin comer.'], price: [2, '¡Carísimo! Ni loco pago eso.'], stock: [2, 'No tenían lo que quería.'],
+    menu: [2, 'No había nada para mí en el menú.'], delivLost: [1, 'Pedí delivery y nunca llegó.'] }[rv.reason];
+  if (fixed) return fixed;
+  const stars = clamp(Math.round(rv.sat * 5), 1, 5);
+  if (rv.reason === 'deliv') return [stars, stars >= 4 ? 'Llegó calentita y rapidísimo.' : stars <= 2 ? 'El delivery tardó un montón.' : 'Delivery correcto, sin sorpresas.'];
+  if (stars >= 4) {
+    if (rv.appeal >= 1.2 && rv.pz) return [stars, '¡La {pz} es una locura!', rv.pz];
+    if (rv.wait < 0.25) return [stars, 'Rapidísimo, me encantó.'];
+    if (rv.price < 0.7) return [stars, 'Buenísima y a buen precio.'];
+    if (S.wood) return [stars, 'Se nota el horno a leña.'];
+    if (ambiance() >= 6 || S.decor >= 2) return [stars, 'Lindo local, volvemos seguro.'];
+    return [stars, '¡Muy rica! Volvemos seguro.'];
+  }
+  if (rv.wait > 0.6) return [stars, 'Rica, pero tardaron una eternidad.'];
+  if (rv.price > 0.92) return [stars, 'Un poco cara para lo que es.'];
+  if (rv.dirty >= 2) return [stars, 'Las mesas estaban sucias.'];
+  if (rv.appeal < 0) return [stars, 'No era lo mío.'];
+  return [stars, 'Correcta, nada del otro mundo.'];
+}
+function pickReviews(list) {
+  if (!list.length) return [];
+  const sorted = list.slice().sort((a, b) => b.sat - a.sat), out = [], seen = new Set();
+  for (const rv of [sorted[0], sorted[sorted.length - 1], pick(list)]) {
+    const [stars, key, pz] = reviewText(rv);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const names = REVIEW_NAMES[rv.type] || ['Cliente'];
+    out.push({ stars, key, pz: pz || null, who: names[rv.id % names.length] });
+  }
+  return out.sort((a, b) => b.stars - a.stars);
+}
+
 function endDay() {
   const st = R.st;
   const wages = wagesTotal(), rent = rentCost(), loanPay = S.loan ? S.loan.pay : 0, branches = branchIncome();
@@ -203,7 +243,7 @@ function endDay() {
   const net = st.revenue + st.tips + st.drinks + st.bulkPay + branches - wages - rent - loanPay - S.bought - mkt - st.extraCost;
   const lost = st.lostWait + st.lostPrice + st.lostStock + st.lostMenu + st.lostFull + st.lostClosed + st.delivLost;
   S.yday = { sold: { ...(st.sold || {}) }, rej: { ...(st.rej || {}) } };
-  lastReport = { day: S.day, ...st, wages, rent, loanPay, branches, bought: S.bought, mkt, net, lost, cash: S.cash, rep: S.rep, justWon: false };
+  lastReport = { day: S.day, ...st, wages, rent, loanPay, branches, bought: S.bought, mkt, net, lost, cash: S.cash, rep: S.rep, justWon: false, reviews: pickReviews(R.reviews || []) };
   S.history.push({ day: S.day, net: Math.round(net), rep: +S.rep.toFixed(2), served: st.served + st.deliv, lost, cash: Math.round(S.cash) });
   if (S.history.length > 60) S.history.shift();
   if (st.served + st.deliv >= 25 && lost === 0) unlockAch('impecable');
