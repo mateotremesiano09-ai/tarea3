@@ -153,7 +153,7 @@ function goMorning() {
   renderPanel();
   if (S.rival && S.rival.fresh) toast(tr('Abrió "{n}" a dos cuadras. Hay competencia.', { n: S.rival.name }));
   const talking = S.mode === 'campaign' && typeof chapterMorning === 'function' && chapterMorning();
-  if (!talking) hint('welcome');
+  if (!talking && !hint('welcome') && S.contest && !S.contest.result) hint('contest');
 }
 function openShop() {
   const miss = missingToOpen();
@@ -240,10 +240,12 @@ function endDay() {
     S.loan.left--;
     if (S.loan.left <= 0) { S.loan = null; toast(tr('¡Terminaste de pagar el préstamo!')); }
   }
-  const net = st.revenue + st.tips + st.drinks + st.bulkPay + branches - wages - rent - loanPay - S.bought - mkt - st.extraCost;
+  const prize = S.contest && S.contest.result ? S.contest.result.prize : 0;   // se cobró a la mañana: cuenta en el resultado del día
+  const net = st.revenue + st.tips + st.drinks + st.bulkPay + branches + prize - wages - rent - loanPay - S.bought - mkt - st.extraCost;
   const lost = st.lostWait + st.lostPrice + st.lostStock + st.lostMenu + st.lostFull + st.lostClosed + st.delivLost;
   S.yday = { sold: { ...(st.sold || {}) }, rej: { ...(st.rej || {}) } };
-  lastReport = { day: S.day, ...st, wages, rent, loanPay, branches, bought: S.bought, mkt, net, lost, cash: S.cash, rep: S.rep, justWon: false, reviews: pickReviews(R.reviews || []) };
+  lastReport = { day: S.day, ...st, wages, rent, loanPay, branches, bought: S.bought, mkt, net, lost, cash: S.cash, rep: S.rep, justWon: false, reviews: pickReviews(R.reviews || []),
+    prize, contest: S.contest && S.contest.result ? { ...S.contest.result } : null };
   S.history.push({ day: S.day, net: Math.round(net), rep: +S.rep.toFixed(2), served: st.served + st.deliv, lost, cash: Math.round(S.cash) });
   if (S.history.length > 60) S.history.shift();
   if (st.served + st.deliv >= 25 && lost === 0) unlockAch('impecable');

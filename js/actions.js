@@ -289,6 +289,7 @@ function act(a, v) {
       }
       break;
     case 'open': openShop(); return;
+    case 'contest': presentContest(v); break;
     case 'next':
       goMorning();
       if (lastReport && lastReport.justWon) { phase = 'win'; renderPanel(); }

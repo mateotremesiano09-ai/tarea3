@@ -72,7 +72,7 @@ function tabHoy() {
     ${setupCard()}
     <div class="card"><b>${tr(w.n)}</b> <span class="muted">— ${tr(w.d)}</span><br><span class="muted">${tr('Mañana, {d}', { d: tr(weekday(S.day + 1).n) })}: ${tr(nw.n)}${weekday(S.day + 1).flow > 1 ? ' · ' + tr('viene más gente') : ''}</span></div>
     ${ev ? `<div class="card"><b>${tr(ev.n)}</b><br><span class="muted">${tr(ev.d)}</span></div>` : `<div class="card muted">${tr('Sin noticias importantes hoy.')}</div>`}
-    ${trend}${rival}
+    ${contestCard()}${trend}${rival}
     <div class="card"><b>${tr(weekday(S.day).n)}</b>${weekday(S.day).flow !== 1 ? ` <span class="${weekday(S.day).flow > 1 ? 'good' : 'muted'}">(${weekday(S.day).flow > 1 ? '+' : ''}${Math.round((weekday(S.day).flow - 1) * 100)}% ${tr('de gente')})</span>` : ''}<br>${tr('Hoy vienen')}: ${typeShares().slice(0, 4).map(x => `${typeName(x.k)} ${x.p}%`).join(' · ')}</div>
     ${spoiled ? `<div class="card"><span class="bad">${tr('Anoche se venció')}: ${spoiled}.</span></div>` : ''}
     ${goal}

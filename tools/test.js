@@ -101,6 +101,19 @@ const EDGE = {
     };
     closeEditor(); return res;
   }, r => r.afuera && r.encima && r.pasillo && r.silla && !r.valido],
+  // Concurso: aparece los domingos del modo libre, se presenta una sola vez y el premio cuenta en el cierre
+  concurso: [() => {
+    newGameStart('free'); quickBuild();
+    S.day = 7; rollMorning(); goMorning();
+    const hay = !!S.contest, c0 = S.cash;
+    presentContest(S.menu[0].id); closeModals();
+    const res = S.contest.result, c1 = S.cash;
+    presentContest(S.menu[0].id); closeModals();
+    const unaVez = S.cash === c1;
+    act('open'); let g = 0; while (phase === 'day' && g++ < 40000) { closeModals(); update(0.05); }
+    S.day = 8; rollMorning();
+    return { hay, premio: res ? res.prize : -1, cobro: c1 - c0, unaVez, reporte: lastReport && lastReport.prize, lunes: S.contest };
+  }, r => r.hay && r.premio >= 0 && r.cobro === r.premio && r.unaVez && r.reporte === r.premio && r.lunes === null],
   // Partidas guardadas dañadas (o editadas a mano): cargarlas nunca rompe y lo que queda se puede jugar
   guardadosRotos: [() => {
     let s0 = 7; const rand = () => { s0 = (s0 * 1103515245 + 12345) & 0x7fffffff; return s0 / 0x7fffffff; };
@@ -144,6 +157,11 @@ function i18nTour() {
   MIDDAY.forEach(m => { if (phase === 'day') { m.open(); closeModals(); } });
   while (phase === 'day') { closeModals(); update(0.05); }
   renderPanel(); act('next');
+  for (const th of CONTEST_THEMES) {   // concurso: tarjeta, resultado y cierre en cada tema
+    phase = 'morning'; tab = 'hoy'; S.contest = { theme: th.id, result: null }; renderPanel();
+    presentContest(S.menu[0].id); closeModals(); renderPanel(); judgeNames(th).forEach(n => tr(n)); tr(th.tip);
+  }
+  [0, 1, 2].forEach(pl => { tr(['¡Ganaste el concurso! Premio de {p} y sube la reputación.', 'Segundo puesto: premio de {p}.', 'Esta vez no hubo premio. La próxima, otra receta.'][pl]); });
   (reviewText.toString().match(/'[^']+'/g) || []).forEach(q => { if (q.includes(' ')) tr(q.slice(1, -1)); });   // todas las frases de las reseñas
   phase = 'win'; renderPanel(); phase = 'over'; renderPanel();
   CFG.tutorial = false;

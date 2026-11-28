@@ -193,6 +193,8 @@ const ACH = [
   { id: 'rico',      n: 'Caja fuerte',         d: 'Juntá $10.000 en caja.' },
   { id: 'sucursal',  n: 'Franquicia',          d: 'Abrí tu primera sucursal.' },
   { id: 'imperio',   n: 'Imperio de la muzza', d: 'Tené 3 sucursales.' },
+  { id: 'concurso',  n: 'Jurado conquistado',  d: 'Ganá un concurso de pizzas.' },
+  { id: 'tricampeon', n: 'Tricampeón',         d: 'Ganá 3 concursos de pizzas.' },
 ];
 
 // Tutorial contextual: cada pista aparece una sola vez por partida
@@ -207,6 +209,7 @@ const HINTS = {
   turbo:    'Se está llenando. El botón de turbo acelera la cocina unos segundos, pero cansa a los cocineros. Atajo: tecla T.',
   report:   'Este es el cierre del día. Fijate por qué perdiste clientes: el consejo de abajo te orienta.',
   delivery: '¡Entró un pedido por teléfono! Cuando sale del horno, una moto lo lleva sola.',
+  contest:  'Hoy hay concurso de pizzas. En la pestaña Hoy elegí qué receta presentar antes de abrir: el jurado premia según el tema.',
 };
 
 const COOK_NAMES = ['Tano', 'Luigi', 'Marta', 'Pocho', 'Rita', 'Beto', 'Nacho', 'Sofi', 'Chiche', 'Gino',

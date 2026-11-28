@@ -43,6 +43,7 @@ function newGame() {
     debtDays: 0, wasInRed: false, won: false,
     bought: 0, spoiled: {}, lastUse: {}, useToday: {}, lastMiss: {}, missToday: {}, demand: [],
     history: [], ach: {}, hints: {}, regulars: {}, flags: {}, yday: { sold: {}, rej: {} }, bestDay: 0, chapterDone: null, chapterStars: 0, dayRun: null,
+    contest: null, contestWins: 0,
   };
   for (const k in ING) s.stock[k] = [];
   return s;
@@ -85,7 +86,8 @@ function normalize(d) {
   const num = (v, def) => (typeof v === 'number' && isFinite(v) ? v : def);
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const int = (v, def, a, b) => clamp(Math.floor(num(v, def)), a, b);
-  for (const k of ['day', 'cash', 'rep', 'totalSales', 'sold', 'delivered', 'cleaned', 'maxRank', 'bought', 'nextRid', 'created', 'anana']) s[k] = num(d[k], s[k]);
+  for (const k of ['day', 'cash', 'rep', 'totalSales', 'sold', 'delivered', 'cleaned', 'maxRank', 'bought', 'nextRid', 'created', 'anana', 'contestWins']) s[k] = num(d[k], s[k]);
+  s.contest = cleanContest(d.contest);
   for (const k of ['wood', 'trained', 'delivery', 'won', 'wasInRed']) s[k] = !!d[k];
   s.day = Math.max(1, Math.floor(s.day));
   s.rep = clamp(s.rep, 0, 5);
@@ -274,6 +276,7 @@ function rollMorning(fresh = false) {
   S.weather = S.nextWeather || rollWeather();
   S.nextWeather = rollWeather();
   S.trend = Math.random() < 0.7 ? pick(TOPS) : null;
+  S.contest = contestToday();
   if (!S.rival && S.day >= 8 && S.mode === 'free') S.rival = { name: 'Don Pepino', rep: 2.2, fresh: true };
   else if (S.rival) { S.rival.fresh = false; S.rival.rep = clamp(S.rival.rep + rnd(-0.02, 0.07) * (S.mode === 'campaign' ? 0.5 : 1), 0, 4.6); }
   const pool = NEWS.filter(e => !e.rival || S.rival);
@@ -385,6 +388,8 @@ function checkAch() {
   if (S.cash >= 10000) unlockAch('rico');
   if (S.branches >= 1) unlockAch('sucursal');
   if (S.branches >= 3) unlockAch('imperio');
+  if (S.contestWins >= 1) unlockAch('concurso');
+  if (S.contestWins >= 3) unlockAch('tricampeon');
 }
 function checkRank() {
   if (!gameActive) return;

@@ -190,6 +190,7 @@ function screenReport() {
       ${L.drinks ? row('Bebidas', fmt(L.drinks), 'good') : ''}
       ${L.bulkPay ? row('Pedido grande', fmt(L.bulkPay), 'good') : ''}
       ${L.branches ? row('Sucursales', fmt(L.branches), 'good') : ''}
+      ${L.prize ? row('Premio del concurso', fmt(L.prize), 'good') : ''}
       ${row('Insumos comprados', neg(L.bought), 'bad')}
       ${row('Publicidad', neg(L.mkt), L.mkt ? 'bad' : '')}
       ${L.extraCost ? row('Imprevistos', neg(L.extraCost), 'bad') : ''}
@@ -201,11 +202,13 @@ function screenReport() {
       ${row('Reputación', `${stars(L.rep)} (${L.rep.toFixed(2)})${repDelta(L)}`, 'gold')}
     </table>
     ${L.events.length ? `<p>${tr('Hoy pasó')}: ${L.events.join(' · ')}</p>` : ''}
+    ${L.contest ? `<p>${tr('Concurso de pizzas: puesto {p} con {pz} ({s} puntos).', { p: L.contest.place + 1, pz: esc(L.contest.pz), s: L.contest.you.toFixed(1) })}</p>` : ''}
     ${L.reviews && L.reviews.length ? `<h3>${tr('Reseñas del día')}</h3>${L.reviews.map(rv => `<p class="review">${starIcons(rv.stars)} <b>${esc(rv.who)}</b>: "${esc(tr(rv.key, rv.pz ? { pz: recName(getRecipe(rv.pz)) } : null))}"</p>`).join('')}` : ''}
     ${L.fainas ? `<p class="muted">${tr('Regalaste {n} porción(es) de fainá.', { n: L.fainas })}</p>` : ''}
     ${spoiled ? `<p class="bad">${tr('Esta noche se venció')}: ${spoiled}.</p>` : ''}
     ${L.campaign || ''}
     <p>${tr('Pronóstico para mañana')} (${tr(weekday(S.day).n)}): <b>${tr(curWeather().n)}</b> <span class="muted">— ${tr(curWeather().d)}</span>${weekday(S.day).flow > 1 ? ` <span class="good">${tr('viene más gente')}</span>` : ''}</p>
+    ${S.contest ? `<p class="gold">${tr('Mañana hay concurso de pizzas: {t}.', { t: tr(contestTheme().n) })}</p>` : ''}
     ${S.debtDays > 0 ? `<p class="bad">${tr('Estás en rojo ({n}/3 días). Si llegás a 3, quebrás. El banco te puede prestar.', { n: S.debtDays })}</p>` : ''}
     ${tip ? `<p class="muted">${tip}</p>` : ''}
     <div class="menu-btns">${btn('next', '', tr('Siguiente día'), false, 'big')}</div>`;
