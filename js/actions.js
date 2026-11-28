@@ -94,7 +94,7 @@ function confirmNew(fn) {
   });
 }
 function wipeGame() {
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nada */ }
+  dropSave();
   goTitle();
   toast(tr('Partida borrada.'));
 }
@@ -147,7 +147,7 @@ function act(a, v) {
       return;
     case 'lang': setLang(v); return;
     case 'continue': {
-      const s = loadSave();
+      const s = loadSave(v === 'chal' ? CHAL_KEY : SAVE_KEY);
       if (s) startFromSave(s); else { toast(tr('No se pudo cargar la partida.')); renderPanel(); }
       return;
     }
@@ -307,6 +307,7 @@ function act(a, v) {
       return;
     default:
       if (typeof campaignAct === 'function' && campaignAct(a, v)) return;
+      if (challengeAct(a)) return;
   }
   if (phase === 'morning' && gameActive) save();
   renderPanel();

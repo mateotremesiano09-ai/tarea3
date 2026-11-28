@@ -26,7 +26,7 @@ Tu abuela tuvo una pizzería cuarenta años en el barrio Cordón. Hoy no queda n
 
 **Campaña por barrios.** Cinco capítulos con objetivos y estrellas: Cordón, Centro, Pocitos, La Blanqueada y Ciudad Vieja. Vecinos con nombre que vuelven y te recompensan. Y un duelo final contra Don Pepino en su propia cancha.
 
-**Modo libre** sin límite de días: sucursales, delivery con motos, préstamos, rangos, estaciones, concursos de pizzas y 22 logros.
+**Modo libre** sin límite de días: sucursales, delivery con motos, préstamos, rangos, estaciones, concursos de pizzas, desafío del día y 24 logros.
 
 **EN**
 
@@ -42,7 +42,7 @@ Your grandma ran a pizzeria in the Cordón neighborhood for forty years. Nothing
 
 **A neighborhood campaign.** Five chapters with goals and stars. Regulars with names who come back and reward you. And a final showdown against Don Pepino on his home turf.
 
-**Free mode** with no day limit: branches, scooter delivery, loans, ranks, seasons, pizza contests and 22 achievements.
+**Free mode** with no day limit: branches, scooter delivery, loans, ranks, seasons, pizza contests, a daily challenge and 24 achievements.
 
 ## Características (viñetas)
 - Construcción desde un terreno vacío: obra, cocina, heladera y ampliaciones / Build from an empty lot: works, kitchen, fridge and expansions
@@ -53,6 +53,7 @@ Your grandma ran a pizzeria in the Cordón neighborhood for forty years. Nothing
 - Decisiones en tiempo real: fainá para calmar, mesas sucias, cocineros cansados, turbo en la cocina / Real-time decisions
 - Insumos que se vencen, pronóstico de demanda y heladera limitada / Expiring stock, demand forecast, limited fridge
 - Estaciones del año en el modo libre / Seasons in free mode
+- Desafío del día: el mismo escenario para todos, con puntaje y récord / Daily challenge: same scenario for everyone, with a score and a record
 - Concurso de pizzas los domingos contra Don Pepino / Sunday pizza contests against Don Pepino
 - Reseñas de los clientes en el cierre de cada día / Customer reviews at the end of every day
 - Español e inglés / Spanish and English

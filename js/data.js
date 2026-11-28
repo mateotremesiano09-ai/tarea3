@@ -172,6 +172,18 @@ const SEASONS = [
     weather: { sol: 0.6, nube: 1.1, lluvia: 1.6, calor: 0, frio: 2.6 }, mix: { familia: 1.2, hincha: 1.2, turista: 0.5 }, flow: 1, deliv: 1.3 },
 ];
 
+// Desafío del día: 5 jornadas con el mismo escenario para todos (se guarda aparte de la partida)
+const CHAL_DAYS = 5, CHAL_KEY = 'pizzeriaPixel_chal', DAILY_KEY = 'pizzeriaPixel_daily';
+const CHAL_TWISTS = [
+  { id: 'lluvia', n: 'Semana de lluvia', d: 'Llueve todos los días. Arrancás con delivery y una moto.' },
+  { id: 'cruceros', n: 'Temporada de cruceros', d: 'Todos los días llega un crucero lleno de turistas.' },
+  { id: 'criticos', n: 'Semana de críticos', d: 'Todos los días viene un crítico gastronómico.' },
+  { id: 'queso', n: 'Queso por las nubes', d: 'El queso cuesta el doble toda la semana.' },
+  { id: 'copa', n: 'Copa América', d: 'Partido todos los días. Arrancás con una tele en el salón.' },
+  { id: 'pepino', n: 'Don Pepino en guerra', d: 'La pizzería rival arranca con 3,8 estrellas.' },
+  { id: 'chico', n: 'Local chiquito', d: 'Arrancás con poca plata, una mesa y un solo horno.' },
+];
+
 // Noticias de la mañana (afectan todo el día). mix = cambia quién viene.
 const NEWS = [
   { id: 'partido',  n: 'Partido de fútbol',      d: 'Juega la celeste: el barrio se llena de hinchas.', flow: 1.5, mix: { hincha: 5 } },
@@ -209,6 +221,8 @@ const ACH = [
   { id: 'concurso',  n: 'Jurado conquistado',  d: 'Ganá un concurso de pizzas.' },
   { id: 'tricampeon', n: 'Tricampeón',         d: 'Ganá 3 concursos de pizzas.' },
   { id: 'estaciones', n: 'Las cuatro estaciones', d: 'Llegá al día 29 en el modo libre (un año entero).' },
+  { id: 'desafio',   n: 'Desafiante',          d: 'Terminá un desafío del día.' },
+  { id: 'record',    n: 'Récord del barrio',   d: 'Hacé 2.500 puntos en un desafío del día.' },
 ];
 
 // Tutorial contextual: cada pista aparece una sola vez por partida

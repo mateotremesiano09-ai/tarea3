@@ -24,6 +24,7 @@
 2. Cambiá *Visibility* a **Public**.
 3. Escribí un **devlog** corto de lanzamiento (qué es, cómo se juega, qué viene). Cada actualización grande, otro devlog: los seguidores reciben aviso.
 4. Respondé los comentarios los primeros días: es donde aparecen los bugs reales.
+5. El **desafío del día** es una buena excusa para volver: invitá a pegar el resultado (botón *Copiar resultado*) en los comentarios y comentá los mejores puntajes en un devlog.
 
 ## 4. Difusión
 - Comunidades: r/WebGames, r/IndieGaming, r/tycoon, r/uruguay, r/argentina, grupos de devs uruguayos.

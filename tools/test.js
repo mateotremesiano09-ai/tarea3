@@ -110,6 +110,27 @@ const EDGE = {
     newGameStart('campaign', 0); closeModals();
     return { ids, frioVerano, calorInvierno, camp: curSeason() };
   }, r => r.ids.join() === 'primavera,primavera,verano,otono,invierno,primavera' && r.frioVerano === 0 && r.calorInvierno === 0 && r.camp === null],
+  // Desafío del día: no toca la partida guardada, el escenario es el mismo si se repite y al final da puntaje y récord
+  desafio: [() => {
+    localStorage.clear();
+    newGameStart('free'); quickBuild(); save();
+    const main0 = localStorage.getItem(SAVE_KEY);
+    newGameStart('challenge');
+    const plan1 = JSON.stringify(S.challenge.plan), twist = S.challenge.twist, enChal = !!localStorage.getItem(CHAL_KEY);
+    newGameStart('challenge');
+    const same = JSON.stringify(S.challenge.plan) === plan1 && S.challenge.twist === twist;
+    let g = 0;
+    while (phase !== 'challengeEnd' && phase !== 'over' && g++ < 10) {
+      if (phase === 'report') act('next');
+      closeModals(); act('restock');
+      if (S.contest && !S.contest.result) { presentContest(S.menu[0].id); closeModals(); }
+      act('open'); let t = 0; while (phase === 'day' && t++ < 40000) { closeModals(); update(0.05); }
+      closeModals();
+    }
+    const rec = dailyRecord();
+    return { enChal, same, fin: phase, dias: S.day, puntaje: S.challenge.score ? S.challenge.score.total : -1,
+      borrado: !localStorage.getItem(CHAL_KEY), rec: !!rec.done && rec.best === S.challenge.score.total, mainSigue: localStorage.getItem(SAVE_KEY) === main0 };
+  }, r => r.enChal && r.same && r.fin === 'challengeEnd' && r.dias === 5 && r.puntaje >= 0 && r.borrado && r.rec && r.mainSigue],
   // Concurso: aparece los domingos del modo libre, se presenta una sola vez y el premio cuenta en el cierre
   concurso: [() => {
     newGameStart('free'); quickBuild();
@@ -178,6 +199,11 @@ function i18nTour() {
   phase = 'win'; renderPanel(); phase = 'over'; renderPanel();
   CFG.tutorial = false;
   act('new'); renderPanel();
+  newGameStart('challenge'); closeModals(); tab = 'hoy'; renderPanel(); updateHud();   // desafío del día
+  CHAL_TWISTS.forEach(t => { tr(t.n); tr(t.d); });
+  S.challenge.score = challengeScore(); S.challenge.best = 100; S.challenge.newBest = false; phase = 'challengeEnd'; renderPanel();
+  S.challenge.newBest = true; renderPanel(); act('copyResult'); tr('Copiado.'); tr('No se pudo copiar.');
+  phase = 'modes'; renderPanel();
   for (let i = 0; i < CHAPTERS.length; i++) {
     newGameStart('campaign', i);
     const ch = CHAPTERS[i];

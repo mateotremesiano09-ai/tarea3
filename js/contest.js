@@ -18,8 +18,11 @@ const JUDGES = {
   estudiante: ['Fede', 'Sofi'], oficinista: ['La contadora Inés', 'El gerente Raúl'], turista: ['Chef Marcel', 'Anna, la bloguera'],
 };
 const contestTheme = () => (S && S.contest ? CONTEST_THEMES.find(t => t.id === S.contest.theme) : null);
-// ¿Hay concurso hoy? (se llama al empezar cada día)
-const contestToday = () => (S.mode === 'free' && S.day >= 7 && S.day % 7 === 0 ? { theme: pick(CONTEST_THEMES).id, result: null } : null);
+// ¿Hay concurso hoy? (se llama al empezar cada día). En el desafío, el último día con el tema del plan.
+function contestToday() {
+  if (S.mode === 'challenge' && S.challenge) return S.day === CHAL_DAYS ? { theme: S.challenge.theme, result: null } : null;
+  return S.mode === 'free' && S.day >= 7 && S.day % 7 === 0 ? { theme: pick(CONTEST_THEMES).id, result: null } : null;
+}
 function judgeNames(theme) {
   const used = {};
   return theme.judges.map(t => { used[t] = (used[t] || 0) + 1; return JUDGES[t][(used[t] - 1) % JUDGES[t].length]; });

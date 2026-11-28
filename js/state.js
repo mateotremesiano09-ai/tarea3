@@ -43,7 +43,7 @@ function newGame() {
     debtDays: 0, wasInRed: false, won: false,
     bought: 0, spoiled: {}, lastUse: {}, useToday: {}, lastMiss: {}, missToday: {}, demand: [],
     history: [], ach: {}, hints: {}, regulars: {}, flags: {}, yday: { sold: {}, rej: {} }, bestDay: 0, chapterDone: null, chapterStars: 0, dayRun: null,
-    contest: null, contestWins: 0,
+    contest: null, contestWins: 0, challenge: null,
   };
   for (const k in ING) s.stock[k] = [];
   return s;
@@ -103,8 +103,10 @@ function normalize(d) {
   s.branches = int(d.branches, 0, 0, MAX_BRANCHES);
   s.marketing = int(d.marketing, 0, 0, MARKETING.length - 1);
   s.debtDays = int(d.debtDays, 0, 0, 2);
-  s.mode = d.mode === 'campaign' ? 'campaign' : 'free';
+  s.mode = d.mode === 'campaign' || d.mode === 'challenge' ? d.mode : 'free';
   s.chapter = s.mode === 'campaign' ? int(d.chapter, 0, 0, 99) : -1;
+  s.challenge = s.mode === 'challenge' ? cleanChallenge(d.challenge) : null;
+  if (s.mode === 'challenge' && !s.challenge) return null;
 
   // Salón: v3 = muebles en grilla; v1/v2 = cantidad de mesas
   const layout = Array.isArray(d.layout)
@@ -188,10 +190,12 @@ function normalize(d) {
 }
 
 // ---------- Guardado ----------
+// El desafío del día se guarda aparte: jugarlo no pisa la partida de la campaña o del modo libre
+const saveKey = () => (S && S.mode === 'challenge' ? CHAL_KEY : SAVE_KEY);
 let saveWarned = false;
 function save() {
   if (!gameActive) return false;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); return true; } catch (e) {
+  try { localStorage.setItem(saveKey(), JSON.stringify(S)); return true; } catch (e) {
     // navegador sin almacenamiento (modo privado, disco lleno): avisar una vez en vez de perder la partida en silencio
     if (!saveWarned) { saveWarned = true; toast(tr('No se pudo guardar en este navegador. Usá Opciones › Exportar para no perder la partida.')); }
     return false;
@@ -212,9 +216,10 @@ function persist() {
   } else S.dayRun = null;
   save();
 }
-function loadSave() {
-  try { const raw = localStorage.getItem(SAVE_KEY); return raw ? normalize(JSON.parse(raw)) : null; } catch (e) { return null; }
+function loadSave(key = SAVE_KEY) {
+  try { const raw = localStorage.getItem(key); return raw ? normalize(JSON.parse(raw)) : null; } catch (e) { return null; }
 }
+function dropSave(key = saveKey()) { try { localStorage.removeItem(key); } catch (e) { /* almacenamiento bloqueado */ } }
 function exportSave() {
   persist();
   const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
@@ -265,31 +270,33 @@ const curWeather = () => WEATHER.find(w => w.id === S.weather) || WEATHER[0];
 const curEvent = () => NEWS.find(e => e.id === S.event) || null;
 const weatherById = id => WEATHER.find(w => w.id === id) || WEATHER[0];
 // Estación del año: solo en el modo libre (la campaña tiene su barrio y su clima)
-const seasonOf = day => (S && S.mode === 'free' ? SEASONS[Math.floor((Math.max(1, day) - 1) / SEASON_LEN) % SEASONS.length] : null);
+const seasonOf = day => (!S ? null : S.mode === 'challenge' && S.challenge ? SEASONS[S.challenge.season]
+  : S.mode === 'free' ? SEASONS[Math.floor((Math.max(1, day) - 1) / SEASON_LEN) % SEASONS.length] : null);
 const curSeason = () => (S ? seasonOf(S.day) : null);
-const rollWeather = (day = S.day) => {
+const rollWeather = (day = S.day, rand = Math.random) => {
   const se = seasonOf(day);
-  return WEATHER[wpickIdx(WEATHER.map(w => w.w * (se && se.weather[w.id] != null ? se.weather[w.id] : 1)))].id;
+  return WEATHER[wpickIdx(WEATHER.map(w => w.w * (se && se.weather[w.id] != null ? se.weather[w.id] : 1)), rand)].id;
 };
 
 function rollMarket(s) {
-  const ev = NEWS.find(e => e.id === s.event);
+  const ev = NEWS.find(e => e.id === s.event), twist = s.challenge && s.challenge.twist === 'queso' ? { queso: 2 } : {};
   s.market = {};
-  for (const k in ING) s.market[k] = rnd(0.85, 1.2) * ((ev && ev.price && ev.price[k]) || 1);
+  for (const k in ING) s.market[k] = rnd(0.85, 1.2) * ((ev && ev.price && ev.price[k]) || 1) * (twist[k] || 1);
 }
 
 // Se llama al empezar cada día (fresh = partida nueva, no envejece insumos)
 function rollMorning(fresh = false) {
   S.spoiled = fresh ? {} : ageStock();
-  S.weather = S.nextWeather || rollWeather();
-  S.nextWeather = rollWeather(S.day + 1);
-  S.trend = Math.random() < 0.7 ? pick(TOPS) : null;
+  const plan = S.challenge && S.challenge.plan[S.day - 1], planNext = S.challenge && S.challenge.plan[S.day];   // desafío: día ya decidido
+  S.weather = plan ? plan.weather : S.nextWeather || rollWeather();
+  S.nextWeather = planNext ? planNext.weather : rollWeather(S.day + 1);
+  S.trend = plan ? plan.trend : Math.random() < 0.7 ? pick(TOPS) : null;
   S.contest = contestToday();
   if (!S.rival && S.day >= 8 && S.mode === 'free') S.rival = { name: 'Don Pepino', rep: 2.2, fresh: true };
   else if (S.rival) { S.rival.fresh = false; S.rival.rep = clamp(S.rival.rep + rnd(-0.02, 0.07) * (S.mode === 'campaign' ? 0.5 : 1), 0, 4.6); }
   const pool = NEWS.filter(e => !e.rival || S.rival);
   const newsW = id => (S.mode === 'campaign' && typeof campaignNewsW === 'function' ? campaignNewsW(id) : 1);
-  S.event = S.day > 1 && Math.random() < 0.45 ? pool[wpickIdx(pool.map(e => newsW(e.id)))].id : null;
+  S.event = plan ? plan.event : S.day > 1 && Math.random() < 0.45 ? pool[wpickIdx(pool.map(e => newsW(e.id)))].id : null;
   S.marketing = 0;
   S.bought = 0;
   S.lastUse = S.useToday || {};
@@ -399,6 +406,13 @@ function checkAch() {
   if (S.contestWins >= 1) unlockAch('concurso');
   if (S.contestWins >= 3) unlockAch('tricampeon');
   if (S.mode === 'free' && S.day >= 29) unlockAch('estaciones');
+  const daily = dailyRecord();   // los del desafío se guardan aparte y se anotan en cualquier partida
+  if (daily.done) unlockAch('desafio');
+  if ((daily.allBest || 0) >= 2500) unlockAch('record');
+}
+function dailyRecord() {
+  try { const d = JSON.parse(localStorage.getItem(DAILY_KEY)); if (d && typeof d === 'object') return d; } catch (e) { /* nada */ }
+  return {};
 }
 function checkRank() {
   if (!gameActive) return;

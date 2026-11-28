@@ -40,8 +40,14 @@ function tr(s, p) {
 // Escapa texto que escribe el jugador (nombres de recetas) antes de meterlo en HTML
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const fmt = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString(LANG === 'es' ? 'es-UY' : 'en-US');
-function wpickIdx(weights) {
-  let t = weights.reduce((a, b) => a + b, 0) * Math.random();
+// Azar con semilla: el desafío del día es igual para todos los que juegan esa fecha
+function seededRng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const dateKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function wpickIdx(weights, rand = Math.random) {
+  let t = weights.reduce((a, b) => a + b, 0) * rand();
   for (let i = 0; i < weights.length; i++) { t -= weights[i]; if (t <= 0) return i; }
   return weights.length - 1;
 }

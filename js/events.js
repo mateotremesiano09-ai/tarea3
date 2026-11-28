@@ -132,6 +132,7 @@ function spawnVip(first) {
 function newGameStart(mode = 'free', chapter = -1) {
   S = newGame();
   if (mode === 'campaign' && typeof chapterSetup === 'function') chapterSetup(S, chapter);
+  if (mode === 'challenge') challengeSetup(S);
   gameActive = true;
   lastReport = null;
   rollMorning(true);
@@ -259,7 +260,7 @@ function endDay() {
   S.dayRun = null;
   if (S.debtDays >= 3) {
     phase = 'over';
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nada */ }
+    dropSave();
     gameActive = false;
     SFX.bad();
     renderPanel();
@@ -270,11 +271,13 @@ function endDay() {
     const res = campaignDayEnd(lastReport);
     if (res) { S.chapterDone = res; save(); phase = 'chapter'; renderPanel(); if (res === 'win') SFX.fanfare(); else SFX.bad(); return; }
   }
+  // Desafío del día: después de la última jornada se calcula el puntaje
+  if (S.mode === 'challenge' && S.day >= CHAL_DAYS) { finishChallenge(); return; }
   // Demo: el modo libre termina después de DEMO_DAYS días
   if (DEMO && S.mode === 'free' && S.day >= DEMO_DAYS) {
     phase = 'demoEnd';
     gameActive = false;
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nada */ }
+    dropSave();
     renderPanel();
     return;
   }

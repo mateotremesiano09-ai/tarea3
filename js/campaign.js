@@ -300,7 +300,8 @@ function screenModes() {
     <p class="muted">${tr('Cinco barrios de Montevideo, cada uno con su público y sus objetivos. Terminá rápido para ganar más estrellas.')}</p>
     ${cards}
     <h2>${tr('Modo libre')}</h2>
-    <div class="row"><div class="grow">${tr('Sin límite de días. Meta: {c} y {r} estrellas, después sucursales y logros.', { c: fmt(GOAL_CASH), r: GOAL_REP })}</div>${btn('playFree', '', tr('Jugar'), false, 'on')}</div>
+    <div class="row"><div class="grow">${tr('Sin límite de días. Meta: {c} y {r} estrellas, después sucursales y logros.', { c: fmt(GOAL_CASH), r: GOAL_REP })}<br><span class="muted">${tr('Con estaciones del año y concurso de pizzas los domingos.')}</span></div>${btn('playFree', '', tr('Jugar'), false, 'on')}</div>
+    ${DEMO ? '' : challengeRow()}
     <div class="menu-btns">${btn('back', '', tr('Volver'))}</div>`;
 }
 function screenChapterEnd() {

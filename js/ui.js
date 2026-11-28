@@ -59,6 +59,7 @@ function renderPanel() {
   else if (phase === 'modes' && typeof screenModes === 'function') h = screenModes();
   else if (phase === 'chapter' && typeof screenChapterEnd === 'function') h = screenChapterEnd();
   else if (phase === 'demoEnd' && typeof screenDemoEnd === 'function') h = screenDemoEnd();
+  else if (phase === 'challengeEnd') h = screenChallengeEnd();
   else if (phase === 'morning') h = screenMorning();
   else if (phase === 'report') h = screenReport();
   else if (phase === 'win') h = screenWin();
@@ -315,7 +316,7 @@ function updateHud() {
   const day = phase === 'day' && !!R;
   const show = gameActive && phase !== 'title' && phase !== 'help' && phase !== 'modes' && phase !== 'demoEnd';
   document.body.classList.toggle('nogame', !show);   // sin partida no tiene sentido pausa, velocidad, ni
-  $('hDay').textContent = show ? tr('Día {d}', { d: S.day }) + ' ' + tr(weekday(S.day).s) : 'Pizzería Pixel';
+  $('hDay').textContent = !show ? 'Pizzería Pixel' : S.mode === 'challenge' ? tr('Día {d} de {t}', { d: S.day, t: CHAL_DAYS }) : tr('Día {d}', { d: S.day }) + ' ' + tr(weekday(S.day).s);
   $('hClock').textContent = !show ? '' : day ? (R.closing ? '23:00 ' : clockStr(R.t)) : tr('Mañana');
   setHTML($('hWeather'), show ? ic(S.weather) : '');
   $('hWeather').title = show ? tr(curWeather().n) : '';

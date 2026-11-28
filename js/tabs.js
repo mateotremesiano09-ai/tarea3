@@ -66,7 +66,7 @@ function tabHoy() {
   }
   const trend = S.trend ? `<div class="card"><b>${tr('De moda hoy: {i}.', { i: tr(ING[S.trend].n) })}</b> ${tr('Las pizzas que lo llevan se piden más y se pagan hasta un 15% más.')}
     ${S.ings.includes(S.trend) ? '' : `<span class="bad">${tr('Todavía no tenés ese proveedor.')}</span>`}</div>` : '';
-  const goal = S.mode === 'campaign' && typeof campaignCard === 'function' ? campaignCard() : `<h3>${tr('Meta')}</h3>
+  const goal = S.mode === 'campaign' && typeof campaignCard === 'function' ? campaignCard() : S.mode === 'challenge' ? challengeCard() : `<h3>${tr('Meta')}</h3>
     <p>${tr('Caja')} ${fmt(S.cash)} / ${fmt(GOAL_CASH)}</p><div class="bar"><div style="width:${pc}%"></div></div>
     <p>${tr('Reputación')} ${S.rep.toFixed(2)} / ${GOAL_REP} ${ic('star')}</p><div class="bar"><div style="width:${pr}%"></div></div>`;
   return `<h2>${rankOf(S.totalSales)}</h2>
