@@ -148,7 +148,7 @@ function tabMenu() {
     h += `<div class="row"><div class="grow"><b>${esc(recName(m))}</b>${m.classic ? '' : ` <span class="pill">${tr('propia')}</span>`}${S.trend && m.ing[S.trend] ? ` <span class="pill gold">${tr('de moda')}</span>` : ''}
         <span class="muted">(${ingList(m)})</span><br>
         <span class="muted">${tr('Sugerido {s} · costo ~{c} · horno {t}s · ganancia', { s: fmt(sug), c: fmt(c), t: Math.round(cookTime(m)) })}</span> <span class="${pr - c > 0 ? 'good' : 'bad'}">${fmt(pr - c)}</span>${ydayLine(m.id)}<br>${faces(m)}</div>
-      <div class="btns">${btn('price', m.id + ':-1', '−', pr <= 1, '', tr('Bajar precio'))}<span class="gold price">${fmt(pr)}</span>${btn('price', m.id + ':1', '+', pr >= sug * 3, '', tr('Subir precio'))}
+      <div class="btns">${btn('price', m.id + ':-1', '−', pr <= 1, '', tr('Bajar precio'))}<span class="gold price">${fmt(pr)}</span>${btn('price', m.id + ':1', '+', pr >= sug * 3, '', tr('Subir precio'))}${btn('price', m.id + ':sug', '=', pr === sug, '', tr('Usar el precio sugerido ({p})', { p: fmt(sug) }))}
         ${btn('menuRemove', m.id, tr('Sacar'), S.menu.length <= 1, 'danger')}</div></div>`;
   }
   h += `<h3>${tr('Recetas clásicas')}</h3>`;

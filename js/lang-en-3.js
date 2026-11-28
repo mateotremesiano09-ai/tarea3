@@ -167,4 +167,5 @@ LANGS.en = Object.assign(LANGS.en || {}, {
   'Otra caja con cajero: en las horas pico la fila avanza mucho más rápido y entran hasta 12 personas esperando. Sueldo {p}/día.': `Another register with a cashier: at rush hour the line moves much faster and up to 12 people can wait. Wage {p}/day.`,
   'Cajero de la segunda caja: {p}/día.': `Second register cashier: {p}/day.`,
   'Segunda caja lista: la fila avanza más rápido.': `Second register ready: the line moves faster.`,
+  'Usar el precio sugerido ({p})': `Use the suggested price ({p})`,
 });

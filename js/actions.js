@@ -163,7 +163,7 @@ function act(a, v) {
     case 'restock': restock(); break;
     case 'price': {
       const [id, d] = v.split(':'), m = S.menu.find(x => x.id === id);
-      if (m) m.price = clamp(m.price + Number(d), 1, suggested(m) * 3);
+      if (m) m.price = d === 'sug' ? suggested(m) : clamp(m.price + Number(d), 1, suggested(m) * 3);
       break;
     }
     case 'learn':
