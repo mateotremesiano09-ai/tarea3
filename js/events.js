@@ -182,6 +182,7 @@ function resumeDay() {
   if (!Array.isArray(R.st.events)) R.st.events = [];
   if (!R.st.types || typeof R.st.types !== 'object') R.st.types = {};
   R.criticAt = d.criticAt; R.criticSpawned = d.criticSpawned; R.midAt = d.midAt; R.midDone = d.midDone;
+  if (d.regPlan) R.regPlan = d.regPlan.map(x => ({ ...x }));
   if (d.pending > 0) { S.cash -= d.pending; R.st.revenue -= d.pending; R.st.refunds += d.pending; }
   if (d.bulkFail) { bumpRep(-0.3); R.st.events.push(tr('Pedido grande fallido')); }
   phase = 'day'; paused = true; overlay = null;

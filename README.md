@@ -48,8 +48,21 @@ Tycoon de pizzería de barrio en pixel art. Arrancás con un terreno vacío en M
 - **Idiomas:** español e inglés (detecta el del navegador; se cambia en el título u Opciones).
 - **Guardado:** automático (cada mañana y cada pocos segundos durante el día). Exportar/importar en Opciones. Las partidas viejas se migran solas (las de antes del terreno se cargan como ya construidas).
 
+## Publicar en itch.io
+```bash
+node tools/build-itch.js          # arma dist/pizzeria-pixel-web.zip (index.html en la raíz, ~150 KB)
+node tools/build-itch.js --demo   # opcional: dist/pizzeria-pixel-demo-web.zip (capítulos 1-2 y 7 días de modo libre)
+```
+En la página del proyecto en itch.io:
+- **Kind of project:** HTML. Subí el zip y marcá *This file will be played in the browser*.
+- **Embed options:** tamaño 1280×720 (a 960×540 entra pero queda apretado), *Fullscreen button* activado y *Mobile friendly* en horizontal.
+- **Cover image:** `marketing/itch/cover-es.png` o `cover-en.png` (630×500). Capturas: `marketing/screenshots/`.
+- Cuando tengas el link de la página, ponelo en `ITCH_URL` (`js/data.js`) y volvé a armar el zip: aparece en Opciones (para comentar o calificar) y al final de la demo.
+
+Dentro de itch.io el juego corre en un iframe: se guarda solo en el navegador del jugador (Exportar/Importar en Opciones sirve para pasarlo a otra compu) y, si la página no deja pantalla completa, Opciones avisa que se use el botón de la página.
+
 ## Versión demo
-En `js/data.js` poné `DEMO_BUILD = true` (o abrí `index.html?demo` para probarla). La demo tiene los capítulos 1 y 2 y 7 días de modo libre, y termina con una pantalla que invita a la lista de deseos. Poné el link de tu tienda en `STORE_URL`.
+En `js/data.js` poné `DEMO_BUILD = true` (o abrí `index.html?demo` para probarla, o armá el zip con `--demo`). La demo tiene los capítulos 1 y 2 y 7 días de modo libre, y termina con una pantalla que invita a conseguir el juego completo en itch.io (`ITCH_URL`).
 
 ## Versión de escritorio (Electron)
 ```bash
@@ -59,23 +72,23 @@ npm start            # abre el juego en una ventana (F11 = pantalla completa)
 npm run pack:win     # genera el ejecutable para Windows en desktop/dist
 npm run pack:linux   # ... o para Linux
 ```
-`npm start` y `pack` copian el juego a `desktop/app` antes de abrirlo o empaquetarlo. Para Steam, después se suma la integración con Steamworks (logros y guardado en la nube).
+`npm start` y `pack` copian el juego a `desktop/app` antes de abrirlo o empaquetarlo. En itch.io la versión de escritorio se puede subir como descarga opcional al lado de la versión web (zipeá la carpeta que queda en `desktop/dist`).
 
-## Capturas para la tienda
+## Capturas y portada para itch.io
 ```bash
 npm i -D playwright && npx playwright install chromium   # una sola vez
-node tools/screenshots.js                               # genera marketing/screenshots/*.png (1920×1080)
+node tools/screenshots.js                               # marketing/screenshots/*.png (1920×1080) y marketing/itch/cover-*.png (630×500)
 ```
 
 ## Pruebas automáticas
 ```bash
-node tools/test.js          # casos borde, traducciones completas y "mono loco" (~2 min)
+node tools/test.js          # casos borde, guardados dañados, traducciones completas y "mono loco" (~2 min)
 node tools/test.js --long   # además un bot juega y tiene que ganar los 5 capítulos (~4 min más)
 ```
 Usa el mismo Playwright que las capturas. Sale con código 1 si algo falla: correlo antes de subir cambios.
 
 ## Lanzamiento
-En `marketing/` están el texto de la tienda en español e inglés (`store-page.md`), el plan de lanzamiento con las imágenes de Steam, el guion del tráiler y una checklist (`launch-plan.md`), y el kit de prensa (`press-kit.md`).
+En `marketing/` están los textos de la página de itch.io en español e inglés (`store-page.md`), el plan de lanzamiento en itch.io con la checklist y el guion del tráiler (`launch-plan.md`), y el kit de prensa (`press-kit.md`).
 
 ## Agregar un idioma
 Copiá `js/lang-en.js`, `js/lang-en-2.js` y `js/lang-en-3.js`, cambiá `LANGS.en` por el código nuevo (por ejemplo `LANGS.pt`), traducí los valores y agregá los `<script>` en `index.html` y el botón en `langButtons()` (`js/ui.js`). Abriendo el juego con `?debug&lang=pt`, la variable `I18N_MISS` lista los textos que falten.

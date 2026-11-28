@@ -96,7 +96,8 @@ function screenTitle() {
       ${btn('help', '', tr('Cómo jugar'))}
       ${btn('options', '', tr('Opciones'))}
     </div>
-    ${langButtons()}</div>`;
+    ${langButtons()}
+    <p class="center muted ver">v${VERSION}${ITCH_URL ? ` · <a href="${esc(ITCH_URL)}" target="_blank" rel="noopener">itch.io</a>` : ''}</p></div>`;
 }
 
 function screenHelp() {
@@ -135,7 +136,9 @@ function screenOptions() {
     <div class="row"><div class="grow">${tr('Guardá tu partida en un archivo o cargá una guardada.')}</div>
       <div class="btns">${btn('export', '', tr('Exportar'), !inGame)}${btn('import', '', tr('Importar'))}</div></div>
     ${inGame ? `<div class="row"><div class="grow">${tr('Abandonar esta partida y borrar el guardado.')}</div>${btn('wipe', '', tr('Borrar partida'), false, 'danger')}</div>` : ''}
-    <div class="row"><div class="grow">${tr('Pantalla completa')}</div>${btn('fullscreen', '', document.fullscreenElement ? tr('Salir') : tr('Activar'))}</div>
+    <div class="row"><div class="grow">${tr('Pantalla completa')}</div>${document.fullscreenEnabled ? btn('fullscreen', '', document.fullscreenElement ? tr('Salir') : tr('Activar')) : `<span class="muted">${tr('Usá el botón de pantalla completa de la página.')}</span>`}</div>
+    ${ITCH_URL ? `<div class="row"><div class="grow">${tr('¿Te gusta el juego? Dejá tu comentario o calificalo en itch.io.')}</div><a class="btnlink" href="${esc(ITCH_URL)}" target="_blank" rel="noopener">itch.io</a></div>` : ''}
+    <p class="center muted ver">Pizzería Pixel v${VERSION}</p>
     <div class="menu-btns">${btn('optBack', '', tr('Volver'), false, 'big')}</div>`;
 }
 
@@ -224,8 +227,10 @@ function screenOver() {
 }
 
 // ---------- Modal propio (reemplaza confirm/alert) ----------
+const modalQueue = [];
 function openModal(m) {
-  if (!modal) modalPrevPaused = paused;
+  if (modal) { modalQueue.push(m); return; }   // hay otro abierto: se muestra cuando se cierre
+  modalPrevPaused = paused;
   modal = m;
   paused = true;
   renderModal();
@@ -277,6 +282,7 @@ modalEl.addEventListener('click', e => {
   renderModal();
   ac();
   if (fn) fn();
+  if (!modal && modalQueue.length) openModal(modalQueue.shift());
   if (phase !== 'day' || overlay) { if (overlay === 'edit') renderEditBar(); else renderPanel(); }
 });
 

@@ -450,3 +450,8 @@ a.btnlink:hover { background: #d84a3b; }
   body.editing #stage { width: 100%; }
   body.editing #editbar { width: auto; flex: 1 1 160px; max-width: 360px; max-height: calc(var(--vh) - 8px); overflow-y: auto; font-size: 13px; }
 }
+
+/* ---------- Links a itch.io y versión ---------- */
+.row a.btnlink { font-size: 15px; padding: 6px 14px; }
+.ver { font-size: 13px; margin-top: 6px; }
+.ver a { color: inherit; }

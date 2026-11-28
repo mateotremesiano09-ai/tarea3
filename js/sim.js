@@ -200,7 +200,7 @@ function decide(c) {
   if (price > willing) { R.st.rej[ch.id] = (R.st.rej[ch.id] || 0) + 1; return leave(c, 'price'); }
   consume(ch.id);
   R.st.sold[ch.id] = (R.st.sold[ch.id] || 0) + 1;
-  pay(price, 166, 96);
+  pay(price, c.till ? TILL_SPOT[1].x : TILL_SPOT[0].x, 96);
   const o = { c, id: ch.id, price, willing, appeal: ch.a, kind: 'walk', paid: true, state: 'queued', cancel: false, done: false, t0: R.t };
   c.order = o;
   if (c.kind === 'vip') R.orders.unshift(o); else R.orders.push(o);

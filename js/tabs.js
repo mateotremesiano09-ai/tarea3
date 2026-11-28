@@ -278,7 +278,7 @@ function drawChart() {
   g.stroke();
   g.fillStyle = '#f7c548';
   hs.forEach((x, i) => g.fillRect(i * bw + bw / 2 - 3, Hc - 8 - x.rep / 5 * (Hc - 16) - 3, 6, 6));
-  g.fillStyle = '#b9a5b8'; g.font = 'bold 12px monospace';
+  g.fillStyle = '#b9a5b8'; g.font = '14px "Pixelify Sans", monospace';
   g.fillText('+' + fmt(maxAbs), 4, 14); g.fillText('-' + fmt(maxAbs), 4, Hc - 4);
 }
 

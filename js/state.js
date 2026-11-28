@@ -49,6 +49,34 @@ function newGame() {
 }
 
 const cleanName = v => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 22);
+// Para leer partidas guardadas (o importadas a mano): todo lo que no sea un número válido se descarta
+const finite = (v, def) => (typeof v === 'number' && isFinite(v) ? v : def);
+function numMap(v, keys = null) {   // keys: solo esas claves (p. ej. ingredientes que existen)
+  const out = {};
+  if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, x] of Object.entries(v)) if (typeof x === 'number' && isFinite(x) && (!keys || keys.includes(k))) out[k] = x;
+  return out;
+}
+const ingMap = v => numMap(v, Object.keys(ING));
+const cleanCook = c => ({
+  name: cleanName(c.name) || 'Cocinero', owner: false,
+  speed: clamp(finite(c.speed, 1), 0.5, 2), stamina: clamp(finite(c.stamina, 1), 0.5, 2),
+  wage: Math.max(0, Math.round(finite(c.wage, 30))), made: Math.max(0, Math.floor(finite(c.made, 0))),
+});
+// Jornada que quedó a medias: solo se aceptan números válidos (si no, se arranca la mañana de nuevo)
+function cleanDayRun(r) {
+  if (!r || typeof r !== 'object' || !(finite(r.t, -1) >= 0) || !r.st || typeof r.st !== 'object') return null;
+  const st = {};
+  for (const [k, v] of Object.entries(r.st)) {
+    if (typeof v === 'number') { if (isFinite(v)) st[k] = v; }
+    else if (k === 'events') st.events = Array.isArray(v) ? v.filter(x => typeof x === 'string').map(x => x.slice(0, 80)).slice(0, 20) : [];
+    else if (k === 'sold' || k === 'rej' || k === 'types') st[k] = numMap(v);
+  }
+  const plan = Array.isArray(r.regPlan) ? r.regPlan.filter(x => x && typeof x.id === 'string' && isFinite(x.at)).map(x => ({ id: x.id, at: x.at, done: !!x.done })) : null;
+  return {
+    t: Math.min(finite(r.t, 0), DAY_LEN + 60), st, pending: Math.max(0, finite(r.pending, 0)),
+    criticAt: finite(r.criticAt, -1), criticSpawned: !!r.criticSpawned, midAt: finite(r.midAt, -1), midDone: !!r.midDone, bulkFail: !!r.bulkFail, regPlan: plan,
+  };
+}
 
 // Valida y migra datos guardados (v1, v2 o v3). Devuelve un estado sano o null.
 function normalize(d) {
@@ -121,27 +149,25 @@ function normalize(d) {
 
   // Personal: v1 = un número de cocineros
   if (Array.isArray(d.staff) && d.staff.length) {
-    s.staff = d.staff.slice(0, MAX_COOKS).filter(c => c && typeof c === 'object').map(c => ({
-      name: cleanName(c.name) || 'Cocinero', owner: !!c.owner,
-      speed: clamp(num(c.speed, 1), 0.5, 2), stamina: clamp(num(c.stamina, 1), 0.5, 2),
-      wage: Math.max(0, Math.round(num(c.wage, 30))), made: Math.max(0, Math.floor(num(c.made, 0))),
-    }));
+    s.staff = d.staff.slice(0, MAX_COOKS).filter(c => c && typeof c === 'object').map(c => ({ ...cleanCook(c), owner: !!c.owner }));
     if (!s.staff.length) s.staff = newGame().staff;
   } else if (typeof d.cooks === 'number') {
     for (let i = 1; i < clamp(Math.floor(d.cooks), 1, MAX_COOKS); i++) s.staff.push(makeCook(s.staff.map(c => c.name)));
   }
-  s.candidates = Array.isArray(d.candidates)
-    ? d.candidates.filter(c => c && typeof c.speed === 'number').slice(0, 3).map(c => ({ ...c, name: cleanName(c.name) || 'Cocinero', owner: false }))
-    : [];
+  s.candidates = Array.isArray(d.candidates) ? d.candidates.filter(c => c && typeof c === 'object').slice(0, 3).map(cleanCook) : [];
 
-  for (const k of ['ach', 'hints', 'lastUse', 'useToday', 'spoiled', 'lastMiss', 'missToday', 'regulars', 'flags']) s[k] = obj(d[k]);
-  s.yday = { sold: obj(d.yday && d.yday.sold), rej: obj(d.yday && d.yday.rej) };
+  for (const k of ['ach', 'hints', 'flags']) s[k] = obj(d[k]);
+  for (const k of ['lastUse', 'useToday', 'spoiled', 'lastMiss', 'missToday']) s[k] = ingMap(d[k]);
+  s.regulars = numMap(d.regulars);
+  s.yday = { sold: numMap(d.yday && d.yday.sold), rej: numMap(d.yday && d.yday.rej) };
   s.bestDay = Math.max(0, Math.floor(num(d.bestDay, 0)));
   s.chapterDone = d.chapterDone === 'win' || d.chapterDone === 'fail' ? d.chapterDone : null;
   s.chapterStars = clamp(Math.floor(num(d.chapterStars, 0)), 0, 3);
-  s.demand = Array.isArray(d.demand) ? d.demand.filter(x => x && typeof x === 'object').slice(-3) : [];
-  s.history = Array.isArray(d.history) ? d.history.filter(h => h && typeof h.day === 'number').slice(-60) : [];
-  s.loan = d.loan && num(d.loan.left, 0) > 0 ? { amount: num(d.loan.amount, 0), pay: Math.max(0, num(d.loan.pay, 0)), left: Math.floor(d.loan.left) } : null;
+  s.demand = Array.isArray(d.demand) ? d.demand.filter(x => x && typeof x === 'object').slice(-3).map(ingMap) : [];
+  s.history = Array.isArray(d.history) ? d.history.filter(h => h && Number.isFinite(h.day)).slice(-60).map(h => ({
+    day: Math.floor(h.day), net: num(h.net, 0), rep: clamp(num(h.rep, 0), 0, 5), served: Math.max(0, num(h.served, 0)), lost: Math.max(0, num(h.lost, 0)), cash: num(h.cash, 0),
+  })) : [];
+  s.loan = d.loan && num(d.loan.left, 0) > 0 ? { amount: Math.max(0, num(d.loan.amount, 0)), pay: Math.max(0, num(d.loan.pay, 0)), left: int(d.loan.left, 1, 1, LOAN_DAYS * 3) } : null;
   s.rival = d.rival && typeof d.rival.rep === 'number' ? { name: cleanName(d.rival.name) || 'Don Pepino', rep: clamp(d.rival.rep, 0, 5) } : null;
 
   const evId = d.event && typeof d.event === 'object' ? d.event.id : d.event;   // la v1 guardaba el objeto
@@ -154,7 +180,7 @@ function normalize(d) {
   const mk = obj(d.market);
   if (Object.keys(ING).every(k => typeof mk[k] === 'number' && mk[k] > 0)) s.market = mk; else rollMarket(s);
   if (!s.candidates.length) s.candidates = [makeCook(), makeCook(), makeCook()];
-  s.dayRun = d.dayRun && typeof d.dayRun.t === 'number' && d.dayRun.st ? d.dayRun : null;
+  s.dayRun = cleanDayRun(d.dayRun);
   s.v = SAVE_VERSION;
   return s;
 }
@@ -179,7 +205,7 @@ function persist() {
     const paid = [...new Set(pending.concat(inKitchen))].reduce((a, o) => a + o.price, 0);
     S.dayRun = {
       t: R.t, st: R.st, pending: paid, criticAt: R.criticAt, criticSpawned: R.criticSpawned,
-      midAt: R.midAt, midDone: R.midDone, bulkFail: !!(R.bulk && !R.bulk.over),
+      midAt: R.midAt, midDone: R.midDone, bulkFail: !!(R.bulk && !R.bulk.over), regPlan: R.regPlan || null,
     };
   } else S.dayRun = null;
   save();

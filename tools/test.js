@@ -101,6 +101,31 @@ const EDGE = {
     };
     closeEditor(); return res;
   }, r => r.afuera && r.encima && r.pasillo && r.silla && !r.valido],
+  // Partidas guardadas dañadas (o editadas a mano): cargarlas nunca rompe y lo que queda se puede jugar
+  guardadosRotos: [() => {
+    let s0 = 7; const rand = () => { s0 = (s0 * 1103515245 + 12345) & 0x7fffffff; return s0 / 0x7fffffff; };
+    newGameStart('free'); quickBuild();
+    const base = JSON.parse(JSON.stringify(S)), keys = Object.keys(base), out = [];
+    const junk = [null, -1, 1e309, 'x', [], {}, true, 99999999, '<b>', { q: 'a', zzz: 3 }, [{ q: -5, age: 'z' }]];
+    for (let i = 0; i < 300; i++) {
+      const d = JSON.parse(JSON.stringify(base));
+      for (let j = 0; j < 4; j++) d[keys[Math.floor(rand() * keys.length)]] = junk[Math.floor(rand() * junk.length)];
+      if (rand() < 0.3) d.candidates = [{ speed: 1 }, { speed: 1.2, wage: 'x', stamina: null }];
+      if (rand() < 0.3) d.dayRun = { t: 50, st: { served: 'a', sold: { x: 'y' } } };
+      if (rand() < 0.3) d.history = [{ day: 1 }, { day: 2, net: 'x' }];
+      try {
+        const s = normalize(d);
+        if (!s) continue;
+        startFromSave(s);
+        if (phase === 'day') { paused = false; for (let k = 0; k < 200 && phase === 'day'; k++) { closeModals(); update(0.05); } }
+        for (const t of TABS) { tab = t[0]; renderPanel(); }
+        draw();
+        if (![S.cash, S.rep, S.day].every(Number.isFinite) || S.staff.concat(S.candidates).some(c => !Number.isFinite(c.wage + c.speed + c.stamina))) out.push('valores inválidos');
+      } catch (e) { out.push(e.message); }
+    }
+    gameActive = false;
+    return { errores: [...new Set(out)] };
+  }, r => !r.errores.length],
 };
 
 // ---------- Traducciones: recorre pantallas, pistas, eventos y capítulos en inglés ----------
@@ -171,6 +196,11 @@ function monkey({ steps, seed }) {
       if (!Number.isFinite(S.cash)) bad.push('caja inválida: ' + S.cash);
       if (!(S.rep >= 0 && S.rep <= 5)) bad.push('reputación fuera de rango: ' + S.rep);
       for (const k in S.stock) if (stockQty(k) < 0) bad.push('stock negativo de ' + k);
+    }
+    if (R && phase === 'day' && gameActive) {
+      if (R.t > DAY_LEN + 400) bad.push('la jornada no termina');
+      if (R.queue.some(q => !R.customers.includes(q)) || R.seats.some(s => s.occ && !R.customers.includes(s.occ))) bad.push('cliente fantasma');
+      if (R.ovens.some(o => o.reserved < 0 || o.slots.length > OVEN_SLOTS)) bad.push('horno inconsistente');
     }
   }
   return bad;

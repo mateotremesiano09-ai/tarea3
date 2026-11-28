@@ -44,7 +44,7 @@ const peakDemand = k => Math.max((S.lastUse[k] || 0) + (S.lastMiss[k] || 0), ...
 // Compra de a 10 hasta cubrir esa demanda (+15%), respetando plata y lugar
 function restockPlan() {
   const buys = [], missing = {};
-  let n = 0, cost = 0, space = spaceLeft(), cash = S.cash;
+  let n = 0, cost = 0, space = spaceLeft(), cash = S.cash - (gameActive ? missingCost() : 0);
   const fc = forecast().use;
   for (const k of neededIngs()) missing[k] = Math.ceil(Math.max(peakDemand(k), fc[k] || 0) * 1.15) - stockQty(k);
   // de a un paquete, siempre para el insumo al que más le falta (si no alcanza plata o lugar, se reparte bien)
@@ -118,7 +118,7 @@ function endPeek() {
   overlay = null; renderPanel();
 }
 function goTitle() {
-  gameActive = false; overlay = null; paused = false; modal = null;
+  gameActive = false; overlay = null; paused = false; modal = null; modalQueue.length = 0;
   renderModal();
   S = newGame();
   rollMorning(true);

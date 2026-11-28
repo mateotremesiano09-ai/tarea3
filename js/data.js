@@ -13,12 +13,15 @@ const CFG_KEY = 'pizzeriaPixel_cfg';
 const SAVE_VERSION = 4;   // v4: la partida arranca en un terreno vacío
 const GOAL_CASH = 5000, GOAL_REP = 4;
 
-// Versión demo: capítulos 1-2 de la campaña y 7 días de modo libre.
-// Para publicar la demo poné DEMO_BUILD = true (o abrí el juego con ?demo para probarla).
+// Versión demo (opcional, por si en itch.io publicás una demo gratis aparte del juego completo):
+// capítulos 1-2 de la campaña y 7 días de modo libre. node tools/build-itch.js --demo arma ese zip
+// (o abrí el juego con ?demo para probarla).
 const DEMO_BUILD = false;
 const DEMO = DEMO_BUILD || /[?&]demo\b/.test(location.search);
 const DEMO_CHAPTERS = 2, DEMO_DAYS = 7;
-const STORE_URL = '';   // link a la página de la tienda (Steam/itch) para el botón "lista de deseos"
+const VERSION = '1.0';
+// Página del juego en itch.io (ej. 'https://usuario.itch.io/pizzeria-pixel'). Vacío = no se muestran los links.
+const ITCH_URL = '';
 
 
 const OVEN_SLOTS = 2;

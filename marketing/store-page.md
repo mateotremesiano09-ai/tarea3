@@ -1,6 +1,6 @@
 # Página de tienda — Pizzería Pixel
 
-> Textos listos para copiar en Steam / itch.io. Revisá que el nombre "Pizzería Pixel" esté libre (marca y buscadores) antes de publicar.
+> Textos listos para copiar en la página de itch.io. Revisá que el nombre "Pizzería Pixel" esté libre (marca y buscadores) antes de publicar.
 
 ## Gancho (una frase)
 **ES:** Arrancás con un terreno vacío en Montevideo y un presupuesto: construí tu pizzería, inventá recetas y ganale la guerra de las pizzas a Don Pepino.
@@ -55,15 +55,11 @@ Your grandma ran a pizzeria in the Cordón neighborhood for forty years. Nothing
 - Español e inglés / Spanish and English
 - Se guarda solo, incluso a mitad del día / Autosave, even mid-day
 
-## Etiquetas sugeridas (Steam)
-Tycoon, Management, Simulation, Pixel Graphics, Cooking, Economy, Casual, Singleplayer, Cute, Building, Time Management, Strategy, 2D, Colorful, Story Rich.
-
-## Precio sugerido
-USD 7,99–9,99 en PC (con demo gratis). Lanzamiento con 10–15% de descuento la primera semana.
-
-## Requisitos mínimos (PC)
-- SO: Windows 10 / Linux 64 bits / macOS 11+
-- Procesador: doble núcleo 2 GHz
-- Memoria: 4 GB RAM
-- Gráficos: cualquiera con WebGL/Canvas 2D (integrados alcanzan)
-- Almacenamiento: 300 MB
+## Datos para la página de itch.io
+- **Frase corta (Short description):** ES: *Construí tu pizzería de barrio desde un terreno vacío.* · EN: *Build your neighborhood pizzeria from an empty lot.*
+- **Género:** Simulation.
+- **Etiquetas (hasta 10):** tycoon, management, simulation, pixel-art, cooking, pizza, singleplayer, cozy, economy, casual.
+- **Idiomas:** español, inglés.
+- **Controles:** mouse o pantalla táctil; teclado opcional (Espacio = pausa, 1/2/3 = velocidad, T = turbo).
+- **Plataformas:** navegador (HTML5); versión de escritorio opcional.
+- **Precio sugerido:** gratis o "pagá lo que quieras" (mínimo 0) en el primer lanzamiento.

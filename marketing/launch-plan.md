@@ -1,63 +1,51 @@
-# Plan de lanzamiento — Pizzería Pixel
+# Plan de lanzamiento en itch.io — Pizzería Pixel
 
-> Las cifras y requisitos de las tiendas cambian: verificá todo en la documentación oficial (Steamworks, itch.io) antes de cada paso.
+> itch.io cambia sus opciones de vez en cuando: revisá la ayuda oficial (itch.io/docs) antes de cada paso.
 
 ## 1. Lo que ya está hecho en el repo
 - Juego completo en español e inglés, con campaña de 5 capítulos y modo libre.
-- **Versión demo**: `DEMO_BUILD = true` en `js/data.js` (capítulos 1-2 y 7 días de modo libre, con pantalla final que invita a la lista de deseos). Para probarla: abrir `index.html?demo`. Cuando tengas la página de la tienda, poné el link en `STORE_URL`.
-- **Escritorio** (Steam): `desktop/` con Electron. `npm install` y `npm run pack:win` / `pack:linux` generan el ejecutable.
-- **Capturas** 1920×1080: `node tools/screenshots.js` → `marketing/screenshots/`.
+- **Zip para subir:** `node tools/build-itch.js` → `dist/pizzeria-pixel-web.zip` (index.html en la raíz, ~150 KB, sin dependencias externas).
+- **Demo opcional:** `node tools/build-itch.js --demo` (capítulos 1-2 y 7 días de modo libre).
+- **Portada 630×500** (`marketing/itch/cover-es.png` / `cover-en.png`) y **capturas 1920×1080** (`marketing/screenshots/`): `node tools/screenshots.js`.
+- Probado dentro de un iframe de otro dominio, como lo muestra itch.io: carga, guarda y avisa si no hay permiso de pantalla completa.
 
-## 2. Lo que falta y no es programar (en orden)
-1. **Nombre**: confirmar que "Pizzería Pixel" no esté registrado y que se encuentre en buscadores. Si no, elegir otro antes de hacer el arte de tienda.
-2. **Arte de tienda** (lo más importante para vender): la imagen principal ("cápsula") con el logo, Don Pepino y el local. Conviene un artista; es lo que la gente ve primero.
-3. **Página "Próximamente" en Steam** lo antes posible: cada día publicada suma listas de deseos. Pago único de USD 100 por juego (Steam Direct), que se recupera después de los primeros USD 1.000 de ventas.
-4. **Tráiler** de 30–60 s (guion abajo).
-5. **Demo en itch.io** (web, gratis) para juntar opiniones y probar el arranque con gente real.
-6. **Steam Next Fest** con la demo (hay ediciones varias veces al año; la inscripción cierra semanas antes).
-7. **Lanzamiento** con 10–15% de descuento la primera semana.
+## 2. Armar la página (borrador)
+1. **Create new project** → *Kind of project: HTML*, *Classification: Games*, *Release status: In development* mientras probás.
+2. **Uploads:** subí `pizzeria-pixel-web.zip` y marcá *This file will be played in the browser*.
+3. **Embed options:** *Viewport* 1280×720, *Fullscreen button* sí, *Mobile friendly* sí (orientación horizontal), *Automatically start on page load* no (así el sonido arranca con el primer clic).
+4. **Textos:** título, frase corta y descripción de `store-page.md`. Idiomas: español e inglés. *Inputs:* mouse, teclado y pantalla táctil.
+5. **Imágenes:** la portada (630×500) y 3 a 5 capturas. Un GIF corto de la hora pico ayuda mucho.
+6. **Precio:** para el primer lanzamiento conviene *gratis* o *pagá lo que quieras* (mínimo 0): más gente lo prueba y deja comentarios.
+7. **Uso de IA:** itch.io pide declarar si el proyecto usa IA generativa. Completalo según cómo se hizo el juego.
+8. Guardá como **Draft**, abrí la vista previa y jugá un día entero en la página real (PC y celular).
 
-## 3. Imágenes de la tienda (Steam)
-| Imagen | Tamaño | Qué mostrar |
-|---|---|---|
-| Cápsula de cabecera | 920×430 | Logo grande + la pizzería con gente |
-| Cápsula principal | 1232×706 | Escena de hora pico, Don Pepino de fondo |
-| Cápsula pequeña | 462×174 | Solo el logo bien legible |
-| Cápsula vertical | 748×896 | Personajes (Rosa, Pepino, cocinero) + logo |
-| Biblioteca (portada) | 600×900 | Igual que la vertical |
-| Biblioteca (héroe) | 3840×1240 | El salón de noche, sin texto |
-| Logo de biblioteca | 1280×720 (PNG transparente) | Logo |
-| Capturas | 1920×1080 (mín. 5) | `marketing/screenshots/` |
+## 3. Publicar
+1. Poné el link de la página en `ITCH_URL` (`js/data.js`), volvé a correr `node tools/build-itch.js` y reemplazá el zip.
+2. Cambiá *Visibility* a **Public**.
+3. Escribí un **devlog** corto de lanzamiento (qué es, cómo se juega, qué viene). Cada actualización grande, otro devlog: los seguidores reciben aviso.
+4. Respondé los comentarios los primeros días: es donde aparecen los bugs reales.
 
-Consejo: en la cápsula pequeña el logo tiene que leerse en 2 segundos. Usá los colores del juego (dorado y rojo sobre violeta oscuro).
+## 4. Difusión
+- Comunidades: r/WebGames, r/IndieGaming, r/tycoon, r/uruguay, r/argentina, grupos de devs uruguayos.
+- Videos cortos (TikTok / Shorts / Reels), 2-3 por semana:
+  - "Le serví ananá a un jubilado" (gusto en rojo y bastón).
+  - "Día de partido en mi pizzería" (x3, fila llena, turbo).
+  - "Armé la pizzería más linda del barrio" (time-lapse del editor).
+  - "La receta secreta de la abuela" (diálogo con Doña Rosa).
+- Creadores que juegan tycoons y juegos "cozy": canales chicos y medianos responden más.
 
-## 4. Guion del tráiler (≈45 s)
+## 5. Guion del tráiler (≈40 s)
 | Tiempo | Imagen | Texto en pantalla |
 |---|---|---|
-| 0–4 s | Puerta del local vieja, Doña Rosa: "Tu abuela te dejó la pizzería" | — |
-| 4–10 s | Primer cliente, la pizza sale del horno, ¡ding!, monedas | "Empezá con un terreno vacío" |
-| 10–16 s | Creador de recetas: ananá + jamón, la tira de gustos en verde y rojo | "Inventá tus pizzas" |
+| 0–4 s | El terreno vacío, Doña Rosa: "Tu abuela tuvo su pizzería acá" | — |
+| 4–10 s | La obra, el horno, el primer cliente, ¡ding!, monedas | "Empezá con un terreno vacío" |
+| 10–16 s | Creador de recetas: la tira de gustos en verde y rojo | "Inventá tus pizzas" |
 | 16–22 s | Editor: rocola, tele, mesas | "Armá tu salón" |
-| 22–30 s | Día de partido: fila llena, turbo en la cocina, fainá, mesas sucias | "Sobreviví la hora pico" |
-| 30–36 s | Lluvia, motos de delivery saliendo | "Delivery, clima, eventos" |
-| 36–42 s | Don Pepino: "Este barrio es mío, pibe" | "Ganale la guerra a Don Pepino" |
-| 42–45 s | Logo + "Agregalo a tu lista de deseos" | Fecha / Steam |
+| 22–30 s | Día de partido: fila llena, turbo, fainá, mesas sucias | "Sobreviví la hora pico" |
+| 30–36 s | Don Pepino: "Este barrio es mío, pibe" | "Ganale la guerra a Don Pepino" |
+| 36–40 s | Logo | "Gratis en itch.io" |
 
-Música: la cumbia de la jornada, acelerando en la hora pico.
-
-## 5. Videos cortos para redes (TikTok / Shorts / Reels)
-- "Le serví ananá a un jubilado" (gusto en rojo + bastón).
-- "Día de partido en mi pizzería" (x3, fila llena, ¡A full!).
-- "Armé la pizzería más linda del barrio" (time-lapse del editor).
-- "La receta secreta de la abuela" (diálogo con Doña Rosa).
-Publicar 2–3 por semana desde que exista la página de tienda.
-
-## 6. Prensa y creadores
-- Kit de prensa: `marketing/press-kit.md` + capturas + GIFs.
-- Escribir a creadores que juegan tycoons y juegos "cozy" (canales chicos y medianos responden más).
-- Comunidades: r/tycoon, r/IndieGaming, r/uruguay, r/argentina, grupos de devs uruguayos.
-
-## 7. Pruebas con personas antes de lanzar
-- 5–10 personas que no conozcan el juego, sin explicarles nada.
+## 6. Pruebas con personas antes de publicar
+- 5 a 10 personas que no conozcan el juego, sin explicarles nada.
 - Mirar: ¿entienden el primer día solos? ¿en qué minuto se aburren? ¿qué no encuentran?
 - Ajustar la dificultad de la campaña con esos datos (hoy está calibrada con bots).
