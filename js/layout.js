@@ -5,7 +5,6 @@
    ========================================================= */
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-const ICON = { mesa: '🍽️', planta: '🪴', farol: '🏮', bebidas: '🥤', tele: '📺', rocola: '🎵' };
 const tileX = c => c * TILE + 4;
 const tileY = r => GY0 + r * TILE + 7;          // altura de los pies dentro de la baldosa
 const tileAt = (x, y) => ({ c: Math.floor(x / TILE), r: Math.floor((y - GY0) / TILE) });
@@ -149,12 +148,12 @@ function renderEditBar() {
   if (overlay !== 'edit') { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
   const next = AREA[S.area + 1];
   const tool = (k, label, dis = false, ttl = '') => `<button data-ed="${k}" class="${ED.tool === k && !ED.held ? 'on' : ''}"${dis ? ' disabled' : ''}${ttl ? ` title="${esc(ttl)}"` : ''}>${label}</button>`;
-  bar.innerHTML = `<div class="ed-row">${Object.keys(ITEMS).map(k => tool(k, `${ICON[k]} ${tr(ITEMS[k].n)} ${fmt(ITEMS[k].cost)}`, S.cash < ITEMS[k].cost, ITEMS[k].d ? tr(ITEMS[k].d) : '')).join('')}
-      ${tool('move', '✋ ' + tr('Mover'))}${tool('sell', '💲 ' + tr('Vender (50%)'))}</div>
+  bar.innerHTML = `<div class="ed-row">${Object.keys(ITEMS).map(k => tool(k, `${tr(ITEMS[k].n)} ${fmt(ITEMS[k].cost)}`, S.cash < ITEMS[k].cost, ITEMS[k].d ? tr(ITEMS[k].d) : '')).join('')}
+      ${tool('move', tr('Mover'))}${tool('sell', tr('Vender (50%)'))}</div>
     <div class="ed-row"><span class="grow">${esc(ED.held ? tr('Tocá dónde ponerlo.') : ED.msg || tr('Elegí un mueble y tocá el piso del salón.'))}</span>
-      <span>🍽️ ${tablesCount()} · ✨ ${tr('Ambiente')} ${ambiance()} · <b class="gold">${fmt(S.cash)}</b></span>
-      ${next ? tool('area', `🧱 ${tr(next.n)} ${fmt(next.cost)}`, S.cash < next.cost) : ''}
-      <button data-ed="done" class="big">✔ ${tr('Listo')}</button></div>`;
+      <span>${tr('Mesas')} ${tablesCount()} · ${tr('Ambiente')} ${ambiance()} · <b class="gold">${fmt(S.cash)}</b></span>
+      ${next ? tool('area', `${tr(next.n)} ${fmt(next.cost)}`, S.cash < next.cost) : ''}
+      <button data-ed="done" class="big">${tr('Listo')}</button></div>`;
   bar.classList.remove('hidden');
 }
 $('editbar').addEventListener('click', e => {

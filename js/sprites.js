@@ -226,7 +226,7 @@ function draw() {
   if (day && R.turbo > 0) {
     cx.fillStyle = `rgba(255,120,0,${0.25 + 0.15 * Math.sin(performance.now() / 70)})`;
     cx.fillRect(150, 0, 170, 2); cx.fillRect(150, 84, 170, 2); cx.fillRect(150, 0, 2, 86); cx.fillRect(318, 0, 2, 86);
-    ptext(tr('A FULL!'), 222, 4, '#ff9f43');
+    ptext(tr('TURBO'), 222, 4, '#ff9f43');
   }
   if (day && R.closing) { const cl = tr('CERRADO'); r(6, 92, textW(cl) + 3, 7, '#2d3436'); ptext(cl, 7, 93, '#e74c3c', null); }
   if (day && paused && !modal && !overlay && !hintOpen) {

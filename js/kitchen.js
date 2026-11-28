@@ -81,7 +81,7 @@ function breakOven(ov) {
   // las pizzas que estaban adentro se rehacen (los insumos ya se usaron)
   ov.slots.forEach(s => { if (!s.order.cancel) { s.order.state = 'queued'; R.orders.unshift(s.order); } });
   ov.slots = [];
-  R.st.events.push('🔧 Horno fuera de servicio');
+  R.st.events.push('Horno fuera de servicio');
 }
 
 // ---------- Delivery ----------
@@ -189,8 +189,8 @@ function startBulk(id, n, payAmt, due) {
   R.bulk = b;
   R.orders.unshift(...b.orders);   // tienen prioridad en la cocina
   const pz = recName(getRecipe(id));
-  R.st.events.push('🎂 ' + tr('Pedido grande: {n} {pz}', { n, pz }));
-  toast('🎂 ' + tr('Pedido aceptado: {n} {pz} para las {h}', { n, pz, h: clockStr(due) }));
+  R.st.events.push(tr('Pedido grande: {n} {pz}', { n, pz }));
+  toast(tr('Pedido aceptado: {n} {pz} para las {h}', { n, pz, h: clockStr(due) }));
 }
 function bulkProgress(o) {
   const b = o.bulk;
@@ -207,7 +207,7 @@ function bulkProgress(o) {
     bumpRep(0.15);
     checkRank(); checkAch();
     unlockAch('cumple');
-    toast('🎂 ' + tr('¡Pedido grande entregado! +{p}', { p: fmt(b.pay) }));
+    toast(tr('¡Pedido grande entregado! +{p}', { p: fmt(b.pay) }));
     SFX.fanfare();
   }
 }
@@ -217,9 +217,9 @@ function failBulk() {
   b.over = true;
   b.orders.forEach(o => { o.cancel = true; });
   bumpRep(-0.3);
-  toast('🎂 ' + tr('No llegaste con el pedido grande. -reputación'));
+  toast(tr('No llegaste con el pedido grande. -reputación'));
   SFX.bad();
-  R.st.events.push('🎂 ' + tr('Pedido grande fallido'));
+  R.st.events.push(tr('Pedido grande fallido'));
 }
 
 function updateKitchen(dt) {

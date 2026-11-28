@@ -6,13 +6,13 @@
 let optPrevPaused = false, urgentPrevPaused = false;
 
 function spend(cost) {
-  if (S.cash < cost) { SFX.bad(); toast('💸 ' + tr('No te alcanza la plata.')); return false; }
+  if (S.cash < cost) { SFX.bad(); toast(tr('No te alcanza la plata.')); return false; }
   S.cash -= cost;
   SFX.buy();
   return true;
 }
 function buyIng(k, n) {
-  if (spaceLeft() < n) { toast('🧊 ' + tr('No hay lugar en la heladera.')); SFX.bad(); return; }
+  if (spaceLeft() < n) { toast(tr('No hay lugar en la heladera.')); SFX.bad(); return; }
   const cost = packPrice(k, overlay === 'urgent' ? 1.5 : 1) * n / 10;
   if (!spend(cost)) return;
   addStock(k, n);
@@ -55,7 +55,7 @@ function restock() {
   if (!plan.n) return;
   plan.buys.forEach(k => { const p = packPrice(k); S.cash -= p; S.bought += p; addStock(k, 10); });
   SFX.buy();
-  toast('🔁 ' + tr('Repusiste {n} unidades por {p}.', { n: plan.n, p: fmt(plan.cost) }));
+  toast(tr('Repusiste {n} unidades por {p}.', { n: plan.n, p: fmt(plan.cost) }));
 }
 
 function openUrgent() {
@@ -89,7 +89,7 @@ function confirmNew(fn) {
 function wipeGame() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nada */ }
   goTitle();
-  toast('🗑 ' + tr('Partida borrada.'));
+  toast(tr('Partida borrada.'));
 }
 // Título con el local funcionando de fondo (vitrina: no guarda nada ni suena)
 function goTitle() {
@@ -122,7 +122,7 @@ function act(a, v) {
     case 'lang': setLang(v); return;
     case 'continue': {
       const s = loadSave();
-      if (s) startFromSave(s); else { toast('⚠ ' + tr('No se pudo cargar la partida.')); renderPanel(); }
+      if (s) startFromSave(s); else { toast(tr('No se pudo cargar la partida.')); renderPanel(); }
       return;
     }
     case 'help': phase = 'help'; break;
@@ -146,7 +146,7 @@ function act(a, v) {
         S.learned.push(v);
         Object.keys(PZ[v].ing).forEach(k => { if (!S.ings.includes(k)) S.ings.push(k); });
         if (S.menu.length < MENU_MAX) S.menu.push(classicRecipe(v));
-        toast('📜 ' + tr('Nueva receta: {n}', { n: tr(PZ[v].n) }));
+        toast(tr('Nueva receta: {n}', { n: tr(PZ[v].n) }));
         checkAch();
       }
       break;
@@ -177,17 +177,17 @@ function act(a, v) {
       S.menu.push(rec);
       S.created++;
       DRAFT.tops = []; DRAFT.name = ''; DRAFT.salsa = true;
-      toast('👩‍🍳 ' + tr('"{n}" ya está en el menú.', { n: rec.n }));
+      toast(tr('"{n}" ya está en el menú.', { n: rec.n }));
       SFX.fanfare();
       checkAch();
       break;
     }
     case 'supplier':
-      if (ING[v] && !ING[v].base && !S.ings.includes(v) && spend(ING[v].sup)) { S.ings.push(v); toast('🚚 ' + tr('Nuevo proveedor: {n}', { n: tr(ING[v].n) })); }
+      if (ING[v] && !ING[v].base && !S.ings.includes(v) && spend(ING[v].sup)) { S.ings.push(v); toast(tr('Nuevo proveedor: {n}', { n: tr(ING[v].n) })); }
       break;
     case 'editor': openEditor(); return;
     case 'oven': if (S.ovens < 4 && spend(OVEN_COST[S.ovens])) { S.ovens++; buildRuntime(); } break;
-    case 'wood': if (!S.wood && spend(WOOD_COST)) { S.wood = true; toast('🔥 ' + tr('¡Hornos a leña instalados!')); } break;
+    case 'wood': if (!S.wood && spend(WOOD_COST)) { S.wood = true; toast(tr('¡Hornos a leña instalados!')); } break;
     case 'tables': {
       const it = autoPlace('mesa');
       if (!it) { toast(tr('No entra otra mesa: ampliá el local o reacomodá en el editor.')); SFX.bad(); }
@@ -198,14 +198,14 @@ function act(a, v) {
     case 'fridge': if (S.fridge < 2 && spend(FRIDGE[S.fridge + 1].cost)) S.fridge++; break;
     case 'train': if (!S.trained && spend(TRAIN_COST)) S.trained = true; break;
     case 'delivery':
-      if (!S.delivery && spend(DELIVERY_COST)) { S.delivery = true; S.motos = 1; buildRuntime(); toast('🛵 ' + tr('¡Delivery activado!')); }
+      if (!S.delivery && spend(DELIVERY_COST)) { S.delivery = true; S.motos = 1; buildRuntime(); toast(tr('¡Delivery activado!')); }
       break;
     case 'moto': if (S.delivery && S.motos < MAX_MOTOS && spend(MOTO_COST)) { S.motos++; buildRuntime(); } break;
     case 'hire': {
       const i = Number(v), c = S.candidates[i];
       if (c && S.staff.length < MAX_COOKS) {
         S.staff.push(c); S.candidates.splice(i, 1); buildRuntime();
-        SFX.buy(); toast('👨‍🍳 ' + tr('{n} se suma al equipo.', { n: c.name }));
+        SFX.buy(); toast(tr('{n} se suma al equipo.', { n: c.name }));
         questDone('hire');
       }
       break;
@@ -226,13 +226,13 @@ function act(a, v) {
       if (!S.loan && LOANS[Number(v)]) {
         const amt = LOANS[Number(v)];
         S.loan = { amount: amt, left: LOAN_DAYS, pay: Math.round(amt * (1 + LOAN_RATE) / LOAN_DAYS) };
-        S.cash += amt; SFX.coin(); toast('🏦 ' + tr('Préstamo otorgado: +{p}', { p: fmt(amt) }));
+        S.cash += amt; SFX.coin(); toast(tr('Préstamo otorgado: +{p}', { p: fmt(amt) }));
       }
       break;
-    case 'payLoan': if (S.loan && spend(S.loan.pay * S.loan.left)) { S.loan = null; toast('🏦 ' + tr('Préstamo cancelado.')); } break;
+    case 'payLoan': if (S.loan && spend(S.loan.pay * S.loan.left)) { S.loan = null; toast(tr('Préstamo cancelado.')); } break;
     case 'branch':
       if (S.branches < MAX_BRANCHES && S.rep >= BRANCH_REP && spend(BRANCH_COST[S.branches])) {
-        S.branches++; checkAch(); toast('🏪 ' + tr('¡Abriste una sucursal!')); SFX.fanfare();
+        S.branches++; checkAch(); toast(tr('¡Abriste una sucursal!')); SFX.fanfare();
       }
       break;
     case 'open': openShop(); return;
@@ -242,7 +242,7 @@ function act(a, v) {
       return;
     case 'winok': phase = 'morning'; break;
     case 'urgentClose': overlay = null; paused = urgentPrevPaused; renderPanel(); return;
-    case 'export': if (gameActive) { exportSave(); toast('💾 ' + tr('Partida exportada.')); } return;
+    case 'export': if (gameActive) { exportSave(); toast(tr('Partida exportada.')); } return;
     case 'import': $('importFile').click(); return;
     case 'resetHints': S.hints = {}; CFG.tutorial = true; saveCfg(); toast(tr('Las pistas se van a volver a mostrar.')); break;
     case 'wipe':

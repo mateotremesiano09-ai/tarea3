@@ -184,23 +184,23 @@ function goalText(g) {
   }
   return '';
 }
-const goalList = () => curChapter().goals.map(g => `<p>${goalDone(g) ? '✅' : '⬜'} ${goalText(g)}</p>`).join('');
+const goalList = () => curChapter().goals.map(g => `<p>${ic(goalDone(g) ? 'done' : 'box')} ${goalText(g)}</p>`).join('');
 function friendsLine() {
   const ch = curChapter();
   return (ch.regulars || []).map(id => {
     const n = Math.min(3, S.regulars[id] || 0), done = (S.regulars[id] || 0) >= 99;
-    return `${tr(CHARS[REGULARS[id].who].n)} ${done ? '💛' : '♥'.repeat(n) + '♡'.repeat(3 - n)} <span class="muted">(${tr('le encanta: {i}', { i: tr(ING[REGULARS[id].likes].n) })})</span>`;
+    return `${tr(CHARS[REGULARS[id].who].n)} <span class="gold">${done ? tr('amigo de la casa') : '▮'.repeat(n) + '▯'.repeat(3 - n)}</span> <span class="muted">(${tr('le encanta: {i}', { i: tr(ING[REGULARS[id].likes].n) })})</span>`;
   }).join(' · ');
 }
 // Primeros pasos del capítulo 1: tareas de Doña Rosa ($15 cada una)
 const QUESTS = [
-  ['menu', 'Mirá tu menú y las caritas de cada receta (🍕 Menú)'],
-  ['buy', 'Comprá algún insumo (📦 Insumos)'],
+  ['menu', 'Revisá el menú y los gustos de cada tipo de cliente (Menú)'],
+  ['buy', 'Comprá algún insumo (Insumos)'],
   ['open', 'Abrí la pizzería'],
   ['faina', 'Regalale fainá a un cliente impaciente (tocalo)'],
   ['clean', 'Limpiá una mesa sucia (tocala)'],
-  ['fuga', 'Aprendé la fugazzeta para Doña Rosa (🍕 Menú)'],
-  ['hire', 'Contratá un cocinero para las horas pico (👨‍🍳 Equipo)'],
+  ['fuga', 'Aprendé la fugazzeta para Doña Rosa (Menú)'],
+  ['hire', 'Contratá un cocinero para las horas pico (Equipo)'],
 ];
 function questDone(id) {
   if (!S || !gameActive || S.mode !== 'campaign' || S.chapter !== 0 || S.flags['q_' + id]) return;
@@ -208,19 +208,19 @@ function questDone(id) {
   S.flags['q_' + id] = true;
   S.cash += 15;
   if (phase === 'day' && R) floatText(150, 40, '+$15', '#2ecc71');
-  toast('✔ ' + tr('Tarea de Doña Rosa: +{p}', { p: fmt(15) }));
+  toast(tr('Tarea de Doña Rosa: +{p}', { p: fmt(15) }));
   SFX.pop();
 }
 function questCard() {
   if (S.chapter !== 0 || QUESTS.every(q => S.flags['q_' + q[0]])) return '';
-  return `<div class="card"><b>📝 ${tr('Primeros pasos (Doña Rosa te da {p} por cada uno)', { p: fmt(15) })}</b>
-    ${QUESTS.map(([id, t]) => `<p>${S.flags['q_' + id] ? '✅' : '⬜'} ${tr(t)}</p>`).join('')}</div>`;
+  return `<div class="card"><b>${tr('Primeros pasos (Doña Rosa te da {p} por cada uno)', { p: fmt(15) })}</b>
+    ${QUESTS.map(([id, t]) => `<p>${ic(S.flags['q_' + id] ? 'done' : 'box')} ${tr(t)}</p>`).join('')}</div>`;
 }
 function campaignCard() {
   const ch = curChapter();
-  return `${questCard()}<h3>📖 ${chapterName(S.chapter)} — ${tr(ch.barrio)}</h3>
+  return `${questCard()}<h3>${chapterName(S.chapter)} — ${tr(ch.barrio)}</h3>
     <div class="card">${goalList()}<p class="muted">${tr('Día {d} de {t}', { d: S.day, t: ch.days })}</p>
-    ${ch.regulars ? `<p>🏘️ ${friendsLine()}</p>` : ''}</div>`;
+    ${ch.regulars ? `<p>${friendsLine()}</p>` : ''}</div>`;
 }
 // Se llama al cerrar cada día: 'win', 'fail' o null (sigue)
 function campaignDayEnd(L) {
@@ -236,7 +236,7 @@ function campaignDayEnd(L) {
     return 'win';
   }
   if (S.day >= ch.days) return 'fail';
-  L.campaign = `<div class="card"><b>📖 ${tr('Objetivos')}</b> <span class="muted">(${tr('quedan {n} día(s)', { n: ch.days - S.day })})</span>${goalList()}</div>`;
+  L.campaign = `<div class="card"><b>${tr('Objetivos')}</b> <span class="muted">(${tr('quedan {n} día(s)', { n: ch.days - S.day })})</span>${goalList()}</div>`;
   return null;
 }
 
@@ -263,11 +263,11 @@ function regularPick(c) {
 }
 function regularResult(c, sat) {
   const id = Object.keys(REGULARS).find(k => REGULARS[k] === c.reg), reg = c.reg;
-  if (c.regMiss) { toast(`🏘️ ${tr(CHARS[reg.who].n)}: ${tr(reg.miss)}`); return; }
+  if (c.regMiss) { toast(`${tr(CHARS[reg.who].n)}: ${tr(reg.miss)}`); return; }
   if (sat < 0.6) { floatText(c.x - 6, c.y - 30, '...', '#74b9ff'); return; }
   if ((S.regulars[id] || 0) >= 99) return;
   S.regulars[id] = (S.regulars[id] || 0) + 1;
-  toast(`💛 ${tr(CHARS[reg.who].n)}: ${tr(reg.happy)}`);
+  toast(`${tr(CHARS[reg.who].n)}: ${tr(reg.happy)}`);
   if (S.regulars[id] >= 3) { S.regulars[id] = 99; setTimeout(() => regularReward(reg), 300); }
 }
 function regularReward(reg) {
@@ -286,7 +286,7 @@ function regularReward(reg) {
   } else { S.cash += 300; extra = tr('Te regala {p}.', { p: fmt(300) }); }
   SFX.fanfare();
   confettiT0 = performance.now();
-  dialog([{ who: reg.who, t: reg.reward }], () => toast('🎁 ' + extra));
+  dialog([{ who: reg.who, t: reg.reward }], () => toast(extra));
 }
 
 // ---------- Pantallas ----------
@@ -294,14 +294,14 @@ function screenModes() {
   const p = campProgress();
   const cards = CHAPTERS.map((ch, i) => {
     const demoLock = DEMO && i >= DEMO_CHAPTERS, locked = i > p.unlocked || demoLock, st = p.stars[ch.id] || 0;
-    return `<div class="row${locked ? ' dim' : ''}"><div class="grow"><b>${locked ? '🔒 ' : ''}${chapterName(i)}</b> <span class="gold">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span><br>
+    return `<div class="row${locked ? ' dim' : ''}"><div class="grow"><b>${locked ? ic('lock') + ' ' : ''}${chapterName(i)}</b> <span class="gold">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span><br>
       <span class="muted">${tr(ch.barrio)} · ${tr('{d} días', { d: ch.days })} · ${ch.goals.map(g => goalText(g).replace(/ \(.*\)$/, '')).join(' · ')}</span></div>
       ${btn('playChapter', i, demoLock ? tr('Juego completo') : locked ? tr('Bloqueado') : tr('Jugar'), locked, locked ? '' : 'on')}</div>`;
   }).join('');
-  return `<h2>📖 ${tr('Campaña')}</h2>
+  return `<h2>${tr('Campaña')}</h2>
     <p class="muted">${tr('Cinco barrios de Montevideo, cada uno con su público y sus objetivos. Terminá rápido para ganar más estrellas.')}</p>
     ${cards}
-    <h2>🍕 ${tr('Modo libre')}</h2>
+    <h2>${tr('Modo libre')}</h2>
     <div class="row"><div class="grow">${tr('Sin límite de días. Meta: {c} y {r}★, después sucursales y logros.', { c: fmt(GOAL_CASH), r: GOAL_REP })}</div>${btn('playFree', '', tr('Jugar'), false, 'on')}</div>
     <div class="menu-btns">${btn('back', '', '← ' + tr('Volver'))}</div>`;
 }
@@ -309,23 +309,23 @@ function screenChapterEnd() {
   const ch = curChapter(), win = S.chapterDone === 'win', next = CHAPTERS[S.chapter + 1];
   const st = S.chapterStars || 1;
   return win
-    ? `<h1>🏆 ${tr('¡Capítulo completo!')}</h1>
+    ? `<h1>${tr('¡Capítulo completo!')}</h1>
       <p class="center gold" style="font-size:28px">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</p>
       <p class="center">${chapterName(S.chapter)} — ${tr('lo terminaste en {d} días.', { d: S.day })}</p>
       <div class="card">${goalList()}</div>
-      <div class="menu-btns">${next ? btn('chapterNext', '', '▶ ' + chapterName(S.chapter + 1), false, 'big') : `<p class="center gold">${tr('¡Terminaste la campaña! Sos la leyenda del barrio.')}</p>`}
-        ${btn('chapterRetry', '', '↻ ' + tr('Jugarlo de nuevo (más estrellas)'))}${btn('playFree', '', '🍕 ' + tr('Modo libre'))}${btn('title', '', tr('Menú principal'))}</div>`
-    : `<h1>⌛ ${tr('Se acabó el tiempo')}</h1>
+      <div class="menu-btns">${next ? btn('chapterNext', '', chapterName(S.chapter + 1), false, 'big') : `<p class="center gold">${tr('¡Terminaste la campaña! Sos la leyenda del barrio.')}</p>`}
+        ${btn('chapterRetry', '', tr('Jugarlo de nuevo (más estrellas)'))}${btn('playFree', '', tr('Modo libre'))}${btn('title', '', tr('Menú principal'))}</div>`
+    : `<h1>${tr('Se acabó el tiempo')}</h1>
       <p class="center">${tr('No llegaste a cumplir los objetivos de {n} en {d} días.', { n: chapterName(S.chapter), d: ch.days })}</p>
       <div class="card">${goalList()}</div>
-      <div class="menu-btns">${btn('chapterRetry', '', '↻ ' + tr('Reintentar capítulo'), false, 'big')}${btn('title', '', tr('Menú principal'))}</div>`;
+      <div class="menu-btns">${btn('chapterRetry', '', tr('Reintentar capítulo'), false, 'big')}${btn('title', '', tr('Menú principal'))}</div>`;
 }
 // Fin de la demo: invita a sumar el juego a la lista de deseos
 function screenDemoEnd() {
-  return `<h1>🍕 ${tr('¡Gracias por jugar la demo!')}</h1>
+  return `<h1>${tr('¡Gracias por jugar la demo!')}</h1>
     <p class="center">${tr('En el juego completo te esperan los 5 barrios de la campaña, el modo libre sin límite, sucursales, delivery y todos los logros.')}</p>
     ${S ? `<p class="center muted">${tr('Vendiste {n} pizzas y llegaste a {r}★.', { n: S.sold, r: S.rep.toFixed(1) })}</p>` : ''}
-    <div class="menu-btns">${STORE_URL ? `<a class="btnlink" href="${esc(STORE_URL)}" target="_blank" rel="noopener">⭐ ${tr('Agregalo a tu lista de deseos')}</a>` : `<p class="center gold">⭐ ${tr('Agregalo a tu lista de deseos en la tienda')}</p>`}
+    <div class="menu-btns">${STORE_URL ? `<a class="btnlink" href="${esc(STORE_URL)}" target="_blank" rel="noopener">${tr('Agregalo a tu lista de deseos')}</a>` : `<p class="center gold">${tr('Agregalo a tu lista de deseos en la tienda')}</p>`}
       ${btn('title', '', tr('Menú principal'))}</div>`;
 }
 // Acciones de la campaña (las llama act())

@@ -56,6 +56,11 @@ html, body {
 #hRep { color: var(--gold); letter-spacing: 1px; }
 .rank { color: var(--muted); font-size: 12px; }
 .hud-btns { display: flex; flex-wrap: wrap; gap: 4px; }
+/* íconos pixel art (js/icons.js) */
+.ic { display: inline-block; width: 18px; height: 18px; background: no-repeat center / contain; image-rendering: pixelated; image-rendering: crisp-edges; vertical-align: -4px; }
+#hud button .ic { width: 16px; height: 16px; vertical-align: -3px; }
+#hWeather .ic { width: 20px; height: 20px; vertical-align: -5px; }
+body.nogame #stock { visibility: hidden; }
 body.nogame .ingame { display: none; }
 
 button {
@@ -106,8 +111,9 @@ button.danger:hover:not(:disabled) { background: #a32626; }
 }
 #panel.hidden, #modal.hidden, #hint.hidden { display: none; }
 #panel h1 { color: var(--gold); font-size: 34px; text-align: center; text-shadow: 3px 3px 0 #b03a2e; margin: 10px 0; }
-#panel h2 { color: var(--gold); font-size: 20px; margin-bottom: 8px; }
-#panel h3 { color: var(--border); font-size: 15px; margin: 12px 0 6px; }
+#panel h2 { color: var(--gold); font-size: 19px; margin-bottom: 8px; letter-spacing: .5px; }
+/* subtítulos de sección: versalitas con una línea fina abajo */
+#panel h3 { color: var(--border); font-size: 12px; text-transform: uppercase; letter-spacing: 2px; margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
 #panel p { margin: 6px 0; line-height: 1.4; }
 #panel ul { margin: 4px 0 8px 22px; line-height: 1.5; }
 .muted { color: var(--muted); }
@@ -302,7 +308,14 @@ body.editing #hud, body.editing #stage, body.editing #editbar { width: min(100%,
 /* ---------- Recetas ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
 .chips button { font-size: 12px; padding: 3px 7px; }
-.faces { display: inline-flex; flex-wrap: wrap; gap: 2px 8px; font-size: 13px; }
+/* gustos de cada tipo de cliente: tira de colores */
+.prefs { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; vertical-align: middle; }
+.pref { font-size: 11px; line-height: 1; padding: 3px 5px; border: 1px solid rgba(0, 0, 0, .45); color: #1b1020; cursor: help; }
+.pref.p4 { background: #2ecc71; }
+.pref.p3 { background: #b8e08a; }
+.pref.p2 { background: #8f7f8e; color: #fbefd5; }
+.pref.p1 { background: #e74c3c; color: #fff; }
+.prefs.legend .pref { cursor: default; }
 .card input[type=text] {
   font-family: inherit; font-weight: bold; font-size: 14px; color: var(--text);
   background: #1b1020; border: 2px solid var(--line); padding: 3px 6px; width: min(260px, 100%);

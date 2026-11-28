@@ -21,7 +21,7 @@ function loop(now) {
   } catch (err) {
     console.error(err);
     paused = true;
-    if (!errShown) { errShown = true; toast('⚠ ' + tr('Error inesperado: {m}', { m: err.message })); }
+    if (!errShown) { errShown = true; toast(tr('Error inesperado: {m}', { m: err.message })); }
   }
   hudAcc += dt;
   if (hudAcc > 0.1) { hudAcc = 0; updateHud(); }
@@ -82,11 +82,11 @@ $('importFile').addEventListener('change', e => {
   e.target.value = '';
   if (!f) return;
   importSave(f, s => {
-    if (!s) { toast('⚠ ' + tr('Ese archivo no es una partida válida.')); SFX.bad(); return; }
+    if (!s) { toast(tr('Ese archivo no es una partida válida.')); SFX.bad(); return; }
     overlay = null;
     startFromSave(s);
     save();
-    toast('📂 ' + tr('Partida importada: día {d}', { d: s.day }));
+    toast(tr('Partida importada: día {d}', { d: s.day }));
   });
 });
 
@@ -136,6 +136,14 @@ LANG = wantLang === 'es' || LANGS[wantLang] ? wantLang : 'es';
 document.documentElement.lang = LANG;
 applyStaticTexts();
 goTitle();
+// Ícono de la pestaña: la pizza pixel del juego (en vez de un emoji)
+(() => {
+  const small = makeCanvas(8, 8), big = makeCanvas(32, 32), g = big.getContext('2d');
+  withCtx(small.getContext('2d'), () => drawPizza(0, 0, 'muzza'));
+  g.imageSmoothingEnabled = false;
+  g.drawImage(small, 0, 0, 32, 32);
+  $('favicon').href = big.toDataURL();
+})();
 requestAnimationFrame(loop);
 
 // Acceso para pruebas automáticas: solo con ?debug en la URL

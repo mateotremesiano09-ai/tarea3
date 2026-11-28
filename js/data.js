@@ -64,12 +64,12 @@ const ITEMS = {
 // ---------- Clientes ----------
 // will = cuánto pagan · pat = paciencia · tip = propina
 const CTYPES = {
-  familia:    { n: 'Familias',    will: 1.0,  pat: 1.1,  tip: 1.2 },
-  estudiante: { n: 'Estudiantes', will: 0.85, pat: 1.0,  tip: 0.6 },
-  oficinista: { n: 'Oficinistas', will: 1.2,  pat: 0.75, tip: 1.0 },
-  jubilado:   { n: 'Jubilados',   will: 0.9,  pat: 1.4,  tip: 1.1 },
-  turista:    { n: 'Turistas',    will: 1.35, pat: 1.0,  tip: 1.4 },
-  hincha:     { n: 'Hinchas',     will: 1.0,  pat: 0.9,  tip: 0.8 },
+  familia:    { n: 'Familias',    s: 'Fam', will: 1.0,  pat: 1.1,  tip: 1.2 },
+  estudiante: { n: 'Estudiantes', s: 'Est', will: 0.85, pat: 1.0,  tip: 0.6 },
+  oficinista: { n: 'Oficinistas', s: 'Ofi', will: 1.2,  pat: 0.75, tip: 1.0 },
+  jubilado:   { n: 'Jubilados',   s: 'Jub', will: 0.9,  pat: 1.4,  tip: 1.1 },
+  turista:    { n: 'Turistas',    s: 'Tur', will: 1.35, pat: 1.0,  tip: 1.4 },
+  hincha:     { n: 'Hinchas',     s: 'Hin', will: 1.0,  pat: 0.9,  tip: 0.8 },
 };
 // Quién viene según la hora (modo libre; la campaña lo ajusta por barrio)
 const MIX = [
@@ -135,25 +135,25 @@ const WEEK = [
 const weekday = d => WEEK[(Math.max(1, d) - 1) % 7];
 
 const WEATHER = [
-  { id: 'sol',    n: '☀️ Soleado', w: 4,   flow: 1,    deliv: 1,   d: 'Día normal.' },
-  { id: 'nube',   n: '⛅ Nublado', w: 3,   flow: 1,    deliv: 1.2, d: 'Algunos prefieren pedir a domicilio.' },
-  { id: 'lluvia', n: '🌧️ Lluvia',  w: 2,   flow: 0.7,  deliv: 2.5, d: 'Poca gente en el local, muchísimo delivery.' },
-  { id: 'calor',  n: '🥵 Calor',   w: 1.5, flow: 0.85, deliv: 1,   d: 'Menos gente y con menos paciencia.', pat: 0.8 },
-  { id: 'frio',   n: '🥶 Frío',    w: 1.5, flow: 1.1,  deliv: 1.5, d: 'Con frío dan más ganas de pizza.' },
+  { id: 'sol',    n: 'Soleado', w: 4,   flow: 1,    deliv: 1,   d: 'Día normal.' },
+  { id: 'nube',   n: 'Nublado', w: 3,   flow: 1,    deliv: 1.2, d: 'Algunos prefieren pedir a domicilio.' },
+  { id: 'lluvia', n: 'Lluvia',  w: 2,   flow: 0.7,  deliv: 2.5, d: 'Poca gente en el local, muchísimo delivery.' },
+  { id: 'calor',  n: 'Calor',   w: 1.5, flow: 0.85, deliv: 1,   d: 'Menos gente y con menos paciencia.', pat: 0.8 },
+  { id: 'frio',   n: 'Frío',    w: 1.5, flow: 1.1,  deliv: 1.5, d: 'Con frío dan más ganas de pizza.' },
 ];
 
 // Noticias de la mañana (afectan todo el día). mix = cambia quién viene.
 const NEWS = [
-  { id: 'partido',  n: '⚽ Partido de fútbol',      d: 'Juega la celeste: el barrio se llena de hinchas.', flow: 1.5, mix: { hincha: 5 } },
-  { id: 'feriado',  n: '🎉 Feriado',                d: 'Las familias salen a comer (+30% clientes).', flow: 1.3, mix: { familia: 2 } },
-  { id: 'festival', n: '🎪 Festival en la plaza',   d: 'Más clientes, muchos turistas y dispuestos a gastar.', flow: 1.3, will: 1.1, mix: { turista: 3 } },
-  { id: 'crucero',  n: '🛳️ Llegó un crucero',       d: 'El puerto se llena de turistas.', flow: 1.2, mix: { turista: 4 } },
-  { id: 'parciales', n: '🎒 Semana de parciales',   d: 'Los estudiantes salen a comer algo barato.', flow: 1.1, mix: { estudiante: 3 } },
-  { id: 'queso',    n: '🧀 Suba del queso',         d: 'El queso cuesta el doble hoy.', price: { queso: 2 } },
-  { id: 'harina',   n: '🌾 Oferta de harina',       d: 'La masa sale a mitad de precio hoy.', price: { masa: 0.5 } },
-  { id: 'critico',  n: '🎩 Visita un crítico',      d: 'Un crítico gastronómico viene hoy. Atendelo rápido y bien.' },
-  { id: 'paro',     n: '🚌 Paro de transporte',     d: 'Menos gente en la calle, más pedidos por delivery.', flow: 0.75, deliv: 1.6, mix: { oficinista: 0.5 } },
-  { id: 'promo',    n: '📉 2x1 en lo de Don Pepino', d: 'La pizzería rival hace promo y te saca clientes hoy.', flow: 0.8, rival: true },
+  { id: 'partido',  n: 'Partido de fútbol',      d: 'Juega la celeste: el barrio se llena de hinchas.', flow: 1.5, mix: { hincha: 5 } },
+  { id: 'feriado',  n: 'Feriado',                d: 'Las familias salen a comer (+30% clientes).', flow: 1.3, mix: { familia: 2 } },
+  { id: 'festival', n: 'Festival en la plaza',   d: 'Más clientes, muchos turistas y dispuestos a gastar.', flow: 1.3, will: 1.1, mix: { turista: 3 } },
+  { id: 'crucero',  n: 'Llegó un crucero',       d: 'El puerto se llena de turistas.', flow: 1.2, mix: { turista: 4 } },
+  { id: 'parciales', n: 'Semana de parciales',   d: 'Los estudiantes salen a comer algo barato.', flow: 1.1, mix: { estudiante: 3 } },
+  { id: 'queso',    n: 'Suba del queso',         d: 'El queso cuesta el doble hoy.', price: { queso: 2 } },
+  { id: 'harina',   n: 'Oferta de harina',       d: 'La masa sale a mitad de precio hoy.', price: { masa: 0.5 } },
+  { id: 'critico',  n: 'Visita un crítico',      d: 'Un crítico gastronómico viene hoy. Atendelo rápido y bien.' },
+  { id: 'paro',     n: 'Paro de transporte',     d: 'Menos gente en la calle, más pedidos por delivery.', flow: 0.75, deliv: 1.6, mix: { oficinista: 0.5 } },
+  { id: 'promo',    n: '2x1 en lo de Don Pepino', d: 'La pizzería rival hace promo y te saca clientes hoy.', flow: 0.8, rival: true },
 ];
 
 const ACH = [
@@ -180,16 +180,16 @@ const ACH = [
 
 // Tutorial contextual: cada pista aparece una sola vez por partida
 const HINTS = {
-  welcome:  '👋 ¡Bienvenido! Esto es la mañana: acá preparás el día. Revisá las pestañas y cuando estés listo tocá "¡Abrir la pizzería!".',
-  insumos:  '📦 Los insumos se vencen y la heladera tiene lugar limitado. Comprá lo que vas a usar: mirá cuántos días dura cada cosa.',
-  recetas:  '👩‍🍳 Podés inventar tus propias pizzas. Cada tipo de cliente tiene sus gustos: mirá las caritas antes de agregarla al menú.',
-  editor:   '🛋️ Este es tu salón: elegí un mueble abajo y tocá el piso para ubicarlo. Las sillas tienen que quedar con lugar para llegar.',
-  patience: '😤 La barrita sobre la cabeza es la paciencia. Tocá a un cliente para regalarle una porción de fainá (gasta 1 de masa) y calmarlo.',
-  dirty:    '🧽 Quedó una mesa sucia: nadie se sienta ahí y baja la satisfacción. Tocála para limpiarla (o contratá un mozo).',
-  tired:    '😓 Un cocinero está cansado y trabaja más lento. Tocálo para mandarlo a descansar un ratito cuando termine lo que está haciendo.',
-  turbo:    '🔥 ¡Se llena! El botón 🔥 pone la cocina "a full" unos segundos, pero cansa a los cocineros. Atajo: tecla T.',
-  report:   '📋 Este es el cierre del día. Fijate por qué perdiste clientes: el consejo de abajo te orienta.',
-  delivery: '🛵 ¡Entró un pedido por teléfono! Cuando sale del horno, una moto lo lleva sola.',
+  welcome:  '¡Bienvenido! Esto es la mañana: acá preparás el día. Revisá las pestañas y cuando estés listo tocá "¡Abrir la pizzería!".',
+  insumos:  'Los insumos se vencen y la heladera tiene lugar limitado. Comprá lo que vas a usar: mirá cuántos días dura cada cosa.',
+  recetas:  'Podés inventar tus propias pizzas. Cada tipo de cliente tiene sus gustos: la tira de colores muestra a quién le gusta cada receta.',
+  editor:   'Este es tu salón: elegí un mueble abajo y tocá el piso para ubicarlo. Las sillas tienen que quedar con lugar para llegar.',
+  patience: 'La barrita sobre la cabeza es la paciencia. Tocá a un cliente para regalarle una porción de fainá (gasta 1 de masa) y calmarlo.',
+  dirty:    'Quedó una mesa sucia: nadie se sienta ahí y baja la satisfacción. Tocála para limpiarla (o contratá un mozo).',
+  tired:    'Un cocinero está cansado y trabaja más lento. Tocálo para mandarlo a descansar un ratito cuando termine lo que está haciendo.',
+  turbo:    'Se está llenando. El botón de turbo acelera la cocina unos segundos, pero cansa a los cocineros. Atajo: tecla T.',
+  report:   'Este es el cierre del día. Fijate por qué perdiste clientes: el consejo de abajo te orienta.',
+  delivery: '¡Entró un pedido por teléfono! Cuando sale del horno, una moto lo lleva sola.',
 };
 
 const COOK_NAMES = ['Tano', 'Luigi', 'Marta', 'Pocho', 'Rita', 'Beto', 'Nacho', 'Sofi', 'Chiche', 'Gino',

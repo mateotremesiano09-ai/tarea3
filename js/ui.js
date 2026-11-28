@@ -34,7 +34,7 @@ function setLang(l) {
 function applyStaticTexts() {
   const set = (id, title, text) => { const el = $(id); el.title = tr(title); el.setAttribute('aria-label', tr(title)); if (text) el.textContent = tr(text); };
   set('bPause', 'Pausa (Espacio)');
-  set('bTurbo', '¡A full! Acelera la cocina un rato (tecla T)');
+  set('bTurbo', 'Turbo: acelera la cocina un rato (tecla T)');
   set('bUrgent', 'Pedido urgente de insumos (+50%)');
   set('bOpts', 'Opciones');
   set('bMusic', 'Música');
@@ -45,7 +45,7 @@ function applyStaticTexts() {
   cv.setAttribute('aria-label', tr('Pizzería: tocá clientes, mesas y cocineros'));
   document.title = tr('Pizzería Pixel — Tycoon');
 }
-const langButtons = () => `<div class="center lang">${btn('lang', 'es', '🇺🇾 Español', false, LANG === 'es' ? 'on' : '')}${btn('lang', 'en', '🇬🇧 English', false, LANG === 'en' ? 'on' : '')}</div>`;
+const langButtons = () => `<div class="center lang">${btn('lang', 'es', 'Español', false, LANG === 'es' ? 'on' : '')}${btn('lang', 'en', 'English', false, LANG === 'en' ? 'on' : '')}</div>`;
 
 function renderPanel() {
   // la barra del editor solo vive mientras el editor está abierto (p. ej. al importar o empezar otra partida)
@@ -87,13 +87,13 @@ function screenTitle() {
   const s = loadSave();
   const where = s ? (s.mode === 'campaign' && typeof chapterName === 'function' ? chapterName(s.chapter) + ' · ' : '') + tr('día {d}', { d: s.day }) + ' · ' + fmt(s.cash) : '';
   return `<div class="tcard"><img class="logo" src="${logoURL()}" alt="Pizzería Pixel">
-    <p class="center gold">${tr('Una pizzería de barrio rioplatense')}${DEMO ? ' · <b>DEMO</b>' : ''}</p>
-    <p class="center muted">${tr('Heredaste un localcito con un horno viejo y $300.')}<br>${tr('Convertilo en la mejor pizzería de la ciudad.')}</p>
+    <p class="center gold">${tr('Construí y gestioná tu propia pizzería')}${DEMO ? ' · <b>DEMO</b>' : ''}</p>
+    <p class="center muted">${tr('Empezás con un terreno vacío y un presupuesto. El resto depende de vos.')}</p>
     <div class="menu-btns">
-      ${s ? btn('continue', '', `▶ ${tr('Continuar')} (${where})`, false, 'big') : ''}
-      ${btn('new', '', '★ ' + tr('Nueva partida'), false, s ? '' : 'big')}
-      ${btn('help', '', '? ' + tr('Cómo jugar'))}
-      ${btn('options', '', '⚙ ' + tr('Opciones'))}
+      ${s ? btn('continue', '', `${tr('Continuar')} (${where})`, false, 'big') : ''}
+      ${btn('new', '', tr('Nueva partida'), false, s ? '' : 'big')}
+      ${btn('help', '', tr('Cómo jugar'))}
+      ${btn('options', '', tr('Opciones'))}
     </div>
     ${langButtons()}</div>`;
 }
@@ -101,55 +101,55 @@ function screenTitle() {
 function screenHelp() {
   const li = s => `<li>${tr(s)}</li>`;
   return `<h2>${tr('Cómo jugar')}</h2>
-    <p>🌅 <b>${tr('Mañana')}:</b> ${tr('comprás insumos, armás el menú (¡con recetas propias!), amueblás el salón, armás tu equipo, elegís publicidad y manejás el banco. Mirá el clima, el ingrediente de moda, las noticias y quién viene hoy.')}</p>
-    <p>🍕 <b>${tr('Jornada (11:00 a 23:00)')}:</b> ${tr('los clientes hacen fila, piden y pagan. Los cocineros arman la pizza y la llevan al horno (2 por horno). Después comen en una mesa o se la llevan.')}</p>
-    <p>👥 <b>${tr('Cada cliente es distinto')}:</b> ${tr('oficinistas apurados al mediodía, familias a la noche, hinchas los días de partido, turistas que pagan bien... Cada tipo tiene sus gustos: mirá las caritas de cada receta.')}</p>
-    <p>📅 <b>${tr('Semana')}:</b> ${tr('el lunes es tranquilo y el viernes y el finde viene más gente (más familias y turistas). Prepará stock y equipo para el finde.')}</p>
-    <p>👆 <b>${tr('Durante el día podés')}:</b></p>
+    <p><b>${tr('Mañana')}:</b> ${tr('comprás insumos, armás el menú (¡con recetas propias!), amueblás el salón, armás tu equipo, elegís publicidad y manejás el banco. Mirá el clima, el ingrediente de moda, las noticias y quién viene hoy.')}</p>
+    <p><b>${tr('Jornada (11:00 a 23:00)')}:</b> ${tr('los clientes hacen fila, piden y pagan. Los cocineros arman la pizza y la llevan al horno (2 por horno). Después comen en una mesa o se la llevan.')}</p>
+    <p><b>${tr('Cada cliente es distinto')}:</b> ${tr('oficinistas apurados al mediodía, familias a la noche, hinchas los días de partido, turistas que pagan bien. Cada tipo tiene sus gustos: fijate en la tira de colores de cada receta.')}</p>
+    <p><b>${tr('Semana')}:</b> ${tr('el lunes es tranquilo y el viernes y el finde viene más gente (más familias y turistas). Prepará stock y equipo para el finde.')}</p>
+    <p><b>${tr('Durante el día podés')}:</b></p>
     <ul>
       ${li('Tocar a un cliente impaciente para regalarle fainá (gasta 1 de masa, hay que esperar entre una y otra).')}
       ${li('Tocar una mesa sucia para limpiarla (o contratar mozos que lo hagan solos).')}
       ${li('Tocar a un cocinero cansado para mandarlo a descansar.')}
-      ${li('Usar 🔥 ¡A full! para acelerar la cocina en la hora pico (cansa al equipo).')}
+      ${li('Usar el turbo para acelerar la cocina en la hora pico (cansa al equipo).')}
       ${li('Decidir qué hacer cuando pasa algo: pedidos grandes, hornos rotos, cortes de luz, inspecciones...')}
     </ul>
-    <p>🛋️ <b>${tr('Salón')}:</b> ${tr('en 🔧 Local → Editar salón ubicás mesas y decoración. La decoración suma ambiente: más clientes, más paciencia y más propina.')}</p>
-    <p>📦 <b>${tr('Insumos')}:</b> ${tr('se vencen y la heladera tiene lugar limitado. Se usa primero lo más viejo.')}</p>
-    <p>⭐ <b>${tr('Reputación')}:</b> ${tr('sube con atención rápida, precios justos, recetas que gusten, un local limpio y lindo. Ojo con Don Pepino, la pizzería rival.')}</p>
-    <p>💸 ${tr('Al cierre pagás sueldos, alquiler y cuotas.')} <span class="bad">${tr('3 días seguidos en rojo = quiebra.')}</span></p>
-    <p>⌨️ ${tr('Espacio = pausa · 1/2/3 = velocidad · T = ¡A full! · Se guarda solo, incluso a mitad del día.')}</p>
+    <p><b>${tr('Salón')}:</b> ${tr('en Local → Editar salón ubicás mesas y decoración. La decoración suma ambiente: más clientes, más paciencia y más propina.')}</p>
+    <p><b>${tr('Insumos')}:</b> ${tr('se vencen y la heladera tiene lugar limitado. Se usa primero lo más viejo.')}</p>
+    <p><b>${tr('Reputación')}:</b> ${tr('sube con atención rápida, precios justos, recetas que gusten, un local limpio y lindo. Ojo con Don Pepino, la pizzería rival.')}</p>
+    <p>${tr('Al cierre pagás sueldos, alquiler y cuotas.')} <span class="bad">${tr('3 días seguidos en rojo = quiebra.')}</span></p>
+    <p>${tr('Espacio = pausa · 1/2/3 = velocidad · T = turbo · Se guarda solo, incluso a mitad del día.')}</p>
     <div class="menu-btns">${btn('back', '', '← ' + tr('Volver'))}</div>`;
 }
 
 function screenOptions() {
   const inGame = gameActive && !!S;
-  return `<h2>⚙ ${tr('Opciones')}</h2>
-    <div class="row"><div class="grow">🌐 ${tr('Idioma')}</div>${langButtons()}</div>
-    <div class="row"><div class="grow">🎵 ${tr('Volumen de la música')}</div><input type="range" min="0" max="100" value="${Math.round(CFG.music * 100)}" data-cfg="music" aria-label="${esc(tr('Volumen de la música'))}"></div>
-    <div class="row"><div class="grow">🔊 ${tr('Volumen de los efectos')}</div><input type="range" min="0" max="100" value="${Math.round(CFG.sfx * 100)}" data-cfg="sfx" aria-label="${esc(tr('Volumen de los efectos'))}"></div>
+  return `<h2>${tr('Opciones')}</h2>
+    <div class="row"><div class="grow">${tr('Idioma')}</div>${langButtons()}</div>
+    <div class="row"><div class="grow">${tr('Volumen de la música')}</div><input type="range" min="0" max="100" value="${Math.round(CFG.music * 100)}" data-cfg="music" aria-label="${esc(tr('Volumen de la música'))}"></div>
+    <div class="row"><div class="grow">${tr('Volumen de los efectos')}</div><input type="range" min="0" max="100" value="${Math.round(CFG.sfx * 100)}" data-cfg="sfx" aria-label="${esc(tr('Volumen de los efectos'))}"></div>
     <div class="row"><label class="grow"><input type="checkbox" data-cfg="tutorial"${CFG.tutorial ? ' checked' : ''}> ${tr('Mostrar las pistas del tutorial')}</label>
       ${inGame ? btn('resetHints', '', tr('Volver a ver las pistas')) : ''}</div>
     <h3>${tr('Partida')}</h3>
     <div class="row"><div class="grow">${tr('Guardá tu partida en un archivo o cargá una guardada.')}</div>
-      <div class="btns">${btn('export', '', '💾 ' + tr('Exportar'), !inGame)}${btn('import', '', '📂 ' + tr('Importar'))}</div></div>
-    ${inGame ? `<div class="row"><div class="grow">${tr('Abandonar esta partida y borrar el guardado.')}</div>${btn('wipe', '', '🗑 ' + tr('Borrar partida'), false, 'danger')}</div>` : ''}
+      <div class="btns">${btn('export', '', tr('Exportar'), !inGame)}${btn('import', '', tr('Importar'))}</div></div>
+    ${inGame ? `<div class="row"><div class="grow">${tr('Abandonar esta partida y borrar el guardado.')}</div>${btn('wipe', '', tr('Borrar partida'), false, 'danger')}</div>` : ''}
     <div class="menu-btns">${btn('optBack', '', '← ' + tr('Volver'), false, 'big')}</div>`;
 }
 
 function tipFor(L) {
   if (L.lostStock > 2) {
     const need = Object.values(forecast().use).reduce((a, b) => a + b, 0);
-    if (need > capacity() * 0.9 && FRIDGE[S.fridge + 1]) return tr('💡 Te quedaste sin insumos porque la heladera no da para un día entero: mejorala en 🔧 Local.');
-    return tr('💡 Te quedaste sin insumos. Comprá más a la mañana (y mirá cuánto usaste ayer).');
+    if (need > capacity() * 0.9 && FRIDGE[S.fridge + 1]) return tr('Te quedaste sin insumos porque la heladera no da para un día entero: mejorala en Local.');
+    return tr('Te quedaste sin insumos. Comprá más a la mañana (y mirá cuánto usaste ayer).');
   }
-  if (L.lostMenu > 2) return tr('💡 A algunos no les gustó nada del menú. Mirá las caritas en 🍕 Menú y sumá recetas para ese público.');
-  if ((L.dirtyT || 0) > 30 && !S.waiters) return tr('💡 Hubo mesas sucias mucho rato y eso baja la reputación: tocalas para limpiarlas o contratá un mozo.');
-  if (L.lostWait > 3) return tr('💡 Mucha espera: contratá cocineros, comprá otro horno o usá la fainá y el 🔥.');
-  if (L.delivLost > 2) return tr('💡 Se cancelaron deliveries: necesitás más motos o más velocidad en la cocina.');
-  if (L.lostPrice > 4) return tr('💡 Muchos dijeron "¡caro!". Bajá precios o subí la reputación.');
-  if (L.lostFull > 2) return tr('💡 La fila se llenó: necesitás más capacidad de cocina.');
-  if (dirtyTables() > 0 && !S.waiters) return tr('💡 Quedaron mesas sucias. Un mozo las limpia solo.');
-  if (L.lostPrice === 0 && L.served > 10) return tr('💡 Nadie se quejó del precio... ¿podés cobrar un poco más?');
+  if (L.lostMenu > 2) return tr('A algunos no les gustó nada del menú. Revisá los gustos en Menú y sumá recetas para ese público.');
+  if ((L.dirtyT || 0) > 30 && !S.waiters) return tr('Hubo mesas sucias mucho rato y eso baja la reputación: tocalas para limpiarlas o contratá un mozo.');
+  if (L.lostWait > 3) return tr('Mucha espera: contratá cocineros, comprá otro horno o usá la fainá y el turbo.');
+  if (L.delivLost > 2) return tr('Se cancelaron deliveries: necesitás más motos o más velocidad en la cocina.');
+  if (L.lostPrice > 4) return tr('Muchos dijeron "¡caro!". Bajá precios o subí la reputación.');
+  if (L.lostFull > 2) return tr('La fila se llenó: necesitás más capacidad de cocina.');
+  if (dirtyTables() > 0 && !S.waiters) return tr('Quedaron mesas sucias. Un mozo las limpia solo.');
+  if (L.lostPrice === 0 && L.served > 10) return tr('Nadie se quejó del precio... ¿podés cobrar un poco más?');
   return '';
 }
 
@@ -166,7 +166,7 @@ function screenReport() {
   const neg = v => (v ? '-' + fmt(v) : fmt(0));
   const spoiled = Object.entries(S.spoiled || {}).map(([k, q]) => `${q} ${tr('de')} ${tr(ING[k].n)}`).join(', ');
   const tip = tipFor(L);
-  return `<h2>📋 ${tr('Cierre del día {d}', { d: L.day })}</h2>
+  return `<h2>${tr('Cierre del día {d}', { d: L.day })}</h2>
     <table class="rep">
       ${row('Clientes atendidos en el local', L.served, 'good')}
       ${S.delivery ? row('Deliveries entregados', L.deliv, 'good') : ''}
@@ -192,18 +192,18 @@ function screenReport() {
       ${row('Caja', fmt(L.cash), 'gold')}
       ${row('Reputación', `${stars(L.rep)} (${L.rep.toFixed(2)})${repDelta(L)}`, 'gold')}
     </table>
-    ${L.events.length ? `<p>📰 ${tr('Hoy pasó')}: ${L.events.join(' · ')}</p>` : ''}
-    ${L.fainas ? `<p class="muted">🫓 ${tr('Regalaste {n} porción(es) de fainá.', { n: L.fainas })}</p>` : ''}
-    ${spoiled ? `<p class="bad">🗑 ${tr('Esta noche se venció')}: ${spoiled}.</p>` : ''}
+    ${L.events.length ? `<p>${tr('Hoy pasó')}: ${L.events.join(' · ')}</p>` : ''}
+    ${L.fainas ? `<p class="muted">${tr('Regalaste {n} porción(es) de fainá.', { n: L.fainas })}</p>` : ''}
+    ${spoiled ? `<p class="bad">${tr('Esta noche se venció')}: ${spoiled}.</p>` : ''}
     ${L.campaign || ''}
-    <p>🔮 ${tr('Pronóstico para mañana')} (${tr(weekday(S.day).n)}): <b>${tr(curWeather().n)}</b> <span class="muted">— ${tr(curWeather().d)}</span>${weekday(S.day).flow > 1 ? ` <span class="good">${tr('viene más gente')}</span>` : ''}</p>
-    ${S.debtDays > 0 ? `<p class="bad">⚠ ${tr('Estás en rojo ({n}/3 días). Si llegás a 3, quebrás. El banco te puede prestar.', { n: S.debtDays })}</p>` : ''}
+    <p>${tr('Pronóstico para mañana')} (${tr(weekday(S.day).n)}): <b>${tr(curWeather().n)}</b> <span class="muted">— ${tr(curWeather().d)}</span>${weekday(S.day).flow > 1 ? ` <span class="good">${tr('viene más gente')}</span>` : ''}</p>
+    ${S.debtDays > 0 ? `<p class="bad">${tr('Estás en rojo ({n}/3 días). Si llegás a 3, quebrás. El banco te puede prestar.', { n: S.debtDays })}</p>` : ''}
     ${tip ? `<p class="muted">${tip}</p>` : ''}
-    <div class="menu-btns">${btn('next', '', '🌅 ' + tr('Siguiente día'), false, 'big')}</div>`;
+    <div class="menu-btns">${btn('next', '', tr('Siguiente día'), false, 'big')}</div>`;
 }
 
 function screenWin() {
-  return `<h1>🏆 ${tr('¡LO LOGRASTE!')} 🏆</h1>
+  return `<h1>${tr('¡LO LOGRASTE!')}</h1>
     <p class="center">${tr('Tu pizzería es la más famosa de la ciudad: {c} en caja y {s}.', { c: fmt(S.cash), s: stars(S.rep) })}</p>
     <p class="center muted">${tr('Llegaste en {d} días y vendiste {n} pizzas.', { d: S.day - 1, n: S.sold })}</p>
     <p class="center">${tr('Ahora podés abrir sucursales desde el banco, completar los logros y llegar al último rango.')}</p>
@@ -211,11 +211,11 @@ function screenWin() {
 }
 
 function screenOver() {
-  return `<h1>💀 ${tr('QUIEBRA')} 💀</h1>
+  return `<h1>${tr('QUIEBRA')}</h1>
     <p class="center">${tr('Tres días seguidos en rojo. El banco se quedó con el horno.')}</p>
     <p class="center muted">${tr('Duraste {d} días, vendiste {n} pizzas y facturaste {p}.', { d: S.day, n: S.sold, p: fmt(S.totalSales) })}</p>
     <p class="center muted">${tr('Logros conseguidos: {n}/{t}', { n: Object.keys(S.ach).length, t: ACH.length })}</p>
-    <div class="menu-btns">${btn('new', '', '↻ ' + tr('Intentar de nuevo'), false, 'big')}${btn('title', '', tr('Menú principal'))}</div>`;
+    <div class="menu-btns">${btn('new', '', tr('Intentar de nuevo'), false, 'big')}${btn('title', '', tr('Menú principal'))}</div>`;
 }
 
 // ---------- Modal propio (reemplaza confirm/alert) ----------
@@ -262,14 +262,16 @@ function closeHint() {
 }
 
 // ---------- HUD ----------
+// Cambia el HTML solo si es distinto (el HUD se actualiza 10 veces por segundo)
+function setHTML(el, html) { if (el.__html !== html) { el.__html = html; el.innerHTML = html; } }
 function updateHud() {
   if (!S) return;
   const day = phase === 'day' && !!R;
   const show = gameActive && phase !== 'title' && phase !== 'help' && phase !== 'modes' && phase !== 'demoEnd';
-  document.body.classList.toggle('nogame', !show);   // sin partida no tiene sentido pausa, velocidad, 🔥 ni 📦
+  document.body.classList.toggle('nogame', !show);   // sin partida no tiene sentido pausa, velocidad, ni
   $('hDay').textContent = show ? tr('Día {d}', { d: S.day }) + ' ' + tr(weekday(S.day).s) : 'Pizzería Pixel';
-  $('hClock').textContent = !show ? '' : day ? (R.closing ? '23:00 🔒 ⏩' : clockStr(R.t)) : '🌅 ' + tr('Mañana');
-  $('hWeather').textContent = show ? curWeather().n.split(' ')[0] : '';
+  $('hClock').textContent = !show ? '' : day ? (R.closing ? '23:00 ' : clockStr(R.t)) : tr('Mañana');
+  setHTML($('hWeather'), show ? ic(S.weather) : '');
   $('hWeather').title = show ? tr(curWeather().n) : '';
   $('hCash').textContent = show ? fmt(S.cash) : '';
   $('hCash').classList.toggle('neg', S.cash < 0);
@@ -277,28 +279,28 @@ function updateHud() {
   $('hRep').title = tr('Reputación') + ' ' + S.rep.toFixed(2);
   $('hRank').textContent = show ? rankOf(S.totalSales) : '';
   const bP = $('bPause');
-  bP.textContent = day && paused ? '▶' : 'II';
+  setHTML(bP, ic(day && paused ? 'play' : 'pause'));
   bP.disabled = !day || !!modal || !!overlay;
   const bT = $('bTurbo');
   bT.disabled = !day || R.turboCd > 0 || paused;
-  bT.textContent = day && R.turboCd > 0 ? '🔥' + Math.ceil(R.turboCd) : '🔥';
+  setHTML(bT, ic('turbo') + (day && R.turboCd > 0 ? ' ' + Math.ceil(R.turboCd) : ''));
   $('bUrgent').disabled = !day || !!modal;
-  $('bMute').textContent = CFG.muted ? '🔇' : '🔊';
+  setHTML($('bMute'), ic(CFG.muted ? 'mute' : 'sound'));
   $('bMusic').classList.toggle('off', !CFG.musicOn);
 
   const parts = [];
   if (show) {
-    parts.push(`<span title="${esc(tr('Lugar ocupado en la heladera'))}">🧊 ${totalStock()}/${capacity()}</span>`);
+    parts.push(`<span title="${esc(tr('Lugar ocupado en la heladera'))}">${tr('Heladera')} ${totalStock()}/${capacity()}</span>`);
     for (const k of neededIngs()) {
       const q = stockQty(k), dl = daysLeft(k);
-      parts.push(`<span class="${q < 5 ? 'low' : ''}"${dl === 0 ? ` title="${esc(tr('Hay unidades que se vencen esta noche'))}"` : ''}>${tr(ING[k].n)} ${q}${dl === 0 ? '⏳' : ''}</span>`);
+      parts.push(`<span class="${q < 5 ? 'low' : ''}"${dl === 0 ? ` title="${esc(tr('Hay unidades que se vencen esta noche'))}"` : ''}>${tr(ING[k].n)} ${q}${dl === 0 ? '*' : ''}</span>`);
     }
     if (day) {
       parts.push(`<span class="muted">${tr('Fila')} ${R.queue.length}/${QUEUE_MAX}</span>`);
-      parts.push(`<span class="${R.faina > 0 ? 'muted' : 'good'}">🫓 ${R.faina > 0 ? Math.ceil(R.faina) + 's' : tr('lista')}</span>`);
-      if (S.delivery) parts.push(`<span>🛵 ${tr('{n} en espera', { n: R.delivOrders.length })}</span>`);
-      if (R.bulk && !R.bulk.over) parts.push(`<span class="gold">🎂 ${tr('{d}/{n} antes de las {h}', { d: R.bulk.done, n: R.bulk.n, h: clockStr(R.bulk.due) })}</span>`);
+      parts.push(`<span class="${R.faina > 0 ? 'muted' : 'good'}">${tr('Fainá')} ${R.faina > 0 ? Math.ceil(R.faina) + 's' : tr('lista')}</span>`);
+      if (S.delivery) parts.push(`<span>${tr('Delivery')}: ${tr('{n} en espera', { n: R.delivOrders.length })}</span>`);
+      if (R.bulk && !R.bulk.over) parts.push(`<span class="gold">${tr('Pedido grande')}: ${tr('{d}/{n} antes de las {h}', { d: R.bulk.done, n: R.bulk.n, h: clockStr(R.bulk.due) })}</span>`);
     }
-  } else parts.push(`<span class="muted">${tr('Pizzería Pixel — un tycoon de pizzería de barrio')}</span>`);
-  $('stock').innerHTML = parts.join('');
+  }
+  setHTML($('stock'), parts.join(''));
 }

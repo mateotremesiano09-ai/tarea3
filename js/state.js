@@ -161,7 +161,7 @@ function save() {
   if (!gameActive) return false;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); return true; } catch (e) {
     // navegador sin almacenamiento (modo privado, disco lleno): avisar una vez en vez de perder la partida en silencio
-    if (!saveWarned) { saveWarned = true; toast('⚠️ ' + tr('No se pudo guardar en este navegador. Usá ⚙ → 💾 Exportar para no perder la partida.')); }
+    if (!saveWarned) { saveWarned = true; toast(tr('No se pudo guardar en este navegador. Usá Opciones → Exportar para no perder la partida.')); }
     return false;
   }
 }
@@ -217,7 +217,9 @@ function appeal(rec, type) {
   if (S.trend && rec.ing[S.trend]) a += 0.4;
   return a;
 }
-const appealFace = a => (a >= 1.2 ? '😍' : a >= 0.6 ? '🙂' : a >= 0 ? '😐' : '🙁');
+// Cuánto le gusta una receta a un tipo de cliente: 4 = le encanta, 3 = le gusta, 2 = le da igual, 1 = no le gusta
+const appealLevel = a => (a >= 1.2 ? 4 : a >= 0.6 ? 3 : a >= 0 ? 2 : 1);
+const APPEAL_TXT = ['', 'No le gusta', 'Le da igual', 'Le gusta', 'Le encanta'];
 
 // ---------- Salón ----------
 const tablesCount = () => S.layout.filter(i => i.t === 'mesa').length;
@@ -323,7 +325,7 @@ function unlockAch(id) {
   if (!S || !gameActive || S.ach[id]) return;
   S.ach[id] = S.day;
   const a = ACH.find(x => x.id === id);
-  if (a) { toast('🏆 ' + tr('Logro: {n}', { n: tr(a.n) })); SFX.fanfare(); confettiT0 = performance.now(); }
+  if (a) { toast(tr('Logro: {n}', { n: tr(a.n) })); SFX.fanfare(); confettiT0 = performance.now(); }
 }
 function checkAch() {
   if (S.sold >= 1) unlockAch('primera');
@@ -344,7 +346,7 @@ function checkAch() {
 function checkRank() {
   if (!gameActive) return;
   const i = rankIdx(S.totalSales);
-  if (i > S.maxRank) { S.maxRank = i; toast('🎖️ ' + tr('¡Nuevo rango: {n}!', { n: tr(RANKS[i][1]) })); SFX.fanfare(); }
+  if (i > S.maxRank) { S.maxRank = i; toast(tr('¡Nuevo rango: {n}!', { n: tr(RANKS[i][1]) })); SFX.fanfare(); }
 }
 function hint(id) {
   if (!CFG.tutorial || !S || !gameActive || S.hints[id] || !HINTS[id]) return false;

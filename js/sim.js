@@ -154,16 +154,16 @@ function verdict(c, sat) {
   if (c.kind === 'critic') {
     const ok = sat >= 0.7;
     bumpRep(ok ? 0.5 : -0.5);
-    toast(ok ? '🎩 ' + tr('¡El crítico quedó encantado! +reputación') : '🎩 ' + tr('El crítico se fue disconforme. -reputación'));
+    toast(ok ? tr('¡El crítico quedó encantado! +reputación') : tr('El crítico se fue disconforme. -reputación'));
     if (ok) { SFX.fanfare(); unlockAch('critico'); } else SFX.bad();
-    R.st.events.push(ok ? '🎩 ' + tr('Crítico contento') : '🎩 ' + tr('Crítico disconforme'));
+    R.st.events.push(ok ? tr('Crítico contento') : tr('Crítico disconforme'));
   } else if (c.kind === 'vip') {
     const ok = sat >= 0.6;
     bumpRep(ok ? 0.4 : -0.4);
     if (ok) R.boost = 1.25;
-    toast(ok ? '📸 ' + tr('¡La influencer te recomendó! Vienen más clientes.') : '📸 ' + tr('La influencer te dejó una mala reseña...'));
+    toast(ok ? tr('¡La influencer te recomendó! Vienen más clientes.') : tr('La influencer te dejó una mala reseña...'));
     if (ok) SFX.fanfare(); else SFX.bad();
-    R.st.events.push(ok ? '📸 ' + tr('Influencer feliz') : '📸 ' + tr('Influencer enojada'));
+    R.st.events.push(ok ? tr('Influencer feliz') : tr('Influencer enojada'));
   }
   if (c.reg) regularVerdict(c, sat);
 }
@@ -292,7 +292,7 @@ function update(dt) {
   if (!R.closing && dirtyTables() > 0) R.st.dirtyT += dt;
   const h = hourNow();
   if (!R.closing) {
-    if (R.t >= DAY_LEN) { R.closing = true; toast('🔒 ' + tr('Cerramos la puerta. Atendemos a los que quedan.')); }
+    if (R.t >= DAY_LEN) { R.closing = true; toast(tr('Cerramos la puerta. Atendemos a los que quedan.')); }
     else {
       if (Math.random() < flowPerHour(h) / HOUR_LEN * dt) spawnCustomer();
       if (Math.random() < delivPerHour(h) / HOUR_LEN * dt) phoneOrder();
@@ -363,7 +363,7 @@ function clickAt(x, y) {
 function giveFaina(c) {
   if (c.pat >= c.maxPat * 0.95) { floatText(c.x - 10, c.y - 28, tr('TRANQUI'), '#dfe6e9'); return; }
   if (R.faina > 0) { floatText(c.x - 8, c.y - 28, tr('ESPERA'), '#dfe6e9'); SFX.bad(); return; }
-  if (stockQty('masa') < 1) { toast('🫓 ' + tr('No queda masa para hacer fainá.')); SFX.bad(); return; }
+  if (stockQty('masa') < 1) { toast(tr('No queda masa para hacer fainá.')); SFX.bad(); return; }
   useIng('masa', 1);
   c.pat = Math.min(c.maxPat, c.pat + c.maxPat * 0.4);
   c.gift = true;
@@ -392,7 +392,7 @@ function useTurbo() {
   R.turbo = TURBO_LEN;
   R.turboCd = TURBO_CD;
   SFX.whoosh();
-  toast('🔥 ' + tr('¡Cocina a full! (cansa a los cocineros)'));
+  toast(tr('Turbo activado (cansa a los cocineros)'));
 }
 
 // Ganchos de la campaña (js/campaign.js los redefine; en modo libre no cambian nada)
