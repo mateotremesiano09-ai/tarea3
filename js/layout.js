@@ -170,13 +170,14 @@ $('editbar').addEventListener('click', e => {
 });
 
 // Dibujo del editor encima del salón
-function drawEditor() {
-  cx.fillStyle = 'rgba(60,30,40,.28)';
-  const y0 = GY0 + (GR0 + 1) * TILE, y1 = GY0 + (GR1 + 1) * TILE, x1 = AREA[S.area].cols * TILE;
-  for (let c = 0; c <= AREA[S.area].cols; c++) cx.fillRect(c * TILE, y0, 1, y1 - y0);
-  for (let r = GR0 + 1; r <= GR1 + 1; r++) cx.fillRect(0, GY0 + r * TILE, x1, 1);
+function drawEditor() {   // en píxeles de arte (el doble de los lógicos)
+  const T = TILE * 2, Y0 = GY0 * 2, cols = AREA[S.area].cols;
+  cx.fillStyle = 'rgba(60,30,40,.3)';
+  const y0 = Y0 + (GR0 + 1) * T, y1 = Y0 + (GR1 + 1) * T, x1 = cols * T;
+  for (let c = 0; c <= cols; c++) cx.fillRect(c * T, y0, 1, y1 - y0);
+  for (let r = GR0 + 1; r <= GR1 + 1; r++) cx.fillRect(0, Y0 + r * T, x1, 1);
   cx.fillStyle = 'rgba(116,185,255,.18)';
-  cx.fillRect(0, GY0 + GR0 * TILE, GC * TILE, TILE);   // pasillo
+  cx.fillRect(0, Y0 + GR0 * T, GC * T, T);   // pasillo
   if (!ED.hover) return;
   const type = ED.held ? ED.held.t : ED.tool;
   if (ITEMS[type]) {
@@ -185,13 +186,13 @@ function drawEditor() {
     drawItem(it);
     cx.globalAlpha = 1;
     cx.fillStyle = ok ? 'rgba(46,204,113,.35)' : 'rgba(231,76,60,.45)';
-    cx.fillRect(it.c * TILE, GY0 + it.r * TILE, d.w * TILE, d.h * TILE);
+    cx.fillRect(it.c * T, Y0 + it.r * T, d.w * T, d.h * T);
   } else {
     const it = itemAt(ED.hover.c, ED.hover.r);
     if (it) {
       const d = ITEMS[it.t];
       cx.fillStyle = ED.tool === 'sell' ? 'rgba(231,76,60,.45)' : 'rgba(247,197,72,.4)';
-      cx.fillRect(it.c * TILE, GY0 + it.r * TILE, d.w * TILE, d.h * TILE);
+      cx.fillRect(it.c * T, Y0 + it.r * T, d.w * T, d.h * T);
     }
   }
 }

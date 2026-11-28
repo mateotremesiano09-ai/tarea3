@@ -145,12 +145,14 @@ document.addEventListener('fullscreenchange', () => { if (phase === 'options' ||
 goTitle();
 // Ícono de la pestaña: la pizza pixel del juego (en vez de un emoji)
 (() => {
-  const small = makeCanvas(8, 8), big = makeCanvas(32, 32), g = big.getContext('2d');
-  withCtx(small.getContext('2d'), () => drawPizza(0, 0, 'muzza'));
-  g.imageSmoothingEnabled = false;
-  g.drawImage(small, 0, 0, 32, 32);
-  $('favicon').href = big.toDataURL();
+  const small = makeCanvas(16, 16);
+  withCtx(small.getContext('2d'), () => drawPizza(1, 1, 'muzza'));
+  $('favicon').href = upscale(small, 2).toDataURL();
 })();
+// El canvas se adapta a la pantalla (tamaño, zoom, pantalla completa, panel lateral)
+fitCanvas();
+if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv);
+window.addEventListener('resize', fitCanvas);
 requestAnimationFrame(loop);
 
 // Acceso para pruebas automáticas: solo con ?debug en la URL

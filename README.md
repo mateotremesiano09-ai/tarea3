@@ -42,6 +42,7 @@ Tycoon de pizzería de barrio en pixel art. Arrancás con un terreno vacío en M
 - **Progresión:** 6 rangos, 19 logros y estadísticas con gráfico.
 - **Ambiente:** atardecer cálido y noche con luces de verdad (lámparas colgantes, velas en las mesas, faroles, neón y la cocina iluminada); riel de comandas en la cocina que muestra cuántos pedidos esperan; estantes donde todavía no hay hornos.
 - **Interfaz de juego:** todo en fuente pixel (Pixelify Sans, licencia SIL OFL 1.1 en `fonts/OFL.txt`, incrustada en `fonts.css` para que ande abriendo el archivo directo), un solo marco de pantalla para HUD, escenario y barra de abajo, botones con bisel, ventanas y casilleros con borde pixel, pestañas con íconos, barras de scroll pixel, cursores pixel, sonido en cada botón y sin el menú del clic derecho del navegador. Sin emojis: los íconos los dibuja el propio juego (`js/icons.js`).
+- **Pixel art en alta:** la simulación corre en 320x180, pero todo se dibuja al doble (640x360 píxeles de arte): personajes con cara, pelo, ropa y accesorios por tipo de cliente, muebles con sombras y contorno, hornos de ladrillo con fuego, pizzas con sus ingredientes. El canvas se adapta a la pantalla (escala entera y suavizado final) para que todos los píxeles queden parejos. Íconos de la interfaz de 16x16, retratos de 32x32 y logo hecho de bloques.
 - **Diálogos:** los personajes de la campaña hablan en una caja tipo RPG abajo de la pantalla, con retrato y el texto que se escribe solo (un toque lo completa; otro, o Espacio/Enter, avanza).
 - **Pantalla completa:** en Opciones (en la versión de escritorio también F11).
 - **Idiomas:** español e inglés (detecta el del navegador; se cambia en el título u Opciones).
@@ -85,16 +86,16 @@ index.html          estructura, HUD y carga de scripts
 style.css           estilos de la interfaz de juego (responsive, celular vertical y acostado)
 fonts.css           fuente pixel incrustada (licencia en fonts/OFL.txt)
 js/data.js          constantes: recetas, ingredientes, clientes, muebles, clima, noticias, logros
-js/engine.js        utilidades, traducción tr(), fuente pixel, configuración, sonido y música
-js/icons.js         íconos pixel art de la interfaz (se dibujan al cargar, sin archivos de imagen)
+js/engine.js        utilidades, canvas adaptable a la pantalla, traducción tr(), fuente pixel, configuración, sonido y música
 js/state.js         estado, guardado y migración, recetas, insumos, economía, logros
 js/layout.js        salón: grilla, caminos (BFS), validación y editor de muebles
 js/sim.js           salón: clientes, demanda, satisfacción, interacción con mouse y dedo
 js/kitchen.js       cocina: cocineros, hornos, delivery, mozos, pedidos grandes
 js/events.js        eventos con decisión, transiciones de fase y cierre del día
 js/campaign.js      campaña: capítulos, objetivos, diálogos, vecinos, demo
-js/draw.js          terreno, local, marcas de lo que falta instalar y muebles
-js/art.js           sprites con contorno (cacheados), retratos y efectos de ambiente
+js/draw.js          terreno, local (fondo cacheado), marcas de lo que falta instalar, muebles e iluminación
+js/art.js           herramientas de pixel art (contorno, elipses, sombras, caché), personas, retratos, logo y efectos
+js/icons.js         íconos pixel art de 16x16 de la interfaz (se dibujan al cargar, sin archivos de imagen)
 js/sprites.js       pizzas, hornos, personas, motos y composición de cada cuadro
 js/ui.js            panel, pantallas, modal, pistas, HUD e idioma
 js/tabs.js          pestañas de gestión de la mañana (incluye el creador de recetas)

@@ -6,6 +6,19 @@
 const cv = document.getElementById('game');
 const cx = cv.getContext('2d');
 cx.imageSmoothingEnabled = false;
+// El arte se dibuja al doble de la resolución lógica: 640x360 "píxeles de arte" (la simulación sigue en 320x180).
+// El canvas real tiene K píxeles por píxel de arte, apenas más que lo que ocupa en pantalla, y el navegador
+// lo achica suave: así todos los píxeles quedan del mismo ancho en cualquier pantalla.
+const AW = W * 2, AH = H * 2;
+let K = 1;
+function fitCanvas() {
+  const want = cv.clientWidth * (window.devicePixelRatio || 1);
+  const k = Math.min(6, Math.max(1, Math.ceil(want / AW)));
+  if (k !== K || cv.width !== AW * k) { K = k; cv.width = AW * k; cv.height = AH * k; }
+  cx.setTransform(K, 0, 0, K, 0, 0);
+  cx.imageSmoothingEnabled = false;
+  cv.style.imageRendering = AW * K >= want ? 'auto' : 'pixelated';
+}
 
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -49,18 +62,25 @@ const FONT = {
   Z: '111001010100111',
 };
 const ACCENTS = new RegExp('[\\u0300-\\u036f]', 'g');   // tildes: "Á" → "A"
-function ptext(str, x, y, col, shadow = '#000', sc = 1) {
+// Texto en píxeles de arte: sc = tamaño de cada punto de la letra (2 = el tamaño normal del juego)
+function ptext(str, x, y, col, shadow = '#000', sc = 2) {
   str = String(str).toUpperCase().normalize('NFD').replace(ACCENTS, '');
+  if (!RCTX) {   // en el canvas principal se pega una copia ya dibujada (mucho más rápido)
+    const so = Math.max(1, sc >> 1);
+    paste(stamp(`t|${str}|${col}|${shadow}|${sc}`, textW(str, sc) + so, 5 * sc + so, () => ptext(str, 0, 0, col, shadow, sc)), x, y);
+    return;
+  }
   const draw = (ox, oy, c) => {
     for (let i = 0; i < str.length; i++) {
       const g = FONT[str[i]] || FONT['?'];
       for (let k = 0; k < 15; k++) if (g[k] === '1') r(ox + (i * 4 + (k % 3)) * sc, oy + Math.floor(k / 3) * sc, sc, sc, c);
     }
   };
-  if (shadow) draw(x + sc, y + sc, shadow);
+  const so = Math.max(1, sc >> 1);
+  if (shadow) draw(x + so, y + so, shadow);
   draw(x, y, col);
 }
-const textW = (s, sc = 1) => (String(s).length * 4 - 1) * sc;
+const textW = (s, sc = 2) => (String(s).length * 4 - 1) * sc;
 
 // ---------- Configuración (separada de la partida) ----------
 const CFG = Object.assign(
