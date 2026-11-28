@@ -209,6 +209,7 @@ function screenReport() {
     ${L.campaign || ''}
     <p>${tr('Pronóstico para mañana')} (${tr(weekday(S.day).n)}): <b>${tr(curWeather().n)}</b> <span class="muted">— ${tr(curWeather().d)}</span>${weekday(S.day).flow > 1 ? ` <span class="good">${tr('viene más gente')}</span>` : ''}</p>
     ${S.contest ? `<p class="gold">${tr('Mañana hay concurso de pizzas: {t}.', { t: tr(contestTheme().n) })}</p>` : ''}
+    ${curSeason() && S.day > 1 && (S.day - 1) % SEASON_LEN === 0 ? `<p class="gold">${tr('Mañana empieza la estación: {s}.', { s: tr(curSeason().n) })}</p>` : ''}
     ${S.debtDays > 0 ? `<p class="bad">${tr('Estás en rojo ({n}/3 días). Si llegás a 3, quebrás. El banco te puede prestar.', { n: S.debtDays })}</p>` : ''}
     ${tip ? `<p class="muted">${tip}</p>` : ''}
     <div class="menu-btns">${btn('next', '', tr('Siguiente día'), false, 'big')}</div>`;

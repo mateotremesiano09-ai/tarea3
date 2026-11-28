@@ -159,6 +159,19 @@ const WEATHER = [
   { id: 'frio',   n: 'Frío',    w: 1.5, flow: 1.1,  deliv: 1.5, d: 'Con frío dan más ganas de pizza.' },
 ];
 
+// Estaciones (solo modo libre): cada una dura una semana y cambia el clima, quién viene y el ingrediente de la temporada
+const SEASON_LEN = 7;
+const SEASONS = [
+  { id: 'primavera', n: 'Primavera', d: 'Días lindos y gente en la calle.', ing: 'morron',
+    weather: { sol: 1.4, nube: 1, lluvia: 0.9, calor: 0.5, frio: 0.4 }, mix: { familia: 1.2, jubilado: 1.2 }, flow: 1.05 },
+  { id: 'verano', n: 'Verano', d: 'Calor y turistas: la rambla se llena y el delivery afloja.', ing: 'palmitos',
+    weather: { sol: 1.6, nube: 0.8, lluvia: 0.6, calor: 2.4, frio: 0 }, mix: { turista: 1.7, familia: 1.2, oficinista: 0.8 }, flow: 1.05, deliv: 0.85 },
+  { id: 'otono', n: 'Otoño', d: 'Vuelven las clases y la oficina: más estudiantes y oficinistas.', ing: 'choclo',
+    weather: { sol: 0.9, nube: 1.6, lluvia: 1.3, calor: 0.3, frio: 0.9 }, mix: { estudiante: 1.4, oficinista: 1.3, turista: 0.7 }, flow: 1 },
+  { id: 'invierno', n: 'Invierno', d: 'Frío y lluvia: explota el delivery y se piden pizzas contundentes.', ing: 'calabresa',
+    weather: { sol: 0.6, nube: 1.1, lluvia: 1.6, calor: 0, frio: 2.6 }, mix: { familia: 1.2, hincha: 1.2, turista: 0.5 }, flow: 1, deliv: 1.3 },
+];
+
 // Noticias de la mañana (afectan todo el día). mix = cambia quién viene.
 const NEWS = [
   { id: 'partido',  n: 'Partido de fútbol',      d: 'Juega la celeste: el barrio se llena de hinchas.', flow: 1.5, mix: { hincha: 5 } },
@@ -195,6 +208,7 @@ const ACH = [
   { id: 'imperio',   n: 'Imperio de la muzza', d: 'Tené 3 sucursales.' },
   { id: 'concurso',  n: 'Jurado conquistado',  d: 'Ganá un concurso de pizzas.' },
   { id: 'tricampeon', n: 'Tricampeón',         d: 'Ganá 3 concursos de pizzas.' },
+  { id: 'estaciones', n: 'Las cuatro estaciones', d: 'Llegá al día 29 en el modo libre (un año entero).' },
 ];
 
 // Tutorial contextual: cada pista aparece una sola vez por partida

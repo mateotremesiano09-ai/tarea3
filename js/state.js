@@ -247,6 +247,8 @@ function appeal(rec, type) {
   for (const k of tops) a += (ING[k].like[type] || 0) * 0.45;
   if (tops.length > 3) a -= (tops.length - 3) * 0.3;   // demasiadas cosas arriba
   if (S.trend && rec.ing[S.trend]) a += 0.4;
+  const se = curSeason();
+  if (se && rec.ing[se.ing]) a += 0.25;   // lo que pide la estación
   return a;
 }
 // Cuánto le gusta una receta a un tipo de cliente: 4 = le encanta, 3 = le gusta, 2 = le da igual, 1 = no le gusta
@@ -262,7 +264,13 @@ const hasItem = t => S.layout.some(i => i.t === t);
 const curWeather = () => WEATHER.find(w => w.id === S.weather) || WEATHER[0];
 const curEvent = () => NEWS.find(e => e.id === S.event) || null;
 const weatherById = id => WEATHER.find(w => w.id === id) || WEATHER[0];
-const rollWeather = () => WEATHER[wpickIdx(WEATHER.map(w => w.w))].id;
+// Estación del año: solo en el modo libre (la campaña tiene su barrio y su clima)
+const seasonOf = day => (S && S.mode === 'free' ? SEASONS[Math.floor((Math.max(1, day) - 1) / SEASON_LEN) % SEASONS.length] : null);
+const curSeason = () => (S ? seasonOf(S.day) : null);
+const rollWeather = (day = S.day) => {
+  const se = seasonOf(day);
+  return WEATHER[wpickIdx(WEATHER.map(w => w.w * (se && se.weather[w.id] != null ? se.weather[w.id] : 1)))].id;
+};
 
 function rollMarket(s) {
   const ev = NEWS.find(e => e.id === s.event);
@@ -274,7 +282,7 @@ function rollMarket(s) {
 function rollMorning(fresh = false) {
   S.spoiled = fresh ? {} : ageStock();
   S.weather = S.nextWeather || rollWeather();
-  S.nextWeather = rollWeather();
+  S.nextWeather = rollWeather(S.day + 1);
   S.trend = Math.random() < 0.7 ? pick(TOPS) : null;
   S.contest = contestToday();
   if (!S.rival && S.day >= 8 && S.mode === 'free') S.rival = { name: 'Don Pepino', rep: 2.2, fresh: true };
@@ -390,6 +398,7 @@ function checkAch() {
   if (S.branches >= 3) unlockAch('imperio');
   if (S.contestWins >= 1) unlockAch('concurso');
   if (S.contestWins >= 3) unlockAch('tricampeon');
+  if (S.mode === 'free' && S.day >= 29) unlockAch('estaciones');
 }
 function checkRank() {
   if (!gameActive) return;

@@ -8,7 +8,7 @@ Tycoon de pizzería de barrio en pixel art. Arrancás con un terreno vacío en M
 
 ## Modos de juego
 - **Campaña:** 5 barrios (Cordón, Centro, Pocitos, La Blanqueada, Ciudad Vieja). Cada uno arranca en un terreno vacío con su presupuesto y tiene su público, objetivos, límite de días y estrellas según qué tan rápido lo terminás. Historia con Doña Rosa y Don Pepino, y vecinos habituales que te recompensan si les servís lo que les gusta. El capítulo 1 funciona de tutorial.
-- **Modo libre:** sin límite de días. Meta: $5.000 y 4★; después sucursales, rangos y logros. Desde el día 7, cada domingo hay **concurso de pizzas**: presentás una receta del menú, la prueban tres jurados (cada uno es un tipo de cliente) según el tema del día y competís contra Don Pepino; el primer puesto gana $300 y reputación.
+- **Modo libre:** sin límite de días. Meta: $5.000 y 4★; después sucursales, rangos y logros. Tiene **estaciones**: cada semana es primavera, verano, otoño o invierno, y cambian el clima, quién viene y el ingrediente de la temporada (se nota por la ventana). Desde el día 7, cada domingo hay **concurso de pizzas**: presentás una receta del menú, la prueban tres jurados (cada uno es un tipo de cliente) según el tema del día y competís contra Don Pepino; el primer puesto gana $300 y reputación.
 
 ## Cómo se juega
 **Arranque:** tenés un terreno y un presupuesto. Para abrir hay que hacer la obra del local e instalar mostrador, horno y heladera (tarjeta *Puesta en marcha* en Hoy o Local). La plata para lo básico queda reservada hasta que esté todo, así nunca te quedás trabado. Lo que sobre va a insumos y mesas; lo que ganes, a crecer.
@@ -39,7 +39,7 @@ Tycoon de pizzería de barrio en pixel art. Arrancás con un terreno vacío en M
 - **Insumos:** se vencen, la heladera tiene capacidad y se usa primero lo más viejo. El botón "Reponer" compra según un pronóstico de demanda.
 - **Equipo:** cocineros con velocidad, aguante, sueldo y nivel; se cansan. Mozos que limpian solos. Delivery con motos.
 - **Economía:** precios por receta, mercado diario, servicios e impuestos, sueldos, préstamos, sucursales y la pizzería rival.
-- **Progresión:** 6 rangos, 21 logros y estadísticas con gráfico.
+- **Progresión:** 6 rangos, 22 logros y estadísticas con gráfico.
 - **Ambiente:** atardecer cálido y noche con luces de verdad (lámparas colgantes, velas en las mesas, faroles, neón y la cocina iluminada); riel de comandas en la cocina que muestra cuántos pedidos esperan; estantes donde todavía no hay hornos.
 - **Interfaz de juego:** todo en fuente pixel (Pixelify Sans, licencia SIL OFL 1.1 en `fonts/OFL.txt`, incrustada en `fonts.css` para que ande abriendo el archivo directo), un solo marco de pantalla para HUD, escenario y barra de abajo, botones con bisel, ventanas y casilleros con borde pixel, pestañas con íconos, barras de scroll pixel, cursores pixel, sonido en cada botón y sin el menú del clic derecho del navegador. Sin emojis: los íconos los dibuja el propio juego (`js/icons.js`).
 - **Pixel art en alta:** la simulación corre en 320x180, pero todo se dibuja al doble (640x360 píxeles de arte): personajes con cara, pelo, ropa y accesorios por tipo de cliente, muebles con sombras y contorno, hornos de ladrillo con fuego, pizzas con sus ingredientes. El canvas se adapta a la pantalla (escala entera y suavizado final) para que todos los píxeles queden parejos. Íconos de la interfaz de 16x16, retratos de 32x32 y logo hecho de bloques.

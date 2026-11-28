@@ -26,7 +26,7 @@ Tu abuela tuvo una pizzería cuarenta años en el barrio Cordón. Hoy no queda n
 
 **Campaña por barrios.** Cinco capítulos con objetivos y estrellas: Cordón, Centro, Pocitos, La Blanqueada y Ciudad Vieja. Vecinos con nombre que vuelven y te recompensan. Y un duelo final contra Don Pepino en su propia cancha.
 
-**Modo libre** sin límite de días: sucursales, delivery con motos, préstamos, rangos, concursos de pizzas y 21 logros.
+**Modo libre** sin límite de días: sucursales, delivery con motos, préstamos, rangos, estaciones, concursos de pizzas y 22 logros.
 
 **EN**
 
@@ -42,7 +42,7 @@ Your grandma ran a pizzeria in the Cordón neighborhood for forty years. Nothing
 
 **A neighborhood campaign.** Five chapters with goals and stars. Regulars with names who come back and reward you. And a final showdown against Don Pepino on his home turf.
 
-**Free mode** with no day limit: branches, scooter delivery, loans, ranks, pizza contests and 21 achievements.
+**Free mode** with no day limit: branches, scooter delivery, loans, ranks, seasons, pizza contests and 22 achievements.
 
 ## Características (viñetas)
 - Construcción desde un terreno vacío: obra, cocina, heladera y ampliaciones / Build from an empty lot: works, kitchen, fridge and expansions
@@ -52,6 +52,7 @@ Your grandma ran a pizzeria in the Cordón neighborhood for forty years. Nothing
 - Campaña de 5 barrios con historia, vecinos y rival / 5-neighborhood story campaign with regulars and a rival
 - Decisiones en tiempo real: fainá para calmar, mesas sucias, cocineros cansados, turbo en la cocina / Real-time decisions
 - Insumos que se vencen, pronóstico de demanda y heladera limitada / Expiring stock, demand forecast, limited fridge
+- Estaciones del año en el modo libre / Seasons in free mode
 - Concurso de pizzas los domingos contra Don Pepino / Sunday pizza contests against Don Pepino
 - Reseñas de los clientes en el cierre de cada día / Customer reviews at the end of every day
 - Español e inglés / Spanish and English

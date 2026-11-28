@@ -152,6 +152,8 @@ function goMorning() {
   buildRuntime();
   renderPanel();
   if (S.rival && S.rival.fresh) toast(tr('Abrió "{n}" a dos cuadras. Hay competencia.', { n: S.rival.name }));
+  const se = curSeason();
+  if (se && S.day > 1 && (S.day - 1) % SEASON_LEN === 0) { toast(tr('Empieza la estación: {s}. {d}', { s: tr(se.n), d: tr(se.d) })); SFX.bell(); }
   const talking = S.mode === 'campaign' && typeof chapterMorning === 'function' && chapterMorning();
   if (!talking && !hint('welcome') && S.contest && !S.contest.result) hint('contest');
 }

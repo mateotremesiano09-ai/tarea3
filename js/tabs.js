@@ -15,7 +15,8 @@ function screenMorning() {
     hoy: tabHoy, ins: () => tabInsumos(false), menu: tabMenu, local: tabLocal, equipo: tabEquipo,
     pub: tabPub, banco: tabBanco, stats: tabStats, logros: tabLogros,
   }[tab] || tabHoy;
-  return `<div class="mhead"><b>${tr('Día {d}', { d: S.day })}</b> <span class="muted">(${tr(weekday(S.day).n)})</span> · <span class="gold">${fmt(S.cash)}</span> · ${tr(curWeather().n)} · <span class="gold">${stars(S.rep)}</span></div>
+  const se = curSeason();
+  return `<div class="mhead"><b>${tr('Día {d}', { d: S.day })}</b> <span class="muted">(${tr(weekday(S.day).n)}${se ? ' · ' + tr(se.n) : ''})</span> · <span class="gold">${fmt(S.cash)}</span> · ${tr(curWeather().n)} · <span class="gold">${stars(S.rep)}</span></div>
     <div class="tabs">${TABS.map(([k, n]) => btn('tab', k, ic(TAB_ICON[k]) + ' ' + tr(n), false, k === tab ? 'on' : '')).join('')}${btn('peek', '', tr('Ver el local'), false, 'peekbtn')}</div>
     ${body()}
     <div class="footer-btn">${openHint()}${btn('open', '', tr('Abrir la pizzería'), missingToOpen().length > 0, 'big')}</div>`;
@@ -48,7 +49,7 @@ const prefLegend = () => `<span class="prefs legend">${[4, 3, 2, 1].map(lv => `<
 // Quién viene hoy (promedio del día según noticia y barrio)
 function typeShares() {
   const ev = curEvent(), tot = {}, wd = weekday(S.day).mix || {};
-  for (const m of MIX) for (const k in CTYPES) tot[k] = (tot[k] || 0) + m.w[k] * ((ev && ev.mix && ev.mix[k]) || 1) * (wd[k] || 1) * chapterMix(k);
+  for (const m of MIX) for (const k in CTYPES) tot[k] = (tot[k] || 0) + m.w[k] * ((ev && ev.mix && ev.mix[k]) || 1) * (wd[k] || 1) * chapterMix(k) * seasonMix(k);
   const sum = Object.values(tot).reduce((a, b) => a + b, 0);
   return Object.keys(tot).sort((a, b) => tot[b] - tot[a]).map(k => ({ k, p: Math.round(tot[k] / sum * 100) }));
 }
@@ -72,7 +73,7 @@ function tabHoy() {
     ${setupCard()}
     <div class="card"><b>${tr(w.n)}</b> <span class="muted">— ${tr(w.d)}</span><br><span class="muted">${tr('Mañana, {d}', { d: tr(weekday(S.day + 1).n) })}: ${tr(nw.n)}${weekday(S.day + 1).flow > 1 ? ' · ' + tr('viene más gente') : ''}</span></div>
     ${ev ? `<div class="card"><b>${tr(ev.n)}</b><br><span class="muted">${tr(ev.d)}</span></div>` : `<div class="card muted">${tr('Sin noticias importantes hoy.')}</div>`}
-    ${contestCard()}${trend}${rival}
+    ${seasonCard()}${contestCard()}${trend}${rival}
     <div class="card"><b>${tr(weekday(S.day).n)}</b>${weekday(S.day).flow !== 1 ? ` <span class="${weekday(S.day).flow > 1 ? 'good' : 'muted'}">(${weekday(S.day).flow > 1 ? '+' : ''}${Math.round((weekday(S.day).flow - 1) * 100)}% ${tr('de gente')})</span>` : ''}<br>${tr('Hoy vienen')}: ${typeShares().slice(0, 4).map(x => `${typeName(x.k)} ${x.p}%`).join(' · ')}</div>
     ${spoiled ? `<div class="card"><span class="bad">${tr('Anoche se venció')}: ${spoiled}.</span></div>` : ''}
     ${goal}
@@ -82,6 +83,16 @@ function tabHoy() {
       ${S.branches ? ` · ${tr('sucursales')} <span class="good">+${fmt(branchIncome())}</span>` : ''}</p>
     <p>${tr('Te alcanza el stock para')}: ${S.menu.map(m => { const n = maxPizzas(m.id); return `${esc(recName(m))} <span class="${n < 10 ? 'bad' : 'good'}">${n}</span>`; }).join(' · ')}</p>
     ${S.debtDays > 0 ? `<p class="bad">${tr('Llevás {n} día(s) en rojo. Si llegás a 3, quebrás.', { n: S.debtDays })}</p>` : ''}`;
+}
+
+// Estación del año (modo libre)
+function seasonCard() {
+  const se = curSeason();
+  if (!se) return '';
+  const left = SEASON_LEN - ((S.day - 1) % SEASON_LEN), next = SEASONS[(SEASONS.indexOf(se) + 1) % SEASONS.length];
+  return `<div class="card"><b>${tr(se.n)}</b> <span class="muted">— ${tr(se.d)}</span><br>${tr('Ingrediente de la temporada: {i} (las pizzas que lo llevan gustan más).', { i: tr(ING[se.ing].n) })}
+    <span class="muted"> · ${left === 1 ? tr('Mañana empieza: {s}.', { s: tr(next.n) }) : tr('Faltan {n} días para: {s}.', { n: left, s: tr(next.n) })}</span>
+    ${S.ings.includes(se.ing) ? '' : ` <span class="bad">${tr('Todavía no tenés ese proveedor.')}</span>`}</div>`;
 }
 
 function tabInsumos(urgent) {

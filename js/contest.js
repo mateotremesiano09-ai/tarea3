@@ -10,6 +10,7 @@ const CONTEST_THEMES = [
   { id: 'hinchada', n: 'La pizza de la hinchada', judges: ['hincha', 'estudiante', 'hincha'], tip: 'Juzgan hinchas y estudiantes: les gusta lo contundente.' },
   { id: 'gourmet', n: 'Pizza gourmet', judges: ['oficinista', 'turista', 'turista'], bonus: { roquefort: 1.2, rucula: 1, palmitos: 1 }, tip: 'Suman puntos el roquefort, la rúcula y los palmitos.' },
   { id: 'original', n: 'La más original', judges: ['turista', 'estudiante', 'oficinista'], original: true, tip: 'Premian recetas propias con 2 o 3 ingredientes.' },
+  { id: 'temporada', n: 'Sabor de la temporada', judges: ['familia', 'oficinista', 'jubilado'], seasonal: true, tip: 'Suma mucho el ingrediente de la estación.' },
 ];
 const CONTEST_PRIZE = [300, 100, 0];
 const JUDGES = {
@@ -29,6 +30,7 @@ function contestJudge(rec, theme, type) {
   let s = 5.2 + appeal(rec, type) * 1.6 + (S.wood ? 0.6 : 0) + S.decor * 0.15 + rnd(-0.7, 0.7);
   if (theme.bonus) s += tops.reduce((a, k) => a + (theme.bonus[k] || 0), 0);
   if (theme.original) s += (rec.classic ? -0.8 : 0.8) + Math.min(tops.length, 3) * 0.35 - (tops.length ? 0 : 1);
+  if (theme.seasonal) { const se = curSeason(); s += se && rec.ing[se.ing] ? 1.8 : -0.6; }
   return clamp(Math.round(s * 10) / 10, 1, 10);
 }
 const avg1 = v => Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10;
@@ -69,7 +71,7 @@ function contestCard() {
   }
   return `<div class="card"><b class="gold">${tr('Hoy hay concurso de pizzas: {t}', { t: tr(theme.n) })}</b><br>
     <span class="muted">${tr('Jurado: {j}. Premios: 1.° {a} · 2.° {b}. Presentás una pizza del menú antes de abrir (usa sus insumos).', { j: judgeNames(theme).map(n => tr(n)).join(', '), a: fmt(CONTEST_PRIZE[0]), b: fmt(CONTEST_PRIZE[1]) })}</span><br>
-    <span class="muted">${tr(theme.tip)}</span>
+    <span class="muted">${tr(theme.tip)}${theme.seasonal && curSeason() ? ' ' + tr('Ahora: {i}.', { i: tr(ING[curSeason().ing].n) }) : ''}</span>
     ${S.menu.map(m => `<div class="row"><div class="grow"><b>${esc(recName(m))}</b><br>${faces(m)}</div>${btn('contest', m.id, tr('Presentar'), !hasStock(m.id), '', hasStock(m.id) ? '' : tr('No tenés insumos para hacer esa pizza.'))}</div>`).join('')}</div>`;
 }
 // Validación al cargar una partida guardada

@@ -57,19 +57,21 @@ function flowPerHour(h) {
   const ev = curEvent();
   return 3.2 * (0.4 + S.rep / 4) * (1 + S.decor * 0.12) * (1 + tablesCount() * 0.02) * (1 + ambBonus(0.03, 0.3))
     * MARKETING[S.marketing].mult * curWeather().flow * ((ev && ev.flow) || 1) * (tvMatch() ? 1.2 : 1)
-    * rivalMult() * R.boost * chapterMod('flow') * weekday(S.day).flow * peak(h);
+    * rivalMult() * R.boost * chapterMod('flow') * weekday(S.day).flow * seasonMod('flow') * peak(h);
 }
+const seasonMod = k => { const se = curSeason(); return (se && se[k]) || 1; };
+const seasonMix = k => { const se = curSeason(); return (se && se.mix[k]) || 1; };
 function delivPerHour(h) {
   if (!S.delivery || !S.motos) return 0;
   const ev = curEvent();
-  return 0.9 * (0.4 + S.rep / 4) * MARKETING[S.marketing].mult * curWeather().deliv * ((ev && ev.deliv) || 1) * rivalMult() * weekday(S.day).flow * peak(h);
+  return 0.9 * (0.4 + S.rep / 4) * MARKETING[S.marketing].mult * curWeather().deliv * ((ev && ev.deliv) || 1) * rivalMult() * weekday(S.day).flow * seasonMod('deliv') * peak(h);
 }
 // Qué tipo de cliente llega según la hora, la noticia del día (y el barrio en la campaña)
 function pickType(h) {
   const base = MIX.find(m => h < m.to) || MIX[MIX.length - 1];
   const ev = curEvent(), keys = Object.keys(CTYPES);
   const wd = weekday(S.day).mix || {};
-  return keys[wpickIdx(keys.map(k => base.w[k] * ((ev && ev.mix && ev.mix[k]) || 1) * (wd[k] || 1) * chapterMix(k)))];
+  return keys[wpickIdx(keys.map(k => base.w[k] * ((ev && ev.mix && ev.mix[k]) || 1) * (wd[k] || 1) * chapterMix(k) * seasonMix(k)))];
 }
 // Elige del menú según los gustos del cliente. null = nada le gusta.
 function chooseRecipe(type) {

@@ -33,7 +33,7 @@ function cloud(x, y, w, c, cs) {
 let BG = null, bgKey = '';
 function bgLayer(h) {
   const key = S.built.local
-    ? ['local', S.built.mostrador, S.area, S.ovens, S.fridge, S.delivery, S.decor, LANG].join('|')
+    ? ['local', S.built.mostrador, S.area, S.ovens, S.fridge, S.delivery, S.decor, LANG, (curSeason() || {}).id].join('|')
     : 'lote|' + (h >= 20.5) + '|' + LANG;
   if (BG && key === bgKey) return BG;
   BG = BG || makeCanvas(AW, AH);
@@ -131,6 +131,16 @@ function paintWindowFrame() {   // el marco va en el fondo cacheado; los vidrios
   }
   r(20, 78, 96, 6, '#5d4037'); r(20, 78, 96, 1, '#8d6e63'); r(20, 83, 96, 1, '#3e2723');
   r(22, 84, 92, 2, 'rgba(0,0,0,.22)');
+  const se = curSeason();
+  if (se && se.id === 'invierno') {   // escarcha en las esquinas de los vidrios
+    for (const [px, py] of [[28, 24], [70, 24], [28, 52], [70, 52]]) for (let i = 0; i < 6; i++) { r(px, py + 23 - i, 6 - i, 1, 'rgba(255,255,255,.35)'); r(px + 32 + i, py, 6 - i, 1, 'rgba(255,255,255,.3)'); }
+  } else if (se && (se.id === 'primavera' || se.id === 'verano')) {   // macetas con flores en el alféizar
+    for (const [fx, fc] of [[30, se.id === 'verano' ? '#ff9f43' : '#ff6fb5'], [96, '#f7c548']]) {
+      r(fx, 72, 10, 6, '#b5653a'); r(fx, 72, 10, 1, '#d4814f');
+      r(fx + 4, 66, 2, 6, '#2e7d32'); r(fx + 1, 68, 3, 2, '#43a047'); r(fx + 6, 67, 3, 2, '#43a047');
+      r(fx + 1, 64, 3, 3, fc); r(fx + 6, 63, 3, 3, fc); r(fx + 4, 61, 2, 2, '#ffffff');
+    }
+  }
   // bandó rojo con volados
   r(22, 15, 92, 1, '#4e342e');
   r(22, 16, 92, 7, '#c0392b'); r(22, 16, 92, 1, '#e74c3c');
@@ -163,6 +173,13 @@ function drawWindowView(h) {
     for (let i = 0; i < 16; i++) r(28 + ((i * 13 + o * 3) % 79), 24 + ((i * 7 + o * 5) % 48), 1, 3, '#9fd3ff');
   }
   if (wid === 'frio') for (let i = 0; i < 12; i++) r(28 + ((i * 17 + Math.floor(t / 300)) % 78), 24 + ((i * 11 + Math.floor(t / 140)) % 50), 2, 2, '#ffffff');
+  const se = curSeason();
+  if (se && se.id === 'otono' && !night) {   // hojas que caen
+    for (let i = 0; i < 6; i++) {
+      const k = (t / (2600 + i * 400) + i * 0.17) % 1, lx = 28 + ((i * 23 + Math.floor(k * 40)) % 76), ly = 24 + Math.floor(k * 50);
+      r(lx + Math.round(Math.sin(k * 12 + i) * 2), ly, 2, 2, ['#e67e22', '#c0392b', '#d4a017'][i % 3]);
+    }
+  }
 }
 
 // ---------- Cartel, pizarra, lámparas, comandas y estantes ----------

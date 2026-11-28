@@ -101,6 +101,15 @@ const EDGE = {
     };
     closeEditor(); return res;
   }, r => r.afuera && r.encima && r.pasillo && r.silla && !r.valido],
+  // Estaciones: van en orden, cambian el clima (sin frío en verano ni calor en invierno) y no tocan la campaña
+  estaciones: [() => {
+    newGameStart('free');
+    const ids = [1, 7, 8, 15, 22, 29].map(d => seasonOf(d).id);
+    let frioVerano = 0, calorInvierno = 0;
+    for (let i = 0; i < 400; i++) { if (rollWeather(10) === 'frio') frioVerano++; if (rollWeather(25) === 'calor') calorInvierno++; }
+    newGameStart('campaign', 0); closeModals();
+    return { ids, frioVerano, calorInvierno, camp: curSeason() };
+  }, r => r.ids.join() === 'primavera,primavera,verano,otono,invierno,primavera' && r.frioVerano === 0 && r.calorInvierno === 0 && r.camp === null],
   // Concurso: aparece los domingos del modo libre, se presenta una sola vez y el premio cuenta en el cierre
   concurso: [() => {
     newGameStart('free'); quickBuild();
@@ -152,7 +161,8 @@ function i18nTour() {
   act('learn', 'fuga'); DRAFT.tops = ['cebolla', 'jamon']; act('createRecipe'); act('supplier', 'anana');
   tab = 'banco'; S.loan = null; renderPanel();
   openEditor(); renderEditBar(); closeEditor();
-  act('open');
+  quickBuild(); act('tables'); act('open');   // arranca en el terreno: sin lo básico no abre y no se recorría la jornada
+  if (phase !== 'day') throw new Error('el recorrido de traducciones no pudo abrir el local');
   for (let i = 0; i < 2500 && phase === 'day'; i++) { closeModals(); update(0.05); }
   MIDDAY.forEach(m => { if (phase === 'day') { m.open(); closeModals(); } });
   while (phase === 'day') { closeModals(); update(0.05); }
@@ -161,6 +171,8 @@ function i18nTour() {
     phase = 'morning'; tab = 'hoy'; S.contest = { theme: th.id, result: null }; renderPanel();
     presentContest(S.menu[0].id); closeModals(); renderPanel(); judgeNames(th).forEach(n => tr(n)); tr(th.tip);
   }
+  for (const d of [1, 8, 15, 22]) { phase = 'morning'; S.mode = 'free'; S.day = d; S.contest = { theme: 'temporada', result: null }; goMorning(); tab = 'hoy'; renderPanel(); }   // estaciones
+  phase = 'report'; S.day = 8; renderPanel();
   [0, 1, 2].forEach(pl => { tr(['¡Ganaste el concurso! Premio de {p} y sube la reputación.', 'Segundo puesto: premio de {p}.', 'Esta vez no hubo premio. La próxima, otra receta.'][pl]); });
   (reviewText.toString().match(/'[^']+'/g) || []).forEach(q => { if (q.includes(' ')) tr(q.slice(1, -1)); });   // todas las frases de las reseñas
   phase = 'win'; renderPanel(); phase = 'over'; renderPanel();
