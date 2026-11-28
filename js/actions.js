@@ -246,6 +246,9 @@ function act(a, v) {
     case 'delivery':
       if (!needLocal() && !S.delivery && spend(DELIVERY_COST)) { S.delivery = true; S.motos = 1; buildRuntime(); toast(tr('¡Delivery activado!')); }
       break;
+    case 'register':
+      if (!needLocal() && S.registers < 2 && spend(REGISTER_COST)) { S.registers = 2; buildRuntime(); SFX.fanfare(); toast(tr('Segunda caja lista: la fila avanza más rápido.')); }
+      break;
     case 'moto': if (S.delivery && S.motos < MAX_MOTOS && spend(MOTO_COST)) { S.motos++; buildRuntime(); } break;
     case 'hire': {
       const i = Number(v), c = S.candidates[i];

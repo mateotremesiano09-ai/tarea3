@@ -175,8 +175,9 @@ function tabLocal() {
   const nextArea = AREA[S.area + 1];
   let h = `<div class="row"><div class="grow"><b>${tr('Salón')}</b><br><span class="muted">${tr('{m} mesas · ambiente {a} · {c} de {t} columnas construidas', { m: tablesCount(), a: ambiance(), c: AREA[S.area].cols, t: GC })}</span></div>
     <div class="btns">${btn('editor', '', tr('Editar salón'), false, 'on')}${btn('tables', '', tr('Mesa rápida {p}', { p: fmt(ITEMS.mesa.cost) }), S.cash < ITEMS.mesa.cost)}</div></div>`;
-  if (nextArea) h += `<p class="muted">${tr('En el editor podés ampliar el local: {n} ({p}).', { n: tr(nextArea.n), p: fmt(nextArea.cost) })}</p>`;
+  if (nextArea) h += `<p class="muted">${tr('Ampliación disponible en el editor: {n} ({p}).', { n: tr(nextArea.n), p: fmt(nextArea.cost) })}</p>`;
   h += upRow(tr('Hornos ({n}/4)', { n: S.ovens }), tr('Cada horno cocina 2 pizzas a la vez. +$15 por día de servicios.'), 'oven', tr('Comprar'), OVEN_COST[S.ovens] || 0, S.ovens >= 4);
+  h += upRow(tr('Segunda caja'), tr('Otra caja con cajero: en las horas pico la fila avanza mucho más rápido y entran hasta 12 personas esperando. Sueldo {p}/día.', { p: fmt(CASHIER_WAGE) }), 'register', tr('Instalar'), REGISTER_COST, S.registers >= 2);
   h += upRow(tr('Hornos a leña'), tr('Cocinan 35% más rápido, la pizza sale más rica y no les afectan los cortes de luz.'), 'wood', tr('Instalar'), WOOD_COST, S.wood);
   h += upRow(tr('Vidriera y paredes (nivel {n}/3)', { n: S.decor }), S.decor < 3 ? tr('{n}: más clientes, más paciencia y más satisfacción. +$15 por día de servicios.', { n: tr(DECOR[S.decor].n) }) : tr('El local está hermoso.'), 'decor', tr('Mejorar'), S.decor < 3 ? DECOR[S.decor].cost : 0, S.decor >= 3);
   const nf = FRIDGE[S.fridge + 1];
@@ -205,6 +206,7 @@ function tabEquipo() {
   h += `<h3>${tr('Mozos')} (${S.waiters}/${MAX_WAITERS})</h3>
     <div class="row"><div class="grow">${tr('Limpian las mesas solos. Sueldo {p}/día cada uno.', { p: fmt(WAITER_WAGE) })}</div>
     <div class="btns">${btn('fireW', '', '− ' + tr('Despedir'), S.waiters <= 0)}${btn('hireW', '', '+ ' + tr('Contratar'), S.waiters >= MAX_WAITERS)}</div></div>`;
+  if (S.registers > 1) h += `<p class="muted">${tr('Cajero de la segunda caja: {p}/día.', { p: fmt(CASHIER_WAGE) })}</p>`;
   if (S.delivery) h += `<p class="muted">${tr('Repartidores: {n} (uno por moto, {p}/día cada uno).', { n: S.motos, p: fmt(MOTO_WAGE) })}</p>`;
   return h;
 }

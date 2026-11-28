@@ -31,7 +31,7 @@ function newGame() {
   const s = {
     v: SAVE_VERSION, mode: 'free', chapter: -1, day: 1, cash: START_BUDGET, rep: 2.5,
     built: { local: false, mostrador: false },   // terreno vacío: horno, heladera y mesas también se compran
-    ovens: 0, wood: false, trained: false, decor: 0, fridge: -1, area: 0,
+    ovens: 0, wood: false, trained: false, decor: 0, fridge: -1, area: 0, registers: 1,
     layout: [],
     delivery: false, motos: 0, waiters: 0, branches: 0,
     staff: [{ name: 'Vos', owner: true, speed: 1, stamina: 1, wage: 0, made: 0 }],
@@ -66,6 +66,7 @@ function normalize(d) {
   s.built = { local: legacy || !!d.built.local, mostrador: legacy || !!d.built.mostrador };
   s.ovens = int(d.ovens, legacy ? 1 : 0, legacy ? 1 : 0, 4);
   s.decor = int(d.decor, 0, 0, 3);
+  s.registers = int(d.registers, 1, 1, 2);
   s.fridge = int(d.fridge, legacy ? 0 : -1, legacy ? 0 : -1, 2);
   s.motos = s.delivery ? int(d.motos, 1, 1, MAX_MOTOS) : 0;
   s.waiters = int(d.waiters, 0, 0, MAX_WAITERS);
@@ -329,7 +330,7 @@ function missingToOpen() {
 const MISSING_TXT = { local: 'la obra del local', mostrador: 'el mostrador', horno: 'un horno', heladera: 'una heladera' };
 const MISSING_COST = { local: () => BUILD.local.cost, mostrador: () => BUILD.mostrador.cost, horno: () => OVEN_COST[0], heladera: () => FRIDGE[0].cost };
 const missingCost = () => missingToOpen().reduce((a, k) => a + MISSING_COST[k](), 0);
-const wagesTotal = () => S.staff.reduce((a, c) => a + c.wage, 0) + S.waiters * WAITER_WAGE + S.motos * MOTO_WAGE;
+const wagesTotal = () => S.staff.reduce((a, c) => a + c.wage, 0) + S.waiters * WAITER_WAGE + S.motos * MOTO_WAGE + (S.registers - 1) * CASHIER_WAGE;
 const branchIncome = () => S.branches * Math.round(80 + 50 * S.rep);
 const fixedCosts = () => rentCost() + wagesTotal() + (S.loan ? S.loan.pay : 0);
 function rankIdx(sales) { let i = 0; RANKS.forEach(([v], j) => { if (sales >= v) i = j; }); return i; }

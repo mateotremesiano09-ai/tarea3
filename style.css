@@ -110,6 +110,10 @@ button.danger:hover:not(:disabled) { background: #a32626; }
   z-index: 4;
 }
 #panel.hidden, #modal.hidden, #hint.hidden { display: none; }
+/* Mañana en pantallas anchas: el panel va a la derecha y deja ver el salón (lo que comprás aparece al momento) */
+@media (min-width: 1000px) and (min-height: 560px) {
+  #panel.side { left: 38%; border-left: 3px solid var(--border); box-shadow: -6px 0 0 rgba(0, 0, 0, .25); }
+}
 #panel h1 { color: var(--gold); font-size: 34px; text-align: center; text-shadow: 3px 3px 0 #b03a2e; margin: 10px 0; }
 #panel h2 { color: var(--gold); font-size: 19px; margin-bottom: 8px; letter-spacing: .5px; }
 /* subtítulos de sección: versalitas con una línea fina abajo */

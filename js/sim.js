@@ -7,6 +7,10 @@ const COOK_Y = 82, QUEUE_Y = 112, LANE_Y = 123;
 const ovenX = i => 178 + i * 35;
 const cookHome = i => 174 + i * 40;
 const queueSlot = i => ({ x: 166 - i * 13, y: QUEUE_Y });
+// Cajas: la 1 está donde termina la fila; la 2 (si la compraste) un poco a la derecha
+const TILL_SPOT = [{ x: 166, y: QUEUE_Y }, { x: 189, y: QUEUE_Y }];
+// Clientes que todavía no recibieron su pizza (pierden paciencia y se pueden tocar)
+const inLine = c => c.state === 'queue' || c.state === 'toTill' || c.state === 'ordering' || c.state === 'waiting';
 const waiterHome = i => ({ x: 180 + i * 10, y: 132 });
 const motoPark = i => ({ x: 290, y: 160 + i * 13 });
 
@@ -121,7 +125,7 @@ function makeLook(ctype, kind) {
   return look;
 }
 function spawnCustomer(kind = 'normal', force = false, ctype = null) {
-  if (!force && R.queue.length >= QUEUE_MAX) { R.st.lostFull++; return null; }
+  if (!force && R.queue.length >= queueMax()) { R.st.lostFull++; return null; }
   ctype = ctype || (kind === 'vip' ? 'turista' : pickType(hourNow()));
   const patMult = CTYPES[ctype].pat * (1 + S.decor * 0.1) * (1 + ambBonus(0.025, 0.25)) * (curWeather().pat || 1)
     * (S.day <= 3 ? 1.25 : 1) * (kind === 'critic' ? 0.8 : 1);
@@ -138,6 +142,9 @@ function spawnCustomer(kind = 'normal', force = false, ctype = null) {
   if (Math.random() < 0.5) SFX.bell();
   return c;
 }
+// Segundos que tarda un cliente en pedir y pagar en la caja
+let ORDER_TIME = 0.8;
+const orderTime = () => ORDER_TIME;
 function say(c, b, time = 2) { c.bubble = b; c.bubbleT = time; }
 function floatText(x, y, txt, col) { R.floats.push({ x, y, txt, col, t: 1.4 }); }
 function addFx(x, y, kind = 'spark') { R.fx.push({ x, y, kind, t: kind === 'spark' ? 0.8 : 1.1 }); }
@@ -200,7 +207,7 @@ function decide(c) {
   c.state = 'waiting';
   c.spot = waitSpot();
   const dst = c.spot >= 0 ? WAIT_SPOTS[c.spot] : { x: Math.round(rnd(196, 312)), y: Math.round(rnd(104, 117)) };
-  c.path = [{ x: 180, y: 117 }, dst];
+  c.path = c.x > 178 ? [dst] : [{ x: 180, y: 117 }, dst];
   say(c, { pizza: ch.id }, 99);
 }
 // Lugares para esperar el pedido: dos filas escalonadas para que los globitos no se tapen entre sí
@@ -259,11 +266,12 @@ function moveAlong(e, dt) {
   return true;
 }
 function updateCustomers(dt) {
-  let ordering = R.queue.some(c => c.state === 'ordering');
+  const busyTill = [false, false];
+  for (const c of R.customers) if (c.state === 'ordering' || c.state === 'toTill') busyTill[c.till || 0] = true;
   for (const c of R.customers) {
     c.frame += dt * 8;
     if (c.bubbleT > 0 && c.bubbleT < 90) { c.bubbleT -= dt; if (c.bubbleT <= 0) c.bubble = null; }
-    if (c.state === 'queue' || c.state === 'ordering' || c.state === 'waiting') {
+    if (inLine(c)) {
       c.pat -= dt;
       if (c.pat < c.maxPat * 0.45) hint('patience');
       if (c.pat <= 0) { leave(c, 'wait'); continue; }
@@ -271,10 +279,15 @@ function updateCustomers(dt) {
     if (c.state === 'queue') {
       const i = R.queue.indexOf(c), s = queueSlot(i);
       if ((c.x !== s.x || c.y !== s.y) && (!c.path.length || c.path[0].x !== s.x)) c.path = [s];
-      if (i === 0 && !c.path.length && !ordering) { c.state = 'ordering'; c.ot = 0.8; ordering = true; say(c, 'think', 99); }
+      if (i === 0 && !c.path.length && !busyTill[0]) { c.state = 'ordering'; c.till = 0; c.ot = orderTime(); busyTill[0] = true; say(c, 'think', 99); }
+      else if (i === 1 && S.registers > 1 && busyTill[0] && !busyTill[1]) {   // el que sigue va a la segunda caja
+        R.queue.splice(i, 1); c.state = 'toTill'; c.till = 1; c.path = [TILL_SPOT[1]]; busyTill[1] = true;
+      }
+    } else if (c.state === 'toTill') {
+      if (!c.path.length) { c.state = 'ordering'; c.ot = orderTime(); say(c, 'think', 99); }
     } else if (c.state === 'ordering') {
       c.ot -= dt;
-      if (c.ot <= 0) { R.queue.splice(R.queue.indexOf(c), 1); ordering = false; c.bubble = null; decide(c); }
+      if (c.ot <= 0) { const qi = R.queue.indexOf(c); if (qi >= 0) R.queue.splice(qi, 1); busyTill[c.till || 0] = false; c.bubble = null; decide(c); }
     } else if (c.state === 'toTable') {
       if (!c.path.length) c.state = 'eating';
     } else if (c.state === 'eating') {
@@ -329,7 +342,7 @@ function forceClose() {
   R.forced = true;
   R.customers.forEach(c => {
     if (c.state === 'eating') c.eat = Math.min(c.eat, 0.5);
-    else if (c.state === 'queue' || c.state === 'ordering' || c.state === 'waiting') leave(c, 'closed');
+    else if (inLine(c)) leave(c, 'closed');
   });
   R.delivOrders.forEach(o => { if (cancelOrder(o)) R.st.lostClosed++; });
   R.delivOrders = [];
@@ -341,7 +354,7 @@ function forceClose() {
 // ---------- Interacción con el mouse / dedo ----------
 const tableDirty = ti => R.tables[ti].seats.some(s => R.seats[s].dirty);
 const dirtyTables = () => R.tables.reduce((n, tb, ti) => n + (tableDirty(ti) ? 1 : 0), 0);
-const canTouch = c => c.state === 'queue' || c.state === 'ordering' || c.state === 'waiting';
+const canTouch = inLine;
 function entityAt(x, y) {
   for (let ti = 0; ti < R.tables.length; ti++) {
     const tb = R.tables[ti];

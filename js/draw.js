@@ -10,6 +10,73 @@ function skyColor(h) {
   return ['#141a33', '#1e2a4a'];
 }
 
+// ---------- Luces, cocina y detalles ----------
+// Lámparas colgantes del salón (entre la ventana y el cartel, y junto a la cocina)
+const LAMPS = [62, 143];
+function drawLamps(h) {
+  const on = phase === 'day' && h >= 18.5;
+  for (const x of LAMPS) {
+    r(x, 0, 1, 14, '#2d3436');
+    r(x - 4, 14, 9, 2, '#4e342e'); r(x - 5, 16, 11, 3, '#6d4c41'); r(x - 5, 16, 11, 1, '#8d6e63');
+    r(x - 2, 19, 5, 1, on ? '#ffe08a' : '#b2bec3');
+  }
+}
+// Riel de comandas: un papelito por pedido pendiente (se ve cuánto trabajo tiene la cocina)
+function drawTickets() {
+  r(186, 3, 132, 1, '#7f8c8d');
+  if (phase !== 'day' || !R) return;
+  const n = R.orders.length + R.cooks.filter(k => k.order).length, shown = Math.min(n, 12);
+  for (let i = 0; i < shown; i++) {
+    const x = 188 + i * 10, rush = n >= 8;
+    r(x + 2, 2, 3, 2, '#636e72');
+    r(x, 4, 7, 8, rush ? '#ffeaa7' : '#fdfefe');
+    r(x + 1, 6, 5, 1, '#b2bec3'); r(x + 1, 8, 4, 1, '#b2bec3'); r(x + 1, 10, 5, 1, '#e17055');
+  }
+  if (n > 12) ptext('+' + (n - 12), 300, 14, '#e74c3c', null);
+}
+// Estantes con frascos y bolsas de harina donde todavía no hay horno
+function drawShelves() {
+  const jars = ['#e17055', '#fdcb6e', '#6ab04c', '#d63031', '#a29bfe'];
+  for (let i = Math.max(1, S.ovens); i < 4; i++) {
+    const x = ovenX(i);
+    r(x + 2, 31, 26, 2, '#8d6e63'); r(x + 2, 46, 26, 2, '#8d6e63');
+    r(x + 3, 33, 1, 2, '#5d4037'); r(x + 26, 33, 1, 2, '#5d4037'); r(x + 3, 48, 1, 2, '#5d4037'); r(x + 26, 48, 1, 2, '#5d4037');
+    for (let j = 0; j < 4; j++) { const c = jars[(i * 2 + j) % jars.length]; r(x + 4 + j * 6, 26, 4, 5, c); r(x + 4 + j * 6, 25, 4, 1, '#dfe6e9'); r(x + 5 + j * 6, 27, 1, 2, 'rgba(255,255,255,.35)'); }
+    r(x + 5, 39, 8, 7, '#f5f0e1'); r(x + 6, 40, 6, 1, '#d7ccc8'); r(x + 15, 40, 8, 6, '#efe6d2'); r(x + 16, 41, 6, 1, '#d7ccc8');
+  }
+}
+// Atardecer cálido; de noche todo más oscuro salvo donde hay luz (lámparas, cocina, velas, faroles, neón)
+const LIGHT = document.createElement('canvas');
+LIGHT.width = W; LIGHT.height = H;
+const LCTX = LIGHT.getContext('2d');
+function drawLighting(h) {
+  const dusk = clamp((h - 17.5) / 2, 0, 1), night = clamp((h - 19.5) / 1.5, 0, 1);
+  if (dusk > 0 && night < 1) { cx.fillStyle = `rgba(255,140,60,${(dusk * (1 - night) * 0.1).toFixed(3)})`; cx.fillRect(0, 0, W, H); }
+  if (night <= 0) return;
+  const g = LCTX;
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = `rgba(10,6,30,${(0.5 * night).toFixed(3)})`;
+  g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'destination-out';
+  // tres anillos por luz: el borde queda escalonado, como pixel art
+  const hole = (x, y, rad, k = 1) => { for (const [f, a] of [[1, 0.3], [0.7, 0.55], [0.42, 0.85]]) { g.fillStyle = `rgba(0,0,0,${a * k})`; g.beginPath(); g.arc(x, y, rad * f, 0, Math.PI * 2); g.fill(); } };
+  const warm = [];
+  if (S.built.local) {
+    g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(150, 0, 170, 100);   // la cocina tiene tubo de luz
+    for (const x of LAMPS) { hole(x, 20, 10); hole(x, 128, 58, 0.9); warm.push([x, 120, 46]); }
+    for (const tb of R.tables) { hole(tb.px, tb.py - 6, 13); warm.push([tb.px, tb.py - 6, 10]); }
+    for (const it of S.layout) if (it.t === 'farol') { hole(it.c * TILE + 4, GY0 + it.r * TILE - 10, 20); warm.push([it.c * TILE + 4, GY0 + it.r * TILE - 10, 14]); }
+    if (S.decor >= 3) hole(102, 18, 30, 0.6);
+  }
+  cx.drawImage(LIGHT, 0, 0);
+  // un toque cálido encima de cada luz
+  cx.globalCompositeOperation = 'lighter';
+  cx.fillStyle = `rgba(255,170,80,${(0.05 * night).toFixed(3)})`;
+  for (const [x, y, rad] of warm) { cx.beginPath(); cx.arc(x, y, rad, 0, Math.PI * 2); cx.fill(); }
+  cx.globalCompositeOperation = 'source-over';
+}
+
 // Pasto con matas (terreno sin construir)
 function drawGrass(x0, y0, w, h) {
   r(x0, y0, w, h, '#7cb342');
@@ -100,7 +167,10 @@ function drawBackground(h) {
   for (let x = 150; x < 320; x += 8) r(x, 0, 1, 62, '#b9c6cc');
   r(150, 0, 2, 62, '#5d4037');
   drawClock(h);
+  drawShelves();
+  drawTickets();
   r(0, 58, 320, 4, '#4e342e');   // zócalo
+  drawLamps(h);
 
   // Ventana con el cielo según la hora y el clima
   const [s1, s2] = skyColor(h);
@@ -152,10 +222,15 @@ function drawBackground(h) {
     r(116, 43, 14, 12, '#d4a017'); r(118, 45, 10, 8, '#fab1a0'); drawPizza(119, 45, 'pepe');
   }
 
-  // Piso del salón (damero)
+  // Piso del salón (damero con algo de desgaste y la sombra de la pared)
   for (let y = 62; y < 180; y += 9)
-    for (let x = 0; x < 320; x += 9)
+    for (let x = 0; x < 320; x += 9) {
       r(x, y, 9, 9, (x / 9 + (y - 62) / 9) % 2 ? '#f3e5c8' : '#e3c9a8');
+      const n = (x * 7 + y * 13) % 31;
+      if (n === 0) r(x + 2, y + 3, 4, 1, 'rgba(110,70,40,.14)');
+      else if (n === 9) r(x + 5, y + 6, 2, 1, 'rgba(110,70,40,.10)');
+    }
+  r(0, 62, 152, 2, 'rgba(60,30,20,.12)');
   // Piso de la cocina
   r(152, 62, 168, 26, '#95a5a6');
   for (let x = 152; x < 320; x += 12) r(x, 62, 1, 26, '#7f8c8d');
@@ -204,7 +279,7 @@ function drawCounter() {
   for (let x = 156; x < 320; x += 20) r(x, 91, 1, 7, '#6e4130');
   r(150, 99, 170, 1, '#5d3a28');
   // Caja registradora
-  r(157, 79, 12, 7, '#34495e'); r(158, 80, 10, 2, '#2ecc71'); r(160, 83, 6, 2, '#bdc3c7');
+  for (const x of S.registers > 1 ? [157, 183] : [157]) { r(x, 79, 12, 7, '#34495e'); r(x + 1, 80, 10, 2, '#2ecc71'); r(x + 3, 83, 6, 2, '#bdc3c7'); }
   // Teléfono (suena con los pedidos de delivery)
   if (S.delivery) {
     const ring = R.phoneT > 0, sx = ring ? (Math.floor(performance.now() / 50) % 2 ? 1 : -1) : 0;

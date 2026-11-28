@@ -204,6 +204,7 @@ function campaignBot() {
     if (!S.wood && S.cash > 2200) act('wood');
     if (S.staff.length < 3 && S.cash > 1500 && S.candidates.length) act('hire', 0);
     if (S.ovens < 3 && can(500)) act('oven');
+    if (S.registers < 2 && S.ovens >= 3 && lastReport && lastReport.lostFull > 5 && can(REGISTER_COST + 400)) act('register');   // solo si la fila se llenó
     for (const k of neededIngs()) { let n = 0; while (stockQty(k) < 30 && S.cash > 40 && n++ < 5) act('ing', k + ':10'); }
     buildRuntime(); act('open');
   }

@@ -211,6 +211,7 @@ function draw() {
   for (const m of R.motos) if (m.state !== 'away') ents.push({ y: motoPark(m.i).y, d: () => drawMoto(m) });
   ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
   if (overlay === 'edit') { drawEditor(); return; }
+  drawLighting(h);   // antes de globitos y textos: la noche no los oscurece
   R.customers.forEach(drawBubble);
   drawFx();
   R.floats.forEach(f => ptext(f.txt, Math.round(f.x), Math.round(f.y), f.col));
@@ -218,7 +219,6 @@ function draw() {
   if (day) drawDayCard();
   if (day && R.hover && !modal) drawHover(R.hover);
 
-  if (h >= 20) { cx.fillStyle = `rgba(20,10,60,${clamp((h - 20) / 3, 0, 1) * 0.18})`; cx.fillRect(0, 0, W, H); }
   if (day && R.powerCut > 0 && !S.wood) {
     cx.fillStyle = 'rgba(0,0,30,.4)'; cx.fillRect(150, 0, 170, 86);
     ptext(tr('SIN LUZ {m}MIN', { m: Math.ceil(R.powerCut / HOUR_LEN * 60) }), 212, 4, '#f7c548');

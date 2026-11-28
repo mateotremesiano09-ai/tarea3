@@ -226,7 +226,7 @@ LANGS.en = Object.assign(LANGS.en || {}, {
   '{m} mesas · ambiente {a} · {c} de {t} columnas construidas': `{m} tables · ambience {a} · {c} of {t} columns built`,
   'Editar salón': `Edit dining room`,
   'Mesa rápida {p}': `Quick table {p}`,
-  'En el editor podés ampliar el local: {n} ({p}).': `In the editor you can expand: {n} ({p}).`,
+  'Ampliación disponible en el editor: {n} ({p}).': `Expansion available in the editor: {n} ({p}).`,
   'Hornos ({n}/4)': `Ovens ({n}/4)`,
   'Cada horno cocina 2 pizzas a la vez. +$15 por día de servicios.': `Each oven bakes 2 pizzas at a time. +$15 per day in utilities.`,
   'Comprar': `Buy`,

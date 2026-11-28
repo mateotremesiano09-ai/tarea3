@@ -13,7 +13,7 @@ Tycoon de pizzería de barrio en pixel art. Arrancás con un terreno vacío en M
 ## Cómo se juega
 **Arranque:** tenés un terreno y un presupuesto. Para abrir hay que hacer la obra del local e instalar mostrador, horno y heladera (tarjeta *Puesta en marcha* en Hoy o Local). La plata para lo básico queda reservada hasta que esté todo, así nunca te quedás trabado. Lo que sobre va a insumos y mesas; lo que ganes, a crecer.
 
-**Mañana (gestión):** comprás insumos, armás el menú (con recetas propias), amueblás el salón, armás el equipo, elegís publicidad y manejás el banco. Mirá el clima, el ingrediente de moda, las noticias, quién viene hoy y el pronóstico de demanda.
+**Mañana (gestión):** en pantallas anchas el panel va a la derecha y el salón queda a la vista, así lo que comprás aparece al momento. Comprás insumos, armás el menú (con recetas propias), amueblás el salón, armás el equipo, elegís publicidad y manejás el banco. Mirá el clima, el ingrediente de moda, las noticias, quién viene hoy y el pronóstico de demanda.
 
 **Jornada (11:00 a 23:00):** los clientes hacen fila, piden y pagan; los cocineros arman la pizza y la llevan al horno (2 por horno); después comen en una mesa o se la llevan. A las 23:00 se cierra la puerta y se atiende a los que quedan (el tiempo corre más rápido).
 
@@ -33,12 +33,14 @@ Tycoon de pizzería de barrio en pixel art. Arrancás con un terreno vacío en M
 - **Semana:** el día 1 es lunes. Lunes tranquilo; viernes y fin de semana viene más gente (más familias y turistas, casi sin oficinistas). El pronóstico avisa qué día viene mañana.
 - **Reputación:** promedio de lo que opinan los clientes (espera, precio, gustos, mesas limpias, decoración). Un solo día no la mueve más de ±0,5★ (los eventos como el crítico sí); el cierre muestra cuánto subió o bajó y por qué.
 - **Recetas:** 5 clásicas para aprender y un creador de recetas propias (masa + queso + hasta 3 de 13 ingredientes). Cada receta muestra con una tira de colores a qué tipo de cliente le gusta. Ingredientes nuevos con proveedores.
-- **Construcción:** obra del local, mostrador, hornos (hasta 4, a leña opcional), heladera en 3 tamaños, vidriera y decoración, y dos ampliaciones del salón sobre el mismo terreno.
+- **Construcción:** obra del local, mostrador, hornos (hasta 4, a leña opcional), segunda caja con cajero, heladera en 3 tamaños, vidriera y decoración, y dos ampliaciones del salón sobre el mismo terreno.
+- **Caja:** con una sola caja la fila avanza de a un cliente; en el final del juego es el cuello de botella (la cocina da abasto pero la gente no llega a pedir). La segunda caja atiende en paralelo y la fila pasa de 9 a 12 lugares: en las pruebas, +39% de clientes atendidos y +52% de ganancia con el local al máximo.
 - **Salón:** editor por grilla (mesas, plantas, faroles, rocola, tele para el partido, heladera de bebidas) y ampliación del salón. La decoración suma ambiente: más clientes, más paciencia y más satisfacción. Clientes y mozos caminan esquivando los muebles.
 - **Insumos:** se vencen, la heladera tiene capacidad y se usa primero lo más viejo. El botón "Reponer" compra según un pronóstico de demanda.
 - **Equipo:** cocineros con velocidad, aguante, sueldo y nivel; se cansan. Mozos que limpian solos. Delivery con motos.
 - **Economía:** precios por receta, mercado diario, servicios e impuestos, sueldos, préstamos, sucursales y la pizzería rival.
 - **Progresión:** 6 rangos, 19 logros y estadísticas con gráfico.
+- **Ambiente:** atardecer cálido y noche con luces de verdad (lámparas colgantes, velas en las mesas, faroles, neón y la cocina iluminada); riel de comandas en la cocina que muestra cuántos pedidos esperan; estantes donde todavía no hay hornos.
 - **Interfaz:** sin emojis; íconos pixel art propios dibujados por el juego (`js/icons.js`).
 - **Idiomas:** español e inglés (detecta el del navegador; se cambia en el título u Opciones).
 - **Guardado:** automático (cada mañana y cada pocos segundos durante el día). Exportar/importar en Opciones. Las partidas viejas se migran solas (las de antes del terreno se cargan como ya construidas).

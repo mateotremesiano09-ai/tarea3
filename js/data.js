@@ -21,10 +21,13 @@ const DEMO_CHAPTERS = 2, DEMO_DAYS = 7;
 const STORE_URL = '';   // link a la página de la tienda (Steam/itch) para el botón "lista de deseos"
 
 
-const QUEUE_MAX = 9, OVEN_SLOTS = 2;
+const OVEN_SLOTS = 2;
+// Lugares en la fila: con la segunda caja la fila avanza más rápido y entra más gente esperando
+const queueMax = () => (S.registers > 1 ? 12 : 9);
 const MAX_COOKS = 4, MAX_WAITERS = 2, MAX_MOTOS = 2, MAX_BRANCHES = 3;
 const MENU_MAX = 6, MAX_TOPS = 3;       // recetas en el menú · ingredientes extra por receta propia
-const WAITER_WAGE = 25, MOTO_WAGE = 25;
+const WAITER_WAGE = 25, MOTO_WAGE = 25, CASHIER_WAGE = 20;
+const REGISTER_COST = 700;               // segunda caja con cajero: la fila avanza al doble en las horas pico
 
 // La partida arranca con un terreno vacío y un presupuesto: primero hay que construir lo básico
 const START_BUDGET = 2300;

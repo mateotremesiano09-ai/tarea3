@@ -162,4 +162,9 @@ LANGS.en = Object.assign(LANGS.en || {}, {
   'HORNO': `OVEN`,
   'Arranque': `Getting started`,
   'empezás con un terreno vacío y un presupuesto. Hacé la obra del local, instalá mostrador, horno y heladera, comprá insumos y abrí. Lo que ganes lo reinvertís para crecer.': `you start with an empty lot and a budget. Do the building works, install a counter, an oven and a fridge, buy ingredients and open. Reinvest what you earn to grow.`,
+  'La fila se llenó pero la cocina daba abasto: la caja es el cuello de botella. Una segunda caja (Local) atiende el doble.': `The line filled up but the kitchen kept up: the register is the bottleneck. A second register (Place) serves twice as fast.`,
+  'Segunda caja': `Second register`,
+  'Otra caja con cajero: en las horas pico la fila avanza mucho más rápido y entran hasta 12 personas esperando. Sueldo {p}/día.': `Another register with a cashier: at rush hour the line moves much faster and up to 12 people can wait. Wage {p}/day.`,
+  'Cajero de la segunda caja: {p}/día.': `Second register cashier: {p}/day.`,
+  'Segunda caja lista: la fila avanza más rápido.': `Second register ready: the line moves faster.`,
 });

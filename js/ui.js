@@ -68,6 +68,7 @@ function renderPanel() {
   panel.innerHTML = h;
   panel.classList.remove('hidden');
   panel.classList.toggle('titlecard', phase === 'title' && !overlay);
+  panel.classList.toggle('side', phase === 'morning' && !overlay);   // a la mañana se ve el salón al costado
   panel.scrollTop = key === panelKey ? scroll : 0;   // no saltar arriba al comprar
   panelKey = key;
   if (phase === 'morning' && tab === 'stats' && !overlay) drawChart();
@@ -148,7 +149,9 @@ function tipFor(L) {
   if (L.lostWait > 3) return tr('Mucha espera: contratá cocineros, comprá otro horno o usá la fainá y el turbo.');
   if (L.delivLost > 2) return tr('Se cancelaron deliveries: necesitás más motos o más velocidad en la cocina.');
   if (L.lostPrice > 4) return tr('Muchos dijeron "¡caro!". Bajá precios o subí la reputación.');
-  if (L.lostFull > 2) return tr('La fila se llenó: necesitás más capacidad de cocina.');
+  if (L.lostFull > 2) return S.registers < 2 && L.lostWait <= 3 && S.built.local
+    ? tr('La fila se llenó pero la cocina daba abasto: la caja es el cuello de botella. Una segunda caja (Local) atiende el doble.')
+    : tr('La fila se llenó: necesitás más capacidad de cocina.');
   if (dirtyTables() > 0 && !S.waiters) return tr('Quedaron mesas sucias. Un mozo las limpia solo.');
   if (L.lostPrice === 0 && L.served > 10) return tr('Nadie se quejó del precio... ¿podés cobrar un poco más?');
   return '';
@@ -297,7 +300,7 @@ function updateHud() {
       parts.push(`<span class="${q < 5 ? 'low' : ''}"${dl === 0 ? ` title="${esc(tr('Hay unidades que se vencen esta noche'))}"` : ''}>${tr(ING[k].n)} ${q}${dl === 0 ? '*' : ''}</span>`);
     }
     if (day) {
-      parts.push(`<span class="muted">${tr('Fila')} ${R.queue.length}/${QUEUE_MAX}</span>`);
+      parts.push(`<span class="muted">${tr('Fila')} ${R.queue.length}/${queueMax()}</span>`);
       parts.push(`<span class="${R.faina > 0 ? 'muted' : 'good'}">${tr('Fainá')} ${R.faina > 0 ? Math.ceil(R.faina) + 's' : tr('lista')}</span>`);
       if (S.delivery) parts.push(`<span>${tr('Delivery')}: ${tr('{n} en espera', { n: R.delivOrders.length })}</span>`);
       if (R.bulk && !R.bulk.over) parts.push(`<span class="gold">${tr('Pedido grande')}: ${tr('{d}/{n} antes de las {h}', { d: R.bulk.done, n: R.bulk.n, h: clockStr(R.bulk.due) })}</span>`);
