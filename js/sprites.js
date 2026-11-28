@@ -18,6 +18,9 @@ function drawTopping(k, x, y) {
   else if (k === 'rucula') { r(x + 1, y, 2, 1, '#6ab04c'); r(x, y + 1, 2, 1, '#4e8a36'); r(x + 2, y + 1, 1, 1, '#6ab04c'); }
   else if (k === 'anana') { r(x, y, 2, 2, '#fdcb6e'); r(x + 1, y + 1, 1, 1, '#f7b731'); }
   else if (k === 'palmitos') { r(x, y, 2, 2, '#f5f0d0'); r(x + 1, y + 1, 1, 1, '#d9d2a8'); }
+  else if (k === 'calabresa') { r(x, y, 3, 3, '#b03a2e'); r(x + 1, y + 1, 1, 1, '#e8a07a'); r(x, y, 1, 1, '#d4614f'); }
+  else if (k === 'choclo') { for (const [dx, dy] of [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]]) r(x + dx, y + dy, 1, 1, (dx + dy) % 4 ? '#d4910a' : '#e8a317'); r(x + 1, y + 1, 1, 1, '#b8780a'); }
+  else if (k === 'roquefort') { r(x, y, 2, 2, '#eef2f3'); r(x + 1, y, 1, 1, '#5d8aa8'); r(x + 2, y + 1, 1, 1, '#eef2f3'); }
   else { r(x, y, 2, 2, c[0]); if (c[1]) r(x + 1, y + 1, 1, 1, c[1]); }
 }
 function paintPizza(p, tops) {

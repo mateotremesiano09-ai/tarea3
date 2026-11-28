@@ -46,7 +46,7 @@ Your grandma ran a pizzeria in the Cordón neighborhood for forty years. Nothing
 
 ## Características (viñetas)
 - Construcción desde un terreno vacío: obra, cocina, heladera y ampliaciones / Build from an empty lot: works, kitchen, fridge and expansions
-- Creador de recetas con 13 ingredientes y gustos por tipo de cliente / Recipe creator with 13 toppings and per-customer tastes
+- Creador de recetas con 13 ingredientes extra (de la cebolla al roquefort) y gustos por tipo de cliente / Recipe creator with 13 toppings (from onion to Roquefort) and per-customer tastes
 - Editor del salón por grilla con ampliaciones / Grid-based dining room editor with expansions
 - 6 tipos de clientes que cambian según la hora, el clima y las noticias / 6 customer types shaped by time, weather and news
 - Campaña de 5 barrios con historia, vecinos y rival / 5-neighborhood story campaign with regulars and a rival

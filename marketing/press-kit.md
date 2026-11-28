@@ -17,7 +17,7 @@ Pizzería Pixel es un tycoon de pizzería de barrio en pixel art. Heredás el lo
 Empezó como un proyecto personal para hacer un tycoon con identidad rioplatense: fugazzeta, fainá, días de partido, vecinas que opinan de todo. Todo el juego (arte, música y efectos) está hecho con código, sin archivos externos, y corre en el navegador o como aplicación de escritorio.
 
 ## Características
-- Creador de recetas con 13 ingredientes y gustos por tipo de cliente.
+- Creador de recetas con 13 ingredientes extra y gustos por tipo de cliente.
 - Editor del salón por grilla, con ampliaciones.
 - Seis tipos de clientes que cambian con la hora, el clima y las noticias del día.
 - Campaña de cinco barrios con historia, vecinos habituales y un rival.

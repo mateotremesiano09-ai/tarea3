@@ -108,6 +108,9 @@ const ING = {
   rucula:    { n: 'Rúcula',    p: 2,   life: 2, sup: 200, c: ['#6ab04c'],            like: L(-1, -1, 2, 0, 2, -2) },
   anana:     { n: 'Ananá',     p: 2,   life: 4, sup: 150, c: ['#fdcb6e'],            like: L(1, 2, -1, -2, 1, -2) },
   palmitos:  { n: 'Palmitos',  p: 3,   life: 6, sup: 250, c: ['#f5f0d0'],            like: L(0, -1, 1, 1, 2, -1) },
+  calabresa: { n: 'Calabresa', p: 2,   life: 5, sup: 180, c: ['#b03a2e', '#e8a07a'], like: L(1, 2, 0, 0, -1, 2) },
+  choclo:    { n: 'Choclo',    p: 1,   life: 4, sup: 100, c: ['#f7d046'],            like: L(2, 0, 0, 2, -1, 0) },
+  roquefort: { n: 'Roquefort', p: 3,   life: 6, sup: 250, c: ['#eef2f3', '#5d8aa8'], like: L(-1, -2, 2, 1, 2, -1) },
 };
 const TOPS = Object.keys(ING).filter(k => !ING[k].base);
 const START_INGS = ['masa', 'salsa', 'queso', 'cebolla', 'jamon', 'morron'];
@@ -117,6 +120,8 @@ const PIZZAS = [
   { id: 'muzza', n: 'Muzzarella',          base: 10, time: 6,  unlock: 0,    bonus: 0.6, ing: { masa: 1, salsa: 1, queso: 1 } },
   { id: 'fuga',  n: 'Fugazzeta',           base: 12, time: 7,  unlock: 150,  bonus: 0.2, ing: { masa: 1, queso: 1, cebolla: 1 } },
   { id: 'pepe',  n: 'Pepperoni',           base: 15, time: 7,  unlock: 350,  bonus: 0.2, ing: { masa: 1, salsa: 1, queso: 1, pepperoni: 1 } },
+  { id: 'choclo', n: 'Choclo',             base: 14, time: 7,  unlock: 400,  bonus: 0.3, ing: { masa: 1, queso: 1, choclo: 1 } },
+  { id: 'calab', n: 'Calabresa',           base: 16, time: 7,  unlock: 500,  bonus: 0.3, ing: { masa: 1, salsa: 1, queso: 1, calabresa: 1 } },
   { id: 'jym',   n: 'Jamón y Morrón',      base: 17, time: 8,  unlock: 700,  bonus: 0.2, ing: { masa: 1, salsa: 1, queso: 1, jamon: 1, morron: 1 } },
   { id: 'esp',   n: 'Especial de la Casa', base: 25, time: 10, unlock: 1500, bonus: 0.5, ing: { masa: 1, salsa: 1, queso: 2, cebolla: 1, pepperoni: 1, jamon: 1, morron: 1 } },
 ];

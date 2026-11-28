@@ -1,7 +1,11 @@
 'use strict';
-/* English translation, parte 4: lo que se suma antes del lanzamiento (reseñas, ...) */
+/* English translation, parte 4: lo que se suma antes del lanzamiento (reseñas, ingredientes nuevos, ...) */
 
 LANGS.en = Object.assign(LANGS.en || {}, {
+  // ingredientes y recetas nuevas
+  'Calabresa': `Calabresa`,
+  'Choclo': `Sweet corn`,
+  'Roquefort': `Roquefort`,
   // reseñas del cierre del día
   'Reseñas del día': `Today's reviews`,
   'Esperé una eternidad y me fui sin comer.': `I waited forever and left without eating.`,
