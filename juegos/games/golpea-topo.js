@@ -42,7 +42,7 @@ Kit.game({
       const t = g.topos[i];
       k.fillStyle = '#3b2a1a'; k.beginPath(); k.ellipse(h.x, h.y, 62, 22, 0, 0, 6.28); k.fill();
       k.save(); k.beginPath(); k.rect(h.x - 70, h.y - 130, 140, 130); k.clip();
-      const y = h.y + 40 - t.up * 80; // escondido: queda debajo del borde del agujero (recortado)
+      const y = h.y + 60 - t.up * 100; // escondido: queda debajo del borde del agujero (recortado)
       g.rrect(h.x - 36, y - 30, 72, 90, 34, t.hit > 0 ? '#c08a5a' : '#8a5a3a');
       g.circle(h.x - 14, y - 6, 6, '#111'); g.circle(h.x + 14, y - 6, 6, '#111');
       if (t.hit > 0) { g.line(h.x - 20, y - 12, h.x - 8, y, '#111', 3); g.line(h.x - 8, y - 12, h.x - 20, y, '#111', 3); g.line(h.x + 8, y - 12, h.x + 20, y, '#111', 3); g.line(h.x + 20, y - 12, h.x + 8, y, '#111', 3); }
