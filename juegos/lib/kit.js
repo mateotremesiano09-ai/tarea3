@@ -286,6 +286,7 @@ const Kit = (() => {
 
     hud();
     menu();
+    window.kitGame = g; // para inspeccionar el estado desde la consola del navegador
     return g;
   }
 
