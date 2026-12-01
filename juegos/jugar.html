@@ -17,8 +17,8 @@
       const meta = LISTA.find(x => x.id === id);
       if (!meta) { location.href = 'index.html'; return; }
       const load = src => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(src); document.body.appendChild(s); });
-      (meta.engine === 'Phaser' ? load('lib/phaser.min.js') : Promise.resolve())
-        .then(() => load('games/' + id + '.js'))
+      const libs = (meta.engine === 'Phaser' ? ['lib/phaser.min.js'] : []).concat(meta.libs || [], 'games/' + id + '.js');
+      libs.reduce((p, src) => p.then(() => load(src)), Promise.resolve())
         .catch(src => { document.getElementById('kit').innerHTML = '<p style="padding:20px">No se pudo cargar ' + src + '</p>'; });
     })();
   </script>

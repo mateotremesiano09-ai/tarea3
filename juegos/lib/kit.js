@@ -225,6 +225,8 @@ const Kit = (() => {
       }
       if (k === 'Escape') { togglePause(); return; }
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k) && e.target.tagName !== 'INPUT') e.preventDefault();
+      // Enter no debe "re-clickear" el último botón con foco: el juego maneja la tecla por su cuenta
+      if (k === 'Enter' && e.target.tagName === 'BUTTON' && stage.contains(e.target)) e.preventDefault();
       if (!e.repeat) g.pressed.add(k);
       g.keys.add(k);
     });

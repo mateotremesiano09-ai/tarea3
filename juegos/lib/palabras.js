@@ -1,0 +1,12 @@
+// Banco de palabras en español (sin tildes para simplificar la entrada por teclado).
+const PALABRAS = {
+  animales: ['perro', 'gato', 'caballo', 'jirafa', 'elefante', 'tortuga', 'conejo', 'delfin', 'ballena', 'tiburon', 'aguila', 'pinguino', 'cocodrilo', 'mariposa', 'hormiga', 'leon', 'tigre', 'zorro', 'oveja', 'carpincho', 'yacare', 'hornero', 'murcielago', 'camello', 'canguro'],
+  comida: ['milanesa', 'empanada', 'asado', 'chivito', 'pizza', 'fideos', 'tortilla', 'ensalada', 'alfajor', 'dulce', 'manzana', 'banana', 'naranja', 'frutilla', 'queso', 'galleta', 'chocolate', 'helado', 'sandwich', 'arroz', 'polenta', 'ravioles', 'churros', 'medialuna', 'mate'],
+  informatica: ['teclado', 'monitor', 'programa', 'variable', 'funcion', 'servidor', 'internet', 'navegador', 'algoritmo', 'compilador', 'memoria', 'procesador', 'archivo', 'carpeta', 'contenedor', 'repositorio', 'terminal', 'pantalla', 'router', 'firewall', 'javascript', 'consola', 'objeto', 'arreglo', 'bucle'],
+  lugares: ['montevideo', 'paysandu', 'salto', 'colonia', 'rivera', 'maldonado', 'canelones', 'florida', 'durazno', 'artigas', 'rocha', 'tacuarembo', 'soriano', 'minas', 'treinta', 'playa', 'montana', 'desierto', 'bosque', 'ciudad', 'puerto', 'isla', 'volcan', 'laguna', 'rambla'],
+  objetos: ['mochila', 'paraguas', 'cuaderno', 'lapicera', 'reloj', 'botella', 'cuchara', 'tenedor', 'linterna', 'bicicleta', 'guitarra', 'pelota', 'zapato', 'sombrero', 'lampara', 'espejo', 'ventana', 'escalera', 'martillo', 'tijera', 'llave', 'candado', 'almohada', 'heladera', 'termo'],
+};
+const PALABRAS_TODAS = Object.values(PALABRAS).flat();
+// palabras de 5 letras para Palabra Oculta
+const CINCO = [...new Set(['arbol', 'barco', 'campo', 'cielo', 'dedos', 'fuego', 'gatos', 'hielo', 'joven', 'lápiz', 'libro', 'lunes', 'mango', 'mundo', 'noche', 'nubes', 'perro', 'piano', 'plaza', 'queso', 'radio', 'reloj', 'salsa', 'silla', 'sueño', 'tarde', 'tigre', 'vasos', 'verde', 'viaje', 'zorro', 'carta', 'costa', 'dulce', 'firma', 'golpe', 'huevo', 'juego', 'lucha', 'marco', 'monte', 'nieve', 'olivo', 'papel', 'pared', 'playa', 'punto', 'rueda', 'sabor', 'selva', 'suelo', 'techo', 'torre', 'tumba', 'vapor', 'vista', 'yerba', 'menta', 'banco', 'brisa', 'cable', 'canto', 'clase', 'datos', 'disco', 'grupo', 'linea', 'llave', 'nivel', 'orden', 'pieza', 'raton', 'virus', 'campo', 'gorra', 'pluma', 'carne', 'bolso', 'leche']
+  .map(p => p.normalize('NFD').replace(/[̀-ͯ]/g, '').replace('ñ', 'n')).filter(p => /^[a-z]{5}$/.test(p)))];

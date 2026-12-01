@@ -109,4 +109,4 @@ window.LISTA = [
   ['pesca', 'Pesca', 'Habilidad', 'Phaser', 'Tirá el anzuelo, esperá que piquen y mantené el pez en la zona para sacarlo.'],
   ['catapulta', 'Catapulta', 'Física', 'Phaser', 'Lanzá piedras con física Matter para derribar las estructuras enemigas.'],
   ['corredor', 'Corredor', 'Plataformas', 'Phaser', 'Runner infinito con doble salto, monedas y obstáculos cada vez más rápidos.'],
-].map(([id, title, cat, engine, desc], i) => ({ n: i + 1, id, title, cat, engine, desc }));
+].map(([id, title, cat, engine, desc], i) => ({ n: i + 1, id, title, cat, engine, desc, libs: { Cartas: ['lib/cartas.js'], Palabras: ['lib/palabras.js'] }[cat] || [] }));
