@@ -1,0 +1,55 @@
+:root {
+  --bg: #0a0e1a; --panel: #141a2e; --line: #26304d; --txt: #e6ebff; --mut: #8b95b8; --acc: #5b8cff; --acc2: #ffcf4a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--txt); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+a { color: inherit; }
+
+/* ---------- barra ---------- */
+.kit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.kit-title { display: flex; flex-direction: column; line-height: 1.1; min-width: 140px; }
+.kit-title small { color: var(--mut); font-size: 12px; }
+.kit-hud { display: flex; gap: 14px; margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+.kit-hud .kit-best { color: var(--acc2); }
+.kit-actions { display: flex; gap: 6px; }
+.kit-btn { background: #1d2540; color: var(--txt); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: 600 13px system-ui, sans-serif; cursor: pointer; text-decoration: none; user-select: none; }
+.kit-btn:hover { border-color: var(--acc); }
+
+/* ---------- escenario ---------- */
+.kit-wrap { position: relative; display: flex; justify-content: center; padding: 12px; }
+.kit-stage { position: relative; background: #000; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.kit-stage canvas { display: block; width: 100% !important; height: 100% !important; image-rendering: auto; }
+.kit-dom { background: var(--panel); padding: 16px; min-height: 300px; }
+.kit-help { text-align: center; color: var(--mut); font-size: 14px; margin: 0 12px 12px; }
+
+/* ---------- overlay ---------- */
+.kit-ov { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(5, 8, 18, .72); backdrop-filter: blur(2px); z-index: 5; }
+.kit-ov[hidden] { display: none; }
+.kit-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 26px; max-width: 420px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.kit-card h2 { margin: 0 0 8px; font-size: 26px; }
+.kit-card p { color: #c5cdec; margin: 8px 0; line-height: 1.4; }
+.kit-card .kit-ctrl { color: var(--mut); font-size: 14px; }
+.kit-card small { display: block; color: var(--mut); margin-top: 10px; font-size: 12px; }
+.kit-rec { color: var(--acc2) !important; font-weight: 700; }
+.kit-play { margin-top: 10px; background: var(--acc); color: #fff; border: 0; border-radius: 10px; padding: 11px 28px; font: 700 16px system-ui, sans-serif; cursor: pointer; }
+.kit-play:hover { filter: brightness(1.1); }
+
+/* ---------- pad táctil ---------- */
+.kit-pad { display: none; justify-content: center; gap: 8px; padding: 0 12px 16px; flex-wrap: wrap; }
+.kit-pad .kit-btn { min-width: 64px; min-height: 52px; font-size: 18px; touch-action: none; }
+@media (pointer: coarse) { .kit-pad { display: flex; } }
+
+/* ---------- utilidades para juegos DOM ---------- */
+.ui-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin: 8px 0; }
+.ui-btn { background: #1d2540; color: var(--txt); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+.ui-btn:hover:not(:disabled) { border-color: var(--acc); }
+.ui-btn:disabled { opacity: .4; cursor: default; }
+.ui-btn.pri { background: var(--acc); border-color: var(--acc); color: #fff; }
+.ui-msg { text-align: center; min-height: 24px; color: #c5cdec; margin: 8px 0; }
+.ui-big { font-size: 28px; font-weight: 800; text-align: center; }
+.ui-input { background: #0d1224; color: var(--txt); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font: 600 16px system-ui, sans-serif; }
+.ui-log { background: #0d1224; border: 1px solid var(--line); border-radius: 8px; padding: 10px; max-height: 180px; overflow: auto; font-size: 14px; line-height: 1.45; }
+.ui-grid { display: grid; gap: 6px; justify-content: center; }
+.ui-card { background: #0d1224; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.ui-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ui-table td, .ui-table th { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; }

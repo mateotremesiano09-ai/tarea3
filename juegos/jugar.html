@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pack de 100 juegos</title>
+  <link rel="stylesheet" href="lib/kit.css">
+</head>
+<body>
+  <div id="kit"></div>
+  <script src="lista.js"></script>
+  <script src="lib/kit.js"></script>
+  <script>
+    // Carga el juego pedido en ?j=<id>; Phaser solo si el juego lo usa.
+    (function () {
+      const id = new URLSearchParams(location.search).get('j');
+      const meta = LISTA.find(x => x.id === id);
+      if (!meta) { location.href = 'index.html'; return; }
+      const load = src => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(src); document.body.appendChild(s); });
+      (meta.engine === 'Phaser' ? load('lib/phaser.min.js') : Promise.resolve())
+        .then(() => load('games/' + id + '.js'))
+        .catch(src => { document.getElementById('kit').innerHTML = '<p style="padding:20px">No se pudo cargar ' + src + '</p>'; });
+    })();
+  </script>
+</body>
+</html>
