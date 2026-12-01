@@ -48,9 +48,8 @@ window.LISTA = [
   ['nonograma', 'Nonograma', 'Puzzle', 'Canvas', 'Pintá las casillas siguiendo las pistas numéricas de filas y columnas.'],
   ['codigo-secreto', 'Código Secreto', 'Puzzle', 'DOM', 'Adiviná la combinación de 4 colores con pistas de aciertos.'],
   ['sokoban', 'Empujacajas', 'Puzzle', 'Canvas', 'Empujá las cajas a los objetivos. 6 niveles, con deshacer.'],
-  ['bomba', 'Desactivar la Bomba', 'Puzzle', 'DOM', 'Leé el manual y cortá los cables correctos antes de que explote.'],
   // ---------- Mesa ----------
-  ['ta-te-ti', 'Ta-Te-Ti', 'Mesa', 'DOM', 'Contra una IA minimax que no pierde nunca en modo difícil.'],
+  ['ta-te-ti', 'Ta-Te-Ti', 'Mesa', 'DOM', 'Contra una IA minimax que en modo Imposible no pierde nunca.'],
   ['cuatro-en-linea', 'Cuatro en Línea', 'Mesa', 'Canvas', 'Soltá fichas y alineá 4 antes que la CPU (búsqueda alfa-beta).'],
   ['damas', 'Damas', 'Mesa', 'Canvas', 'Damas con captura obligatoria y coronación contra la CPU.'],
   ['reversi', 'Reversi', 'Mesa', 'Canvas', 'Encerrá fichas rivales para darlas vuelta. La CPU prioriza esquinas.'],
