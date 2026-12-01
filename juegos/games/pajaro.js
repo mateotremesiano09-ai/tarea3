@@ -6,13 +6,14 @@ Kit.game({
   controls: 'Espacio, ↑ o clic para aletear',
   pad: [' '],
   init(g) {
-    g.b = { x: 110, y: H / 2, vy: 0 };
+    g.b = { x: 110, y: H / 2, vy: 0 }; g.listo = false; // espera el primer aleteo
     g.pipes = []; g.next = 0.6; g.gx = 0;
     g.clouds = Array.from({ length: 5 }, () => ({ x: g.rnd(0, W), y: g.rnd(30, 240), s: g.rnd(0.6, 1.3) }));
   },
   update(g, dt) {
     const b = g.b;
-    if (g.hit(' ', 'ArrowUp', 'w') || g.mouse.click) { b.vy = -330; g.sfx('jump'); }
+    if (g.hit(' ', 'ArrowUp', 'w') || g.mouse.click) { b.vy = -330; g.sfx('jump'); g.listo = true; }
+    if (!g.listo) { b.y = H / 2 + Math.sin(g.t * 4) * 8; return; }
     b.vy += 1100 * dt; b.y += b.vy * dt;
     const sp = 150 + Math.min(g.score, 40) * 2;
     g.gx = (g.gx + sp * dt) % 24;
@@ -50,6 +51,7 @@ Kit.game({
     k.fillStyle = '#d83a55'; k.beginPath(); k.ellipse(-6, 3, 8, 5, Math.sin(g.t * 20) * 0.6, 0, 6.28); k.fill();
     k.restore();
     if (g.score) g.text(g.score, W / 2, 70, 52, '#fff');
+    if (!g.listo) g.text('Tocá para empezar', W / 2, H / 2 + 80, 20, '#fff');
   },
 });
 
