@@ -35,17 +35,26 @@ Kit.game({
         base.on('pointerdown', () => usar(g, p)); g.parcelas.push(p);
       }
       // herramientas
+      // botón de texto pixel: rectángulo + texto en un contenedor (reenvía el clic y permite cambiar el color de fondo)
+      const botonTxt = (x, y, txt, col) => {
+        const t = g.texto(0, 0, txt, { s: 1.5 }).setOrigin(0, 0.5), w = t.width + 16;
+        const r = sc.add.rectangle(-8, 0, w, 26, Phaser.Display.Color.HexStringToColor(col).color).setOrigin(0, 0.5).setStrokeStyle(2, 0x0e0b1a).setInteractive({ useHandCursor: true });
+        const c = sc.add.container(x + 8, y + 13, [r, t]); c.width = w;
+        r.on('pointerdown', () => c.emit('pointerdown'));
+        c.setBackgroundColor = k => { r.setFillStyle(Phaser.Display.Color.HexStringToColor(k).color); return c; };
+        return c;
+      };
       g.botones = {}; let bx = OX;
       ['zanahoria', 'tomate', 'zapallo', 'regar', 'cosechar'].forEach((h, i) => {
-        const b = sc.add.text(bx, 60, `${i + 1} ${h}${CULT[h] ? ' $' + CULT[h].costo : ''}`, { fontFamily: 'system-ui', fontSize: '13px', fontStyle: 'bold', color: '#fff', backgroundColor: '#3a2a12', padding: { x: 6, y: 6 } }).setInteractive({ useHandCursor: true });
+        const b = botonTxt(bx, 60, `${i + 1} ${h}${CULT[h] ? ' $' + CULT[h].costo : ''}`, '#3a2a12');
         b.on('pointerdown', () => { g.herr = h; g.sfx('click'); }); g.botones[h] = b; bx += b.width + 8;
       });
-      g.info = g.texto(OX, 18, '', { s: 2 });
-      const PX = OX + COLS * PS + 30, estilo = { fontFamily: 'system-ui', fontSize: '14px', color: '#fff', lineSpacing: 4, wordWrap: { width: 270 } };
-      g.panelInfo = sc.add.text(PX, OY - 10, '', estilo);
-      g.ped = [0, 1].map(i => sc.add.text(PX, OY + 84 + i * 120, '', estilo));
-      g.entregar = [0, 1].map(i => { const b = sc.add.text(PX, OY + 134 + i * 120, 'Entregar', { fontFamily: 'system-ui', fontSize: '14px', fontStyle: 'bold', color: '#fff', backgroundColor: '#1971c2', padding: { x: 8, y: 5 } }).setInteractive({ useHandCursor: true }); b.on('pointerdown', () => entregar(g, i)); return b; });
-      g.vender = sc.add.text(OX + COLS * PS + 30, H - 50, 'Vender todo al mercado (60%)', { fontFamily: 'system-ui', fontSize: '14px', fontStyle: 'bold', color: '#fff', backgroundColor: '#5f3dc4', padding: { x: 8, y: 6 } }).setInteractive({ useHandCursor: true });
+      g.info = g.texto(OX, 18, '', { s: 2 }).setOrigin(0, 0.5);
+      const PX = OX + COLS * PS + 30, txtInfo = (x, y) => g.texto(x, y, '', { s: 1.5 }).setOrigin(0, 0).setMaxWidth(270 / 1.5);
+      g.panelInfo = txtInfo(PX, OY - 10);
+      g.ped = [0, 1].map(i => txtInfo(PX, OY + 84 + i * 120));
+      g.entregar = [0, 1].map(i => { const b = botonTxt(PX, OY + 134 + i * 120, 'Entregar', '#1971c2'); b.on('pointerdown', () => entregar(g, i)); return b; });
+      g.vender = botonTxt(OX + COLS * PS + 30, H - 50, 'Vender todo al mercado (60%)', '#5f3dc4');
       g.vender.on('pointerdown', () => { let s = 0; for (const t in g.inv) { s += Math.round(CULT[t].precio * 0.6) * g.inv[t]; g.inv[t] = 0; } if (s) { g.plata += s; g.sfx('coin'); } });
     },
     update(g, dt) {

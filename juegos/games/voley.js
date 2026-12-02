@@ -1,4 +1,4 @@
-// Vóley (Phaser para dibujar; física propia): jugadores semicirculares, rebote pelota–jugador por la normal del choque,
+// Vóley (Phaser con sprites pixel art; física propia): jugadores semicirculares, rebote pelota–jugador por la normal del choque,
 // red sólida y punto cuando la pelota toca el piso. La CPU anticipa dónde va a caer la pelota.
 const W = 760, H = 440, PISO = H - 40, RED_X = W / 2, RED_H = 120, PR = 42, BR = 14, GRAV = 900;
 
@@ -20,7 +20,14 @@ Kit.game({
   phaser: {
     create(g) {
       const sc = this;
-      g.gr = sc.add.graphics(); g.a = 0; g.c = 0;
+      g.a = 0; g.c = 0;
+      sc.add.image(0, 0, 'vo-playa').setOrigin(0).setScale(4);
+      g.sombras = [0, 1, 2].map(() => sc.add.ellipse(0, PISO + 4, 40, 8, 0x000000, 0.18));
+      g.red = sc.add.image(RED_X, PISO, 'vo-red').setOrigin(0.5, 1).setScale(2, 4);
+      g.spYo = sc.add.image(0, 0, 'vo-jug').setScale(4.2).setOrigin(0.5, 1).setTint(0x4d7cff);
+      g.spCpu = sc.add.image(0, 0, 'vo-jug').setScale(4.2).setOrigin(0.5, 1).setTint(0xff5d7a);
+      g.ojos = [0, 1].map(() => sc.add.image(0, 0, 'vo-ojo').setScale(3));
+      g.spBola = sc.add.image(0, 0, 'vo-pelota').setScale(4);
       g.cartel = g.texto(W / 2, 40, '', { s: 4, c: '#5a3a1a' }).setOrigin(0.5);
       saque(g, -1);
     },
@@ -74,21 +81,12 @@ Kit.game({
 });
 
 function dibujar(g) {
-  const gr = g.gr.clear();
-  gr.fillStyle(0x87ceeb).fillRect(0, 0, W, PISO - 60);
-  gr.fillStyle(0xf4d58d).fillRect(0, PISO - 60, W, H);
-  gr.fillStyle(0xffffff, 0.8).fillCircle(120, 70, 40);
-  gr.fillStyle(0x555555).fillRect(RED_X - 4, PISO - RED_H, 8, RED_H);
-  gr.lineStyle(1, 0xffffff, 0.6); for (let y = PISO - RED_H; y < PISO - RED_H + 50; y += 10) gr.lineBetween(RED_X - 4, y, RED_X + 4, y);
-  for (const [j, c] of [[g.yo, 0x4d7cff], [g.cpu, 0xff5d7a]]) {
-    gr.fillStyle(0x000000, 0.15).fillEllipse(j.x, PISO + 4, PR * 1.8, 10);
-    gr.fillStyle(0x333333).fillRect(j.x - 18, j.y - 8, 8, 8).fillRect(j.x + 10, j.y - 8, 8, 8); // piernas
-    gr.fillStyle(c).fillRoundedRect(j.x - PR + 4, j.y - PR - 6, (PR - 4) * 2, PR - 2, 18);
-    gr.fillStyle(0xffffff, 0.25).fillRoundedRect(j.x - PR + 10, j.y - PR, 30, 8, 4);
-    const ex = j.x + Phaser.Math.Clamp((g.b.x - j.x) / 30, -8, 8);
-    gr.fillStyle(0xffffff).fillCircle(ex + (j === g.yo ? 10 : -10), j.y - 24, 8).fillStyle(0x000000).fillCircle(ex + (j === g.yo ? 12 : -12) + Phaser.Math.Clamp((g.b.x - j.x) / 60, -3, 3), j.y - 24 + Phaser.Math.Clamp((g.b.y - j.y) / 60, -3, 3), 4);
-  }
-  gr.fillStyle(0x000000, 0.15).fillEllipse(g.b.x, PISO + 4, 20, 6);
-  gr.fillStyle(0xffffff).fillCircle(g.b.x, g.b.y, BR); gr.lineStyle(2, 0x4d7cff).strokeCircle(g.b.x, g.b.y, BR);
+  [g.yo, g.cpu, g.b].forEach((o, k) => g.sombras[k].setPosition(o.x, PISO + 4).setSize(k === 2 ? 20 : PR * 1.8, k === 2 ? 6 : 10));
+  [[g.yo, g.spYo, 1], [g.cpu, g.spCpu, -1]].forEach(([j, sp, lado], k) => {
+    sp.setPosition(j.x, j.y + 6).setFlipX(lado < 0);
+    const ex = j.x + Phaser.Math.Clamp((g.b.x - j.x) / 30, -8, 8) + lado * 10;
+    g.ojos[k].setPosition(ex + Phaser.Math.Clamp((g.b.x - j.x) / 60, -3, 3), j.y - 28 + Phaser.Math.Clamp((g.b.y - j.y) / 60, -3, 3)).setFlipX(lado < 0);
+  });
+  g.spBola.setPosition(g.b.x, g.b.y).setRotation(g.b.x / 20);
   g.cartel.setText(`${g.a}   ${g.c}`);
 }

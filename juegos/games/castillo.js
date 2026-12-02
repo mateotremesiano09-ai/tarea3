@@ -81,9 +81,10 @@ function ofrecer(g, sc) {
   g.menuMejoras.add(sc.add.rectangle(0, 0, 420, 220, 0x141a2e, 0.95).setStrokeStyle(2, 0x5b8cff));
   g.menuMejoras.add(g.texto(0, -80, 'Elegí una mejora', { s: 3 }).setOrigin(0.5));
   ops.forEach(([n, f], i) => {
-    const b = sc.add.text(0, -30 + i * 44, n, { fontFamily: 'system-ui', fontSize: '18px', color: '#fff', backgroundColor: '#2b3a6e', padding: { x: 14, y: 8 } }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    const b = sc.add.rectangle(0, -30 + i * 44, 320, 36, 0x2b3a6e).setStrokeStyle(2, 0x0e0b1a).setInteractive({ useHandCursor: true });
+    b.on('pointerover', () => b.setFillStyle(0x3e5aa0)); b.on('pointerout', () => b.setFillStyle(0x2b3a6e));
     b.on('pointerdown', () => { f(); g.sfx('power'); g.menuMejoras.setVisible(false); g.mejora = null; g.pausa = 0.5; g.carga = 0; g.esperarSoltar = true; });
-    g.menuMejoras.add(b);
+    g.menuMejoras.add(b); g.menuMejoras.add(g.texto(0, -30 + i * 44, n, { s: 2 }));
   });
   g.menuMejoras.setVisible(true);
 }
