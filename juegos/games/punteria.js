@@ -32,7 +32,7 @@ Kit.game({
     g.hud(`Blanco ${Math.min(g.n, TOTAL)}/${TOTAL} · Aciertos ${g.hits}`);
   },
   draw(g, k) {
-    g.clear();
+    g.sky('#0b1020', '#1b2846');
     for (let x = 0; x < W; x += 40) g.line(x, 0, x, H, '#151c2e', 1);
     for (let y = 0; y < H; y += 40) g.line(0, y, W, y, '#151c2e', 1);
     const t = g.target;

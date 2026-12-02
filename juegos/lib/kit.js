@@ -97,10 +97,11 @@ const Kit = (() => {
     // ---------- estado del juego ----------
     const bestKey = 'kit-best-' + def.id;
     const getBest = () => { const v = localStorage.getItem(bestKey); return v == null ? null : +v; };
-    let parts = [], shakeAmt = 0, inited = false, ovTime = 0;
+    let parts = [], shakeAmt = 0, inited = false, ovTime = 0; const gradCache = {};
 
     const g = Object.assign({
-      def, w: def.w, h: def.h, el: stage, canvas: null, ctx: null, state: 'menu', t: 0,
+      // _perf: costo por cuadro (ms), sirve para detectar juegos lentos
+      def, w: def.w, h: def.h, _perf: { n: 0, sum: 0, max: 0 }, el: stage, canvas: null, ctx: null, state: 'menu', t: 0,
       keys: new Set(), pressed: new Set(), mouse: { x: 0, y: 0, down: false, click: false, rclick: false },
       _score: 0,
       get score() { return this._score; },
@@ -123,6 +124,8 @@ const Kit = (() => {
       float(text, x, y, color = '#fff') { parts.push({ x, y, vx: 0, vy: -40, life: 1, max: 1, color, text }); },
       // dibujo
       clear(c) { const k = this.ctx; k.fillStyle = c || def.bg; k.fillRect(0, 0, this.w, this.h); },
+      // fondo degradado vertical; el gradiente se cachea porque crearlo en cada cuadro es caro
+      sky(...cols) { const k = this.ctx, key = cols.join(); let gr = gradCache[key]; if (!gr) { gr = k.createLinearGradient(0, 0, 0, this.h); cols.forEach((c, i) => gr.addColorStop(i / (cols.length - 1), c)); gradCache[key] = gr; } k.fillStyle = gr; k.fillRect(0, 0, this.w, this.h); },
       box(x, y, w, h, c) { this.ctx.fillStyle = c; this.ctx.fillRect(x, y, w, h); },
       circle(x, y, r, c) { const k = this.ctx; k.fillStyle = c; k.beginPath(); k.arc(x, y, r, 0, 6.2832); k.fill(); },
       line(x1, y1, x2, y2, c, w = 2) { const k = this.ctx; k.strokeStyle = c; k.lineWidth = w; k.beginPath(); k.moveTo(x1, y1); k.lineTo(x2, y2); k.stroke(); },
@@ -189,6 +192,17 @@ const Kit = (() => {
     if (!def.dom && !def.phaser) {
       g.canvas = $('canvas', '', stage); g.canvas.width = def.w; g.canvas.height = def.h;
       g.ctx = g.canvas.getContext('2d');
+      // Nitidez: el lienzo interno sigue al tamaño real en pantalla (× devicePixelRatio, máx. 2).
+      // Los juegos siguen dibujando en coordenadas lógicas def.w × def.h gracias a setTransform.
+      g.scale = 1;
+      const ajustar = () => {
+        const ancho = g.canvas.getBoundingClientRect().width || def.w;
+        const s = Math.max(1, Math.min(3, ancho * Math.min(2, devicePixelRatio || 1) / def.w));
+        const W = Math.round(def.w * s), H = Math.round(def.h * s);
+        if (g.canvas.width !== W) { g.canvas.width = W; g.canvas.height = H; }
+        g.scale = W / def.w;
+      };
+      new ResizeObserver(ajustar).observe(stage); ajustar();
     }
 
     // ---------- phaser ----------
@@ -261,6 +275,7 @@ const Kit = (() => {
     let last = 0;
     function frame(ts) {
       const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
+      const t0 = performance.now();
       if (g.state === 'play') {
         g.t += dt;
         def.update && def.update(g, dt);
@@ -270,7 +285,7 @@ const Kit = (() => {
       }
       if (inited && def.draw) {
         const k = g.ctx;
-        if (k) { k.save(); if (shakeAmt) k.translate((Math.random() - 0.5) * shakeAmt, (Math.random() - 0.5) * shakeAmt); }
+        if (k) { k.setTransform(g.scale, 0, 0, g.scale, 0, 0); k.save(); if (shakeAmt) k.translate((Math.random() - 0.5) * shakeAmt, (Math.random() - 0.5) * shakeAmt); }
         def.draw(g, k);
         if (k) {
           for (const p of parts) {
@@ -281,6 +296,7 @@ const Kit = (() => {
           k.globalAlpha = 1; k.restore();
         }
       }
+      if (g.state === 'play') { const ms = performance.now() - t0; g._perf.n++; g._perf.sum += ms; g._perf.max = Math.max(g._perf.max, ms); }
       g.pressed.clear(); g.mouse.click = false; g.mouse.rclick = false;
       requestAnimationFrame(frame);
     }

@@ -46,8 +46,9 @@ Kit.game({
     g.hud(`Vidas ${'●'.repeat(g.lives)}`);
   },
   draw(g, k) {
-    g.clear();
-    for (let x = 0; x < W; x += 80) g.box(x, 0, 2, H, '#3a2618');
+    g.sky('#5a3a22', '#3b2414'); // tabla de madera: tablones, juntas y vetas (posiciones fijas)
+    for (let x = 0; x < W; x += 80) { g.box(x, 0, 3, H, '#2a180c'); g.box(x + 3, 0, 2, H, 'rgba(255,220,170,.06)'); }
+    for (let i = 0; i < 24; i++) { const x = (i * 83) % W + 10, y = (i * 137) % H; k.strokeStyle = 'rgba(0,0,0,.18)'; k.lineWidth = 2; k.beginPath(); k.ellipse(x + 30, y, 26, 6, 0, 0, 6.283); k.stroke(); }
     for (const it of g.items) {
       if (it.bomb) {
         g.circle(it.x, it.y, it.r, '#1a1a1a'); g.circle(it.x - 8, it.y - 8, 6, '#444');

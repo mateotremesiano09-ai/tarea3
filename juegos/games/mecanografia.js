@@ -32,7 +32,8 @@ Kit.game({
     g.hud(`Vidas ${g.lives} · Nivel ${nivel} · Precisión ${prec}%`);
   },
   draw(g, k) {
-    g.clear();
+    g.sky('#0b1030', '#1d1950', '#3a1f4a');
+    for (let i = 0; i < 18; i++) g.box(i * 42, PISO - 30 - ((i * 37) % 60), 40, 90, '#151335'); // ciudad de fondo
     g.box(0, PISO, W, 2, '#ff5d5d55');
     k.font = 'bold 22px ui-monospace, Consolas, monospace'; k.textBaseline = 'middle'; k.textAlign = 'left';
     for (const w of g.words) {

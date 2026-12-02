@@ -76,5 +76,12 @@ Kit.game({
     for (let y = 0; y < g.S; y++) for (let x = 0; x < g.S; x++) if (g.seen[y][x]) g.box(8 + x * ms, 8 + y * ms, ms, ms, g.m[y][x] === 1 ? '#888' : g.m[y][x] === 2 ? '#3f6' : '#222');
     g.circle(8 + p.x * ms, 8 + p.y * ms, ms * 0.6, '#ff4');
     k.globalAlpha = 1;
+    // brújula: la aguja apunta a la salida relativa a hacia dónde mirás (arriba = adelante)
+    const rel = Math.atan2(g.S - 1.5 - p.y, g.S - 0.5 - p.x) - p.a; // 0 = adelante (aguja dibujada hacia arriba)
+    g.circle(W / 2, 34, 22, 'rgba(10,12,24,.75)');
+    k.save(); k.translate(W / 2, 34); k.rotate(rel);
+    k.fillStyle = '#3f6'; k.beginPath(); k.moveTo(0, -17); k.lineTo(6, 4); k.lineTo(-6, 4); k.fill();
+    k.fillStyle = '#666'; k.beginPath(); k.moveTo(0, 14); k.lineTo(5, 4); k.lineTo(-5, 4); k.fill();
+    k.restore();
   },
 });

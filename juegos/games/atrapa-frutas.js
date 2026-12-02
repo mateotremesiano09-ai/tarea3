@@ -39,7 +39,9 @@ Kit.game({
     g.hud(`Vidas ${g.lives} · Combo x${1 + Math.floor(g.combo / 10)}`);
   },
   draw(g, k) {
-    g.clear();
+    g.sky('#2f6fc4', '#8fd0ff');
+    g.circle(400, 90, 36, '#ffe066'); g.circle(400, 90, 50, 'rgba(255,224,102,.18)');
+    for (const [x, r, c] of [[60, 170, '#3f8a3a'], [300, 230, '#357a33'], [520, 160, '#3f8a3a']]) g.circle(x, H - 30 + r * 0.6, r, c);
     g.box(0, H - 30, W, 30, '#2c6e3f');
     for (const it of g.items) {
       const T = TIPOS[it.t];

@@ -52,8 +52,8 @@ Kit.game({
         if (b === me) { g.sfx('lose'); return g.over(`Te comió ${a.name}`); }
       }
     }
-    g.bots = g.bots.map(b => (b.dead ? celula(g, g.rnd(10, 30), b.name) : b));
-    g.bots.forEach(b => { if (Math.hypot(b.x - me.x, b.y - me.y) < me.r + b.r + 200 && b.r < 12) { b.x = g.rnd(0, WORLD); } });
+    // las que mueren renacen lejos del jugador (antes se teletransportaba a las chicas cercanas y no se podían comer)
+    g.bots = g.bots.map(b => { if (!b.dead) return b; let n; do n = celula(g, g.rnd(10, Math.max(14, me.r * 0.9)), b.name); while (Math.hypot(n.x - me.x, n.y - me.y) < 450); return n; });
     g.score = Math.round(me.r * me.r / 100);
     if (me.r >= META) return g.win('Sos la célula más grande del plato');
     const rank = [...todas].sort((a, b) => b.r - a.r).indexOf(me) + 1;

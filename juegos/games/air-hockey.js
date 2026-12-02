@@ -45,6 +45,9 @@ Kit.game({
       }
     }
     p.vx *= 0.995; p.vy *= 0.995;
+    // destrabe: si el disco queda casi quieto (p. ej. contra una pared detrás de un mazo), empujoncito al centro
+    g.quieto = Math.hypot(p.vx, p.vy) < 25 ? (g.quieto || 0) + dt : 0;
+    if (g.quieto > 1.2) { const a = Math.atan2(H / 2 - p.y, W / 2 - p.x); p.vx = Math.cos(a) * 160; p.vy = Math.sin(a) * 160; g.quieto = 0; }
     if (p.y < -PR) { g.a++; g.score = g.a; g.sfx('coin'); g.burst(W / 2, 10, '#ff4d6d', 30); saque(g, true); }
     if (p.y > H + PR) { g.b++; g.sfx('bad'); g.shake(8); saque(g, false); }
     if (g.a >= 7) return g.win(`${g.a} a ${g.b}`);

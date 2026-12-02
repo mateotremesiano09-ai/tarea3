@@ -12,7 +12,12 @@ Kit.game({
       g.tex('bq-fierro', 12, 12, gr => { gr.fillStyle(0xff4d4d); gr.fillCircle(6, 6, 6); });
       g.tex('bq-tablero', 120, 80, gr => { gr.fillStyle(0xffffff, 0.92); gr.fillRect(0, 0, 120, 80); gr.lineStyle(3, 0xe03131); gr.strokeRect(36, 34, 48, 34); gr.strokeRect(2, 2, 116, 76); });
       g.tex('bq-red', 80, 50, gr => { gr.lineStyle(2, 0xffffff, 0.8); for (let i = 0; i <= 6; i++) gr.lineBetween(i * 13, 0, 20 + i * 6.6, 50); for (let j = 1; j < 4; j++) gr.lineBetween(j * 5, j * 12, 80 - j * 5, j * 12); });
-      sc.add.rectangle(W / 2, H - 20, W, 40, 0x8a5a2b);
+      const fondo = sc.add.graphics(); // gimnasio: pared con degradado y franjas, piso de tablas
+      fondo.fillGradientStyle(0x22305e, 0x22305e, 0x3b2f5c, 0x3b2f5c).fillRect(0, 0, W, H - 40);
+      for (let y = 60; y < H - 60; y += 90) fondo.fillStyle(0xffffff, 0.04).fillRect(0, y, W, 30);
+      fondo.fillStyle(0xc98a4b).fillRect(0, H - 40, W, 40);
+      for (let x = 0; x < W; x += 60) fondo.fillStyle(0xa86f38).fillRect(x, H - 40, 2, 40);
+      fondo.fillStyle(0xffffff, 0.6).fillRect(0, H - 40, W, 3);
       sc.physics.world.setBounds(0, 0, W, H - 40); // el piso de madera es el borde inferior
       g.aro = { x: W / 2, y: 220, ancho: 76 };
       g.tablero = sc.add.image(0, 0, 'bq-tablero'); g.red = sc.add.image(0, 0, 'bq-red').setOrigin(0.5, 0);

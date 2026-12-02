@@ -57,10 +57,13 @@ Kit.game({
     g.hud(`Ronda ${g.round} · Ángulo ${Math.round(m.ang * 57.3)}° · Potencia ${Math.round(m.pow)}`);
   },
   draw(g, k) {
-    g.clear();
-    k.fillStyle = '#4b8b3b'; k.beginPath(); k.moveTo(0, H);
+    g.sky('#4f9be0', '#cfe8ff');
+    g.circle(680, 70, 30, '#fff3b0');
+    k.fillStyle = '#9db7cf'; k.beginPath(); k.moveTo(0, H); for (let x = 0; x <= W; x += 40) k.lineTo(x, 220 + Math.sin(x / 70) * 30 + Math.sin(x / 23) * 10); k.lineTo(W, H); k.fill();
+    k.fillStyle = '#6b4a2b'; k.beginPath(); k.moveTo(0, H);
     for (let x = 0; x < W; x += 2) k.lineTo(x, g.ground[x]);
     k.lineTo(W, H); k.fill();
+    k.strokeStyle = '#5cb85c'; k.lineWidth = 6; k.beginPath(); for (let x = 0; x < W; x += 2) x ? k.lineTo(x, g.ground[x] + 3) : k.moveTo(x, g.ground[x] + 3); k.stroke();
     for (const [t, c] of [[g.me, '#2b5bd7'], [g.cpu, '#d7392b']]) {
       const y = suelo(g, t.x) - 8;
       g.line(t.x, y - 4, t.x + Math.cos(t.ang) * 22, y - 4 - Math.sin(t.ang) * 22, '#222', 5);

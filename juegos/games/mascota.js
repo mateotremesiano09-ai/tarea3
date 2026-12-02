@@ -1,6 +1,7 @@
 // Mascota Virtual (DOM + SVG): necesidades que bajan en tiempo real (también con el juego cerrado, más lento),
 // etapas de crecimiento, monedas que se ganan jugando y salud que cae si la descuidás.
-const ETAPAS = [[0, 'Huevo'], [2, 'Bebé'], [10, 'Joven'], [30, 'Adulto'], [90, 'Anciano sabio']]; // minutos de vida
+const NACE = 20; // segundos que tarda el huevo (antes 2 minutos: arranque demasiado lento)
+const ETAPAS = [[0, 'Huevo'], [NACE / 60, 'Bebé'], [10, 'Joven'], [30, 'Adulto'], [90, 'Anciano sabio']]; // minutos de vida
 const css = document.createElement('style');
 css.textContent = `.ms{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:600px){.ms{grid-template-columns:1fr}}
 .ms-b{display:grid;grid-template-columns:90px 1fr 36px;gap:6px;align-items:center;margin:6px 0;font-size:14px}
@@ -11,7 +12,7 @@ document.head.appendChild(css);
 
 function petSVG(g) {
   const s = g.s, etapa = ETAPAS.filter(e => s.edad / 60 >= e[0]).pop()[1];
-  if (etapa === 'Huevo') return `<svg width="140" height="170" viewBox="0 0 140 170"><ellipse cx="70" cy="95" rx="52" ry="68" fill="#f4ecd8"/><path d="M30 90l15-10 15 10 15-10 15 10 15-10 15 10" stroke="#c9b48a" stroke-width="4" fill="none"/></svg>`;
+  if (etapa === 'Huevo') return `<svg width="140" height="170" viewBox="0 0 140 170" style="transform-origin:50% 90%;animation:msh 1.2s ease-in-out infinite"><style>@keyframes msh{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}</style><ellipse cx="70" cy="95" rx="52" ry="68" fill="#f4ecd8"/><path d="M30 90l15-10 15 10 15-10 15 10 15-10 15 10" stroke="#c9b48a" stroke-width="4" fill="none"/></svg>`;
   const tam = { 'Bebé': 0.7, 'Joven': 0.85, 'Adulto': 1, 'Anciano sabio': 1 }[etapa];
   const feliz = s.felicidad > 60 && s.hambre > 40, triste = s.felicidad < 30 || s.salud < 50;
   const color = s.salud < 40 ? '#9bbf7a' : '#7dd3fc';
@@ -46,7 +47,7 @@ function render(g) {
 }
 function accion(g, a) {
   const s = g.s, c = (k, v) => (s[k] = Math.max(0, Math.min(100, s[k] + v)));
-  if (s.edad < 120) { g.msg = 'Todavía es un huevo: esperá a que nazca.'; return render(g); }
+  if (s.edad < NACE) { g.msg = 'Todavía es un huevo: esperá a que nazca.'; return render(g); }
   if (a === 'comer') { s.monedas -= 5; c('hambre', 35); c('salud', 3); g.msg = '¡Ñam!'; }
   if (a === 'snack') { s.monedas -= 2; c('hambre', 10); c('felicidad', 10); c('salud', -2); g.msg = 'Le encantó, pero no abuses.'; }
   if (a === 'jugar') { c('felicidad', 20); c('energia', -12); c('hambre', -6); c('higiene', -5); s.monedas += 3; g.msg = '¡Qué divertido! +3 monedas'; }
@@ -58,7 +59,7 @@ function accion(g, a) {
 function pasar(g, seg) { // simula el paso del tiempo
   const s = g.s, c = (k, v) => (s[k] = Math.max(0, Math.min(100, s[k] + v)));
   s.edad += seg;
-  if (s.edad < 120) return;
+  if (s.edad < NACE) return;
   c('hambre', -seg * 0.12); c('higiene', -seg * 0.07);
   c('felicidad', -seg * (s.durmiendo ? 0.02 : 0.09));
   c('energia', s.durmiendo ? seg * 0.4 : -seg * 0.05);
@@ -83,6 +84,6 @@ Kit.game({
       g.s.t = Date.now(); g.save('mascota', g.s); render(g); }
     g.score = Math.floor(g.s.edad / 60);
     if (g.s.salud <= 0) { g.save('mascota', null); return g.over(`${g.s.nombre} se enfermó demasiado y se fue al hospital de mascotas. Vivió ${Math.floor(g.s.edad / 60)} minutos.`); }
-    g.hud(g.s.edad < 120 ? `Nace en ${Math.ceil(120 - g.s.edad)} s` : '');
+    g.hud(g.s.edad < NACE ? `Nace en ${Math.ceil(NACE - g.s.edad)} s` : '');
   },
 });

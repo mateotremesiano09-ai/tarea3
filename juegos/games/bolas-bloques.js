@@ -21,14 +21,17 @@ Kit.game({
     if (!g.balls.length && !g.toFire) {
       g.aim = Math.atan2(g.mouse.y - OY, g.mouse.x - g.ox);
       if (g.aim > -0.15) g.aim = g.aim > Math.PI / 2 ? -Math.PI + 0.15 : -0.15;
-      if (g.mouse.click) { g.toFire = g.nballs; g.fireT = 0; g.firstBack = null; g.sfx('shoot'); }
+      if (g.mouse.click) { g.toFire = g.nballs; g.fireT = 0; g.firstBack = null; g.ronda = 0; g.sfx('shoot'); }
       return;
     }
+    // rondas largas: a los 3 s se acelera sola (×2, luego ×3); clic también acelera
+    g.ronda += dt; if (g.mouse.click) g.ronda = Math.max(g.ronda, 3);
+    g.turbo = g.ronda > 6 ? 3 : g.ronda > 3 ? 2 : 1; dt *= g.turbo;
     if (g.toFire && (g.fireT -= dt) <= 0) {
       g.fireT = 0.07; g.toFire--;
       g.balls.push({ x: g.ox, y: OY, vx: Math.cos(g.aim) * 620, vy: Math.sin(g.aim) * 620 });
     }
-    const steps = 4;
+    const steps = 4 * g.turbo; // más sub-pasos al acelerar para no atravesar bloques
     for (const b of g.balls) for (let s = 0; s < steps && !b.done; s++) {
       b.x += b.vx * dt / steps; b.y += b.vy * dt / steps;
       if (b.x < BR) { b.x = BR; b.vx = Math.abs(b.vx); }
@@ -54,7 +57,7 @@ Kit.game({
       g.plus = g.plus.filter(p => TOPY + (p.row + 1) * CS < H - 30);
       if (g.blocks.some(b => TOPY + (b.row + 1) * CS > H - 30)) return g.over(`Llegaste a la ronda ${g.turn}`);
     }
-    g.hud(`Bolas: ${g.nballs}`);
+    g.hud(`Bolas: ${g.nballs}${g.turbo > 1 && g.balls.length ? ` · Velocidad ×${g.turbo}` : ""}`);
   },
   draw(g, k) {
     g.clear();

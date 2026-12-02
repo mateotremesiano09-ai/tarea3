@@ -63,7 +63,8 @@ Kit.game({
     g.hud(`Oleada ${g.wave}`);
   },
   draw(g, k) {
-    g.clear();
+    g.sky('#01020a', '#121a3a', '#2a2350');
+    for (let i = 0; i < 70; i++) g.box((i * 97) % W, (i * 53) % (GY - 80), 1.5, 1.5, `rgba(255,255,255,${0.3 + (i % 5) * 0.12})`);
     g.box(0, GY, W, H - GY, '#3b2b1a');
     for (const c of g.cities) {
       if (c.alive) { g.box(c.x - 18, GY - 14, 10, 14, '#4aa8ff'); g.box(c.x - 6, GY - 22, 12, 22, '#4aa8ff'); g.box(c.x + 8, GY - 10, 10, 10, '#4aa8ff'); }

@@ -38,6 +38,7 @@ Kit.game({
       sc.cameras.main.startFollow(g.p, true, 0.1, 0.1);
       g.vida = 100; g.cargador = 12; g.reserva = 60; g.recarga = 0; g.cool = 0; g.inv = 0; g.ola = 0; g.quedan = 0; g.spawnT = 0; g.pausa = 1.5;
       g.mira = sc.add.circle(0, 0, 8).setStrokeStyle(2, 0xff5555).setDepth(10);
+      g.radar = sc.add.graphics().setScrollFactor(0).setDepth(11);
     },
     update(g, dt) {
       const sc = this, p = g.p, cam = sc.cameras.main;
@@ -66,6 +67,16 @@ Kit.game({
         z.body.setCircle(big ? 18 : 12, 2, 2);
       }
       g.zs.children.iterate(z => { if (!z) return; const a = Math.atan2(p.y - z.y, p.x - z.x); z.setVelocity(Math.cos(a) * z.sp, Math.sin(a) * z.sp); z.rotation = a; });
+      // radar: flechitas en el borde para los zombis fuera de pantalla (los más cercanos primero, máx. 12)
+      g.radar.clear();
+      g.zs.getChildren().filter(z => z.x < cam.scrollX || z.x > cam.scrollX + W || z.y < cam.scrollY || z.y > cam.scrollY + H)
+        .sort((a, b) => Phaser.Math.Distance.Between(p.x, p.y, a.x, a.y) - Phaser.Math.Distance.Between(p.x, p.y, b.x, b.y)).slice(0, 12)
+        .forEach(z => {
+          const a = Math.atan2(z.y - p.y, z.x - p.x), sx = p.x - cam.scrollX, sy = p.y - cam.scrollY;
+          const t = Math.min((Math.cos(a) > 0 ? W - 14 - sx : sx - 14) / Math.abs(Math.cos(a) || 1e-6), (Math.sin(a) > 0 ? H - 14 - sy : sy - 14) / Math.abs(Math.sin(a) || 1e-6));
+          const x = sx + Math.cos(a) * t, y = sy + Math.sin(a) * t, c = Math.cos(a), si = Math.sin(a);
+          g.radar.fillStyle(z.big ? 0xff922b : 0xff4d4d, 0.85).fillTriangle(x + c * 9, y + si * 9, x - si * 6, y + c * 6, x + si * 6, y - c * 6);
+        });
       p.setAlpha(g.inv > 0 ? 0.6 : 1);
       if (g.vida <= 0) { g.sfx('lose'); return g.over(`Sobreviviste hasta la oleada ${g.ola}`); }
       g.hud(`Oleada ${g.ola} · Vida ${g.vida} · Balas ${g.cargador}/${g.reserva}${g.recarga > 0 ? ' (recargando)' : ''}`);

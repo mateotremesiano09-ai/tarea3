@@ -62,7 +62,16 @@ Kit.game({
     g.b.forEach((row, r) => row.forEach((v, c) => { if (v != null) { const p = pos(g, r, c); burbuja(p.x, p.y, v); } }));
     for (const f of g.falling) burbuja(f.x, f.y, f.c);
     const SX = W / 2, SY = H - 40;
-    if (g.playing) for (let i = 1; i < 10; i++) g.circle(SX + Math.cos(g.aim) * i * 26, SY + Math.sin(g.aim) * i * 26, 2.5, 'rgba(255,255,255,.35)');
+    if (g.playing && !g.fly) { // guía con rebotes: misma física que el disparo, se corta al tocar una burbuja
+      let x = SX, y = SY, vx = Math.cos(g.aim) * 12, vy = Math.sin(g.aim) * 12;
+      const ocupadas = []; g.b.forEach((row, r) => row.forEach((v, c) => v != null && ocupadas.push(pos(g, r, c))));
+      for (let i = 0; i < 90; i++) {
+        x += vx; y += vy;
+        if (x < R) { x = R; vx = -vx; } if (x > W - R) { x = W - R; vx = -vx; }
+        if (y < R || ocupadas.some(p => Math.hypot(p.x - x, p.y - y) < R * 1.8)) { g.circle(x, y, R - 3, 'rgba(255,255,255,.18)'); break; }
+        if (i % 2 === 0) g.circle(x, y, 2.5, `rgba(255,255,255,${0.5 - i / 220})`);
+      }
+    }
     if (g.fly) burbuja(g.fly.x, g.fly.y, g.fly.c); else burbuja(SX, SY, g.cur);
     burbuja(SX - 70, SY + 12, g.next); g.text('Siguiente', SX - 70, SY - 16, 11, '#99a');
     g.text(`Fallos: ${g.misses}/5`, W - 60, SY + 12, 13, '#99a');

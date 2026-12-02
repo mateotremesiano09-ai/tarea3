@@ -7,11 +7,19 @@ const RGB = [[10, 12, 22], [226, 196, 120], [60, 130, 230], [120, 120, 130], [13
 
 Kit.game({
   w: W, h: H, bg: '#0a0c16', noScore: true,
-  controls: 'Elegí un material abajo (o teclas 0-7) y pintá con el mouse. Rueda o + − cambia el pincel. C limpia todo.',
+  controls: 'Elegí un material abajo (o teclas 0-7) y pintá con el mouse. Probá tirarle fuego a la madera con aceite. Rueda o + − cambia el pincel. C limpia todo.',
   init(g) {
     g.c = new Uint8Array(GW * GH); g.life = new Uint8Array(GW * GH); g.sel = 1; g.brush = 3;
     g.img = g.ctx.createImageData(GW, GH); g.off = document.createElement('canvas'); g.off.width = GW; g.off.height = GH;
     for (let x = 0; x < GW; x++) for (let y = GH - 3; y < GH; y++) g.c[y * GW + x] = E.piedra;
+    // escena de ejemplo para que no arranque vacío: montaña de arena, pileta con agua y una plataforma de madera con aceite
+    const pon = (x, y, v) => { if (x >= 0 && y >= 0 && x < GW && y < GH) g.c[y * GW + x] = v; };
+    for (let x = 10; x < 60; x++) for (let y = GH - 3 - Math.max(0, 22 - Math.abs(x - 35)); y < GH - 3; y++) pon(x, y, E.arena);
+    for (let y = GH - 25; y < GH - 3; y++) { pon(80, y, E.piedra); pon(81, y, E.piedra); pon(118, y, E.piedra); pon(119, y, E.piedra); }
+    for (let x = 82; x < 118; x++) for (let y = GH - 18; y < GH - 3; y++) pon(x, y, E.agua);
+    for (let x = 125; x < 155; x++) { pon(x, GH - 40, E.madera); pon(x, GH - 41, E.madera); }
+    for (let x = 128; x < 152; x++) for (let y = GH - 46; y < GH - 41; y++) pon(x, y, E.aceite);
+    for (let y = GH - 39; y < GH - 3; y++) { pon(126, y, E.madera); pon(153, y, E.madera); }
     g.canvas.onwheel = e => { e.preventDefault(); g.brush = g.clamp(g.brush + (e.deltaY < 0 ? 1 : -1), 1, 12); };
   },
   update(g, dt) {

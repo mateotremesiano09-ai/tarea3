@@ -113,10 +113,15 @@ Kit.game({
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
       if (!g.seen[y][x]) continue;
       const c = g.m[y][x], v = g.vis[y][x];
-      if (c === '#') g.box(x * TS, y * TS, TS, TS, v ? '#3a3550' : '#1c1a28');
-      else { k.fillStyle = c === '>' ? (v ? '#ffd23d' : '#776a2a') : v ? '#55506a' : '#2a2838'; k.fillText(c === '>' ? '>' : '·', x * TS + 8, y * TS + 8); }
+      if (c === '#') { g.box(x * TS, y * TS, TS, TS, v ? '#4a4366' : '#221f30'); if (v) g.box(x * TS, y * TS, TS, 3, '#5d5680'); }
+      else {
+        // piso en baldosas: más claro cerca del jugador (luz de antorcha), tenue si solo está recordado
+        const luz = v ? Math.max(0, 1 - Math.hypot(x - g.p.x, y - g.p.y) / 8) : 0;
+        g.box(x * TS + 1, y * TS + 1, TS - 2, TS - 2, v ? `rgb(${40 + luz * 50},${34 + luz * 36},${46 + luz * 20})` : '#16141f');
+        if (c === '>') { k.fillStyle = v ? '#ffd23d' : '#776a2a'; k.fillText('>', x * TS + 8, y * TS + 8); }
+      }
     }
-    for (const e of g.ents) if (g.vis[e.y][e.x]) { k.fillStyle = e.c; k.fillText(e.ch, e.x * TS + 8, e.y * TS + 8); }
+    for (const e of g.ents) if (g.vis[e.y][e.x]) { k.fillStyle = e.c; k.fillText(e.ch, e.x * TS + 8, e.y * TS + 8); if (e.mon && e.hp < e.max) { g.box(e.x * TS + 1, e.y * TS, TS - 2, 2, '#400'); g.box(e.x * TS + 1, e.y * TS, (TS - 2) * e.hp / e.max, 2, '#f55'); } }
     k.fillStyle = '#fff'; k.fillText('@', g.p.x * TS + 8, g.p.y * TS + 8);
     g.box(0, MH * TS, W, 48, '#11111a');
     g.log.forEach((l, i) => g.text(l, 10, MH * TS + 14 + i * 18, 14, i ? '#777' : '#ddd', 'left'));

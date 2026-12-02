@@ -79,6 +79,8 @@ Kit.game({
       });
       g.tajo = sc.add.image(0, 0, 'mz-tajo').setVisible(false).setDepth(5);
       g.inv = 0; g.atk = 0; g.empuje = 0; g.sala = '0,0';
+      g.salaLlave = salas[0].join(); g.salaEsc = salaEsc.join(); g.visitadas = new Set(['0,0']);
+      g.mapa = sc.add.graphics().setScrollFactor(0).setDepth(20);
       sc.cameras.main.setScroll(0, 0);
     },
     update(g, dt) {
@@ -90,7 +92,7 @@ Kit.game({
       p.setAlpha(g.inv > 0 ? 0.5 : 1);
       // cámara por salas
       const sx = Math.floor(p.x / W), sy = Math.floor(p.y / H), sala = sx + ',' + sy;
-      if (sala !== g.sala) { g.sala = sala; sc.tweens.add({ targets: sc.cameras.main, scrollX: sx * W, scrollY: sy * H, duration: 250 }); }
+      if (sala !== g.sala) { g.sala = sala; g.visitadas.add(sala); sc.tweens.add({ targets: sc.cameras.main, scrollX: sx * W, scrollY: sy * H, duration: 250 }); }
       // ataque
       if (g.hit(' ') && g.atk <= -0.15) {
         g.atk = 0.15; g.sfx('shoot');
@@ -109,6 +111,14 @@ Kit.game({
         if (e.sala === g.sala) { const a = Math.atan2(p.y - e.y, p.x - e.x), sp = 55 + g.piso * 15; e.setVelocity(Math.cos(a) * sp, Math.sin(a) * sp); }
         else e.setVelocity(0, 0);
       });
+      // minimapa 3x3: visitadas, actual, y llave/escalera una vez descubiertas
+      const m = g.mapa.clear(), MS = 14;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const k = x + ',' + y, vista = g.visitadas.has(k);
+        m.fillStyle(k === g.sala ? 0xffffff : vista ? 0x6c6880 : 0x24212e, 0.9).fillRect(W - 12 - (N - x) * (MS + 3), 10 + y * (MS + 3), MS, MS);
+        if (vista && k === g.salaLlave && !g.tieneLlave) m.fillStyle(0xffd43b).fillCircle(W - 12 - (N - x) * (MS + 3) + MS / 2, 10 + y * (MS + 3) + MS / 2, 4);
+        if (vista && k === g.salaEsc) m.fillStyle(0x51cf66).fillCircle(W - 12 - (N - x) * (MS + 3) + MS / 2, 10 + y * (MS + 3) + MS / 2, 4);
+      }
       g.hud(`Piso ${g.piso}/3 · Vida ${'♥'.repeat(Math.max(0, g.vida))} · ${g.tieneLlave ? 'Tenés la llave' : 'Buscá la llave'}`);
     },
   },

@@ -33,11 +33,13 @@ Kit.game({
       let alto = 0;
       for (const b of [...g.bloques]) {
         if (b.y > BASE_Y + 200) { b.destroy(); g.bloques.splice(g.bloques.indexOf(b), 1); g.vidas--; g.sfx('bad'); cam.shake(200, 0.01); if (g.vidas <= 0) return g.over(`Altura máxima: ${g.alturaMax}`); continue; }
-        if (Math.hypot(b.body.velocity.x, b.body.velocity.y) < 0.15) alto = Math.max(alto, Math.round((BASE_Y - (b.y - b.height / 2)) / 10));
+        // solo cuenta si lleva medio segundo quieto (al soltarlo de la grúa también tiene velocidad 0 en el aire)
+        b.quieto = Math.hypot(b.body.velocity.x, b.body.velocity.y) < 0.15 ? (b.quieto || 0) + dt : 0;
+        if (b.quieto > 0.5) alto = Math.max(alto, Math.round((BASE_Y - (b.y - b.height / 2)) / 10));
       }
       if (alto > g.alturaMax) { g.alturaMax = alto; g.score = alto; }
       // la cámara sube con la torre
-      const objetivo = Math.min(0, BASE_Y - g.alturaMax * 10 - H * 0.6);
+      const objetivo = Math.min(0, BASE_Y - alto * 10 - H * 0.6); // sigue la torre actual (si se derrumba, la cámara baja)
       cam.scrollY = Phaser.Math.Linear(cam.scrollY, objetivo, 0.05);
       g.hud(`Vidas ${g.vidas} · Bloques ${g.bloques.length}`);
     },
