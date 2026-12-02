@@ -1,4 +1,5 @@
-// Gomoku: la CPU puntúa cada casilla vacía por patrones (atacar y defender) en las 4 direcciones.
+// Gomoku (Phaser, pixel art): la CPU puntúa cada casilla vacía por patrones (atacar y defender) en las 4 direcciones.
+// Rejugable: serie que alterna quién empieza y la CPU se vuelve más precisa con cada victoria tuya.
 const N = 15, C = 36, M = 24, W = N * C + M, H = N * C + M + 30;
 const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
 
@@ -23,7 +24,7 @@ function gana(b, x, y, p) {
 }
 
 Kit.game({
-  w: W, h: H, bg: '#d9a95f',
+  w: W, h: H, px: 3, bg: 'k', medallas: [1, 3, 5],
   controls: 'Clic en una intersección. Hacé 5 en línea (horizontal, vertical o diagonal). Sos las negras.',
   scoreLabel: 'Victorias',
   init(g) { g.b = g.grid(N, N, 0); g.turn = 1; g.wait = 0; g.last = null; g.partidas = 0; },
@@ -37,7 +38,7 @@ Kit.game({
         let cerca = vacio && x === 7 && y === 7;
         for (let dy = -2; dy <= 2 && !cerca; dy++) for (let dx = -2; dx <= 2; dx++) if (g.b[y + dy] && g.b[y + dy][x + dx]) { cerca = true; break; }
         if (!cerca) continue;
-        const v = puntaje(g.b, x, y, -1) * 1.1 + puntaje(g.b, x, y, 1) + Math.random();
+        const v = (puntaje(g.b, x, y, -1) * 1.1 + puntaje(g.b, x, y, 1)) * (1 + Math.random() * Math.max(0, 0.6 - g.score * 0.15)) + Math.random();
         if (!best || v > best.v) best = { x, y, v };
       }
       g.b[best.y][best.x] = -1; g.last = best; g.sfx('click');
@@ -48,22 +49,22 @@ Kit.game({
     const x = Math.round((g.mouse.x - M / 2 - C / 2) / C), y = Math.round((g.mouse.y - M / 2 - C / 2) / C);
     if (x < 0 || y < 0 || x >= N || y >= N || g.b[y][x]) return;
     g.b[y][x] = 1; g.last = { x, y }; g.sfx('click');
-    if (gana(g.b, x, y, 1)) { g.add(1); g.partidas++; g.sfx('win'); g.float('¡Cinco en línea!', W / 2, H / 2, '#fff'); g.wait = 1.8; g.reset = true; return; }
+    if (gana(g.b, x, y, 1)) { g.add(1); g.partidas++; g.sfx('win'); g.float('¡Cinco en línea!', W / 2, H / 2, 'Y'); g.wait = 1.8; g.reset = true; return; }
     if (g.b.flat().every(Boolean)) { g.partidas++; g.wait = 1.5; g.reset = true; return; }
     g.turn = -1; g.wait = 0.25;
   },
-  draw(g, k) {
-    g.clear();
+  draw(g) {
     const px = i => M / 2 + C / 2 + i * C;
-    for (let i = 0; i < N; i++) { g.line(px(0), px(i), px(N - 1), px(i), '#7a5524', 1); g.line(px(i), px(0), px(i), px(N - 1), '#7a5524', 1); }
-    for (const [a, b] of [[3, 3], [3, 11], [11, 3], [11, 11], [7, 7]]) g.circle(px(a), px(b), 3.5, '#7a5524');
+    g.rect(0, 0, W, N * C + M, 'k');
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) g.spr('cruce', px(x), px(y), { s: 3 });
+    for (const [a, b] of [[3, 3], [3, 11], [11, 3], [11, 11], [7, 7]]) g.rect(px(a) - 4, px(b) - 4, 8, 8, 'N');
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const v = g.b[y][x]; if (!v) continue;
-      g.circle(px(x) + 1.5, px(y) + 2, C * 0.42, 'rgba(0,0,0,.3)');
-      g.circle(px(x), px(y), C * 0.42, v > 0 ? '#151515' : '#f6f3ea');
+      g.spr(v > 0 ? 'negra' : 'blanca', px(x), px(y), { s: 3 });
     }
-    if (g.last) g.circle(px(g.last.x), px(g.last.y), 4, '#e33');
-    g.text(g.turn === 1 ? 'Tu turno' : 'Juega la CPU...', W / 2, H - 16, 14, '#4a3212');
-    g.hud(`Partida ${g.partidas + 1}`);
+    if (g.last) g.spr('marca', px(g.last.x), px(g.last.y), { s: 2 });
+    g.rect(0, N * C + M, W, 30, 'N');
+    g.txt(g.turn === 1 ? 'Tu turno' : 'Juega la CPU...', W / 2, H - 15, { s: 2 });
+    g.hud(`Partida ${g.partidas + 1} · Victorias ${g.score}`);
   },
 });

@@ -1,4 +1,6 @@
-// Cuatro en Línea: minimax con poda alfa-beta y evaluación por ventanas de 4. La profundidad sube cada ronda ganada.
+// Cuatro en Línea (Phaser, pixel art): minimax con poda alfa-beta y evaluación por ventanas de 4. La profundidad sube cada ronda ganada.
+// Rejugable: en cada ronda tenés una ficha bloque (gris, no es de nadie) para tapar una jugada de la CPU,
+// y la ronda la empieza uno distinto cada vez.
 const CO = 7, RO = 6, C = 70, TOP = 80, W = CO * C, H = RO * C + TOP;
 const ORDEN = [3, 2, 4, 1, 5, 0, 6];
 
@@ -40,21 +42,21 @@ function ab(b, d, alfa, beta, max) {
   }
   return best;
 }
-function ronda(g) { g.b = g.grid(CO, RO, 0); g.turn = 1; g.drop = null; g.line = null; g.wait = 0; g.depth = [2, 3, 5, 6, 7][Math.min(g.round, 4)]; }
+function ronda(g) { g.b = g.grid(CO, RO, 0); g.turn = g.round % 2 ? 2 : 1; g.bloque = 1; g.usaBloque = false; g.drop = null; g.line = null; g.wait = 0; g.depth = [2, 3, 5, 6, 7][Math.min(g.round, 4)]; }
 
 Kit.game({
-  w: W, h: H, bg: '#0e1530',
-  controls: 'Mové el mouse y hacé clic en la columna (o ← → y Espacio). Sos el rojo.',
+  w: W, h: H, px: 5, bg: '0', medallas: [2, 4, 6],
+  controls: 'Clic en la columna (o ← → y Espacio) · sos el rojo · B o clic derecho: ficha bloque (una por ronda)',
   pad: ['ArrowLeft', ' ', 'ArrowRight'],
   scoreLabel: 'Victorias',
-  init(g) { g.round = 0; g.col = 3; ronda(g); },
+  init(g) { g.round = 0; g.col = 3; g.perdio = false; ronda(g); },
   update(g, dt) {
     if (g.drop) { // animación de caída
       g.drop.y += 1400 * dt;
       if (g.drop.y >= TOP + g.drop.r * C + C / 2) { g.b[g.drop.r][g.drop.c] = g.drop.p; g.drop = null; g.sfx('click'); despues(g); }
       return;
     }
-    if (g.wait > 0) { if ((g.wait -= dt) <= 0) { g.round++; ronda(g); } return; }
+    if (g.wait > 0) { if ((g.wait -= dt) <= 0) { if (g.perdio) return g.over(`Ganaste ${g.score} rondas`); g.round++; ronda(g); } return; }
     if (g.turn === 2) {
       const [, c] = ab(g.b.map(r => [...r]), g.depth, -Infinity, Infinity, true);
       lanzar(g, c, 2); return;
@@ -62,35 +64,33 @@ Kit.game({
     if (g.mouse.x) g.col = g.clamp(Math.floor(g.mouse.x / C), 0, CO - 1);
     if (g.hit('ArrowLeft', 'a')) g.col = Math.max(0, g.col - 1);
     if (g.hit('ArrowRight', 'd')) g.col = Math.min(CO - 1, g.col + 1);
-    if ((g.mouse.click || g.hit(' ', 'Enter', 'ArrowDown')) && libre(g.b, g.col)) lanzar(g, g.col, 1);
+    if ((g.hit('b') || g.usaBloque || g.mouse.rclick) && g.bloque && libre(g.b, g.col)) { g.bloque = 0; g.usaBloque = false; lanzar(g, g.col, 3); return; }
+    g.usaBloque = false;
+    if ((g.mouse.click || g.hit(' ', 'Enter', 'ArrowDown')) && libre(g.b, g.col) && g.mouse.y > 30) lanzar(g, g.col, 1);
     g.hud(`Ronda ${g.round + 1} · Profundidad IA ${g.depth}`);
   },
-  draw(g, k) {
-    g.clear();
-    if (g.turn === 1 && !g.drop && g.wait <= 0) g.circle(g.col * C + C / 2, TOP / 2, C * 0.4, '#ff4d5e');
-    if (g.drop) g.circle(g.drop.c * C + C / 2, g.drop.y, C * 0.4, g.drop.p === 1 ? '#ff4d5e' : '#ffd23d');
-    k.fillStyle = '#2a4fd8'; k.beginPath(); k.rect(0, TOP, W, RO * C);
-    for (let r = 0; r < RO; r++) for (let c = 0; c < CO; c++) { k.moveTo(c * C + C / 2 + C * 0.4, TOP + r * C + C / 2); k.arc(c * C + C / 2, TOP + r * C + C / 2, C * 0.4, 0, 6.283, true); }
-    k.fill('evenodd');
-    for (let r = 0; r < RO; r++) for (let c = 0; c < CO; c++) if (g.b[r][c]) g.circle(c * C + C / 2, TOP + r * C + C / 2, C * 0.4, g.b[r][c] === 1 ? '#ff4d5e' : '#ffd23d');
-    if (g.line) {
-      const [[r1, c1], [r2, c2]] = g.line;
-      k.save(); k.lineCap = 'round'; k.strokeStyle = '#fff'; k.lineWidth = 8;
-      k.beginPath(); k.moveTo(c1 * C + C / 2, TOP + r1 * C + C / 2); k.lineTo(c2 * C + C / 2, TOP + r2 * C + C / 2); k.stroke(); k.restore();
-    }
+  draw(g) {
+    const COLF = { 1: 'R', 2: 'Y', 3: '3' };
+    if (g.turn === 1 && !g.drop && g.wait <= 0) { g.spr('ficha', g.col * C + C / 2, TOP / 2 + 6, { s: 4, t: 'R' }); g.spr('flecha', g.col * C + C / 2, TOP - 8, { s: 2 }); }
+    if (g.drop) g.spr('ficha', g.drop.c * C + C / 2, g.drop.y, { s: 4.6, t: COLF[g.drop.p] });
+    for (let r = 0; r < RO; r++) for (let c = 0; c < CO; c++) if (g.b[r][c]) g.spr('ficha', c * C + C / 2, TOP + r * C + C / 2, { s: 4.6, t: COLF[g.b[r][c]] });
+    for (let r = 0; r < RO; r++) for (let c = 0; c < CO; c++) g.spr('celda', c * C, TOP + r * C, { ox: 0, oy: 0, s: C / 14 });
+    if (g.line) { const [[r1, c1], [r2, c2]] = g.line; g.linea(c1 * C + C / 2, TOP + r1 * C + C / 2, c2 * C + C / 2, TOP + r2 * C + C / 2, '5', 8); }
+    if (g.boton(`Bloque ${g.bloque}`, W - 110, 4, 104, 26, { s: 1, c: '2', desactivado: !g.bloque || g.turn !== 1 || !!g.drop || !g.playing })) g.usaBloque = true;
+    g.txt(`Ronda ${g.round + 1}`, 8, 16, { al: 'l', s: 2, c: '4' });
   },
 });
 
-function lanzar(g, c, p) { let r = RO - 1; while (g.b[r][c]) r--; g.drop = { c, r, p, y: TOP / 2 }; g.turn = 0; }
+function lanzar(g, c, p) { let r = RO - 1; while (g.b[r][c]) r--; g.drop = { c, r, p, y: TOP / 2 }; g.ultimo = p; g.turn = 0; }
 function despues(g) {
-  const p = g.b.flat().filter(Boolean).length % 2 ? 1 : 2; // el último que jugó
+  const p = g.ultimo === 3 ? 1 : g.ultimo; // el bloque cuenta como jugada tuya
   const l = gana(g.b, p);
   if (l) {
     g.line = l;
-    if (p === 1) { g.add(1); g.sfx('win'); g.float('¡Ganaste la ronda!', W / 2, TOP / 2, '#fff'); g.wait = 1.6; }
-    else { g.sfx('lose'); setTimeout(() => g.over(`Ganaste ${g.score} rondas`), 900); }
+    if (p === 1) { g.add(1); g.sfx('win'); g.float('¡Ganaste la ronda!', W / 2, TOP / 2, '5'); g.wait = 1.6; }
+    else { g.sfx('lose'); g.perdio = true; g.wait = 1.2; }
     return;
   }
-  if (g.b[0].every(Boolean)) { g.float('Empate', W / 2, TOP / 2, '#fff'); g.round--; g.wait = 1.4; return; }
+  if (g.b[0].every(Boolean)) { g.float('Empate', W / 2, TOP / 2, '5'); g.round--; g.wait = 1.4; return; }
   g.turn = p === 1 ? 2 : 1;
 }

@@ -1,0 +1,90 @@
+// Damas (px 4, casillas de 16x16): madera clara y oscura, pieza clara y oscura con relieve, y corona dorada.
+module.exports = {
+  sprites: {
+    clara: `
+      kkkkkkkkkkkkkkkk
+      kkkkkKkkkkkkkkkk
+      kkkkkkkkkkkKkkkk
+      kKkkkkkkkkkkkkkk
+      kkkkkkkkkkkkkkkk
+      kkkkkkkKkkkkkkkk
+      kkkkkkkkkkkkkkKk
+      kkkKkkkkkkkkkkkk
+      kkkkkkkkkkkkkkkk
+      kkkkkkkkkKkkkkkk
+      kkkkkkkkkkkkkkkk
+      kKkkkkkkkkkkkKkk
+      kkkkkkkkkkkkkkkk
+      kkkkkkKkkkkkkkkk
+      kkkkkkkkkkkkkkkk
+      kkkkkkkkkkkKkkkk`,
+    oscura: `
+      NNNNNNNNNNNNNNNN
+      NNNnNNNNNNNNNNNN
+      NNNNNNNNNNnNNNNN
+      NNNNNNNNNNNNNNNN
+      NnNNNNNnNNNNNNNN
+      NNNNNNNNNNNNNNnN
+      NNNNNNNNNNNNNNNN
+      NNNNnNNNNNNNNNNN
+      NNNNNNNNNNNNnNNN
+      NNNNNNNNNNNNNNNN
+      NNnNNNNNNNNNNNNN
+      NNNNNNNNnNNNNNNN
+      NNNNNNNNNNNNNNNN
+      NNNNNNNNNNNNNnNN
+      NNNNNnNNNNNNNNNN
+      NNNNNNNNNNNNNNNN`,
+    blanca: `
+      ................
+      ................
+      .....000000.....
+      ...0055555500...
+      ..055444444550..
+      .05440000004450.
+      .05404444440450.
+      .05404444440450.
+      .04404444440440.
+      .04440000004440.
+      .03444444444430.
+      ..033444444330..
+      ..003333333300..
+      ...0033333300...
+      .....000000.....
+      ................`,
+    negra: `
+      ................
+      ................
+      .....000000.....
+      ...0022222200...
+      ..022111111220..
+      .02110000001120.
+      .02101111110120.
+      .02101111110120.
+      .01101111110110.
+      .01110000001110.
+      .00111111111100.
+      ..001111111100..
+      ..000000000000..
+      ...0000000000...
+      .....000000.....
+      ................`,
+    corona: `
+      ................
+      ................
+      ................
+      ................
+      ................
+      ....0..00..0....
+      ...0Y00YY00Y0...
+      ...0YYYYYYYY0...
+      ...0YRYYYYRY0...
+      ...0OOOOOOOO0...
+      ....00000000....
+      ................
+      ................
+      ................
+      ................
+      ................`,
+  },
+};

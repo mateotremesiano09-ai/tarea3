@@ -1,4 +1,5 @@
-// Damas: captura obligatoria, capturas múltiples, coronación. CPU con minimax alfa-beta (profundidad 4).
+// Damas (Phaser, pixel art): captura obligatoria, capturas múltiples, coronación. CPU con minimax alfa-beta.
+// Rejugable: serie de partidas donde la CPU piensa más hondo cada vez que le ganás (profundidad 2 → 6).
 // Tablero: 1 peón tuyo, 2 dama tuya, -1 peón CPU, -2 dama CPU. Vos jugás desde abajo.
 const N = 8, C = 64, W = N * C, H = N * C + 30;
 
@@ -58,17 +59,15 @@ function ab(b, d, a, be, max) {
 }
 
 Kit.game({
-  w: W, h: H, bg: '#2a1d14',
-  controls: 'Clic en tu pieza (blanca) y después en el destino. Comer es obligatorio.',
-  init(g) {
-    g.b = g.grid(N, N, (x, y) => ((x + y) % 2 ? (y < 3 ? -1 : y > 4 ? 1 : 0) : 0));
-    g.turn = 1; g.sel = null; g.anim = 0; g.last = null; g.moves = jugadas(g.b, 1);
-  },
+  w: W, h: H, px: 4, bg: '0', medallas: [400, 900, 1500],
+  controls: 'Clic en tu pieza (blanca) y después en el destino · comer es obligatorio · cada victoria, la CPU piensa más',
+  init(g) { g.serie = 0; partidaD(g); },
   update(g, dt) {
+    if (g.paso > 0) { if ((g.paso -= dt) <= 0) partidaD(g); return; }
     if (g.anim > 0) { g.anim -= dt; return; }
     if (g.turn === -1) {
-      const [, m] = ab(g.b, 4, -Infinity, Infinity, true);
-      if (!m) return g.win('La CPU no tiene movimientos');
+      const [, m] = ab(g.b, Math.min(6, 2 + g.serie), -Infinity, Infinity, true);
+      if (!m) return ganaSerie(g);
       g.b = aplicar(g.b, m); g.last = m; g.sfx(m.caps.length ? 'hit' : 'click');
       g.turn = 1; g.moves = jugadas(g.b, 1); g.anim = 0.25;
       if (!g.moves.length) return g.over('Te quedaste sin movimientos');
@@ -82,29 +81,36 @@ Kit.game({
     if (elegida) {
       g.b = aplicar(g.b, elegida); g.last = elegida; g.sel = null;
       g.add(elegida.caps.length * 10); g.sfx(elegida.caps.length ? 'coin' : 'click');
-      for (const [cx, cy] of elegida.caps) g.burst(cx * C + C / 2, cy * C + C / 2, '#c33', 10);
+      for (const [cx, cy] of elegida.caps) g.burst(cx * C + C / 2, cy * C + C / 2, 'R', 10);
       g.turn = -1; g.anim = 0.35;
-      if (!jugadas(g.b, -1).length) { g.add(100); return g.win('¡Le ganaste a la CPU!'); }
+      if (!jugadas(g.b, -1).length) return ganaSerie(g);
     } else if (g.moves.some(m => m.path[0][0] === x && m.path[0][1] === y)) { g.sel = [x, y]; g.sfx('click'); }
-    else if (g.b[y][x] > 0) g.float(g.moves[0] && g.moves[0].caps.length ? 'Tenés que comer' : 'Esa no se puede mover', x * C + C / 2, y * C, '#ffd23d');
+    else if (g.b[y][x] > 0) g.float(g.moves[0] && g.moves[0].caps.length ? 'Tenés que comer' : 'Esa no se puede mover', x * C + C / 2, y * C, 'Y');
   },
-  draw(g, k) {
-    g.clear();
+  draw(g) {
     const cuenta = v => g.b.flat().filter(x => Math.sign(x) === v).length;
-    g.hud(`Tus piezas ${cuenta(1)} · CPU ${cuenta(-1)}`);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) g.box(x * C, y * C, C, C, (x + y) % 2 ? '#6b4a2f' : '#e8d3b0');
-    if (g.last) for (const [x, y] of g.last.path) g.box(x * C, y * C, C, C, 'rgba(255,220,80,.22)');
+    g.hud(`Partida ${g.serie + 1} · Tus piezas ${cuenta(1)} · CPU ${cuenta(-1)}`);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) g.spr((x + y) % 2 ? 'oscura' : 'clara', x * C, y * C, { ox: 0, oy: 0 });
+    if (g.last) for (const [x, y] of g.last.path) g.rect(x * C, y * C, C, C, 'Y', 0.22);
     if (g.sel) {
-      g.box(g.sel[0] * C, g.sel[1] * C, C, C, 'rgba(90,160,255,.4)');
-      for (const m of g.moves) if (m.path[0][0] === g.sel[0] && m.path[0][1] === g.sel[1]) { const [ex, ey] = m.path[m.path.length - 1]; g.circle(ex * C + C / 2, ey * C + C / 2, 10, 'rgba(90,160,255,.8)'); }
-    } else if (g.turn === 1) for (const m of g.moves) { const [sx, sy] = m.path[0]; k.strokeStyle = 'rgba(90,160,255,.6)'; k.lineWidth = 3; k.strokeRect(sx * C + 3, sy * C + 3, C - 6, C - 6); }
+      g.rect(g.sel[0] * C, g.sel[1] * C, C, C, 'C', 0.4);
+      for (const m of g.moves) if (m.path[0][0] === g.sel[0] && m.path[0][1] === g.sel[1]) { const [ex, ey] = m.path[m.path.length - 1]; g.rect(ex * C + C / 2 - 6, ey * C + C / 2 - 6, 12, 12, 'C', 0.8); }
+    } else if (g.turn === 1) for (const m of g.moves) { const [sx, sy] = m.path[0]; g.rect(sx * C, sy * C, C, 3, 'C', 0.7); g.rect(sx * C, sy * C + C - 3, C, 3, 'C', 0.7); }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const v = g.b[y][x]; if (!v) continue;
       const cx = x * C + C / 2, cy = y * C + C / 2;
-      g.circle(cx, cy + 3, C * 0.38, 'rgba(0,0,0,.4)');
-      g.circle(cx, cy, C * 0.38, v > 0 ? '#f4f0e6' : '#2b2b2b'); g.circle(cx, cy, C * 0.28, v > 0 ? '#ddd6c6' : '#1a1a1a');
-      if (Math.abs(v) === 2) g.text('♛︎', cx, cy + 1, 26, '#d4a017');
+      g.spr(v > 0 ? 'blanca' : 'negra', cx, cy);
+      if (Math.abs(v) === 2) g.spr('corona', cx, cy - 6);
     }
-    g.text(g.turn === 1 ? 'Tu turno' : 'Juega la CPU...', W / 2, N * C + 15, 14, '#ddd');
+    g.txt(g.turn === 1 ? 'Tu turno' : 'Juega la CPU...', W / 2, N * C + 15, { s: 2 });
   },
 });
+
+function partidaD(g) {
+  g.b = g.grid(N, N, (x, y) => ((x + y) % 2 ? (y < 3 ? -1 : y > 4 ? 1 : 0) : 0));
+  g.turn = 1; g.sel = null; g.anim = 0; g.last = null; g.moves = jugadas(g.b, 1); g.paso = 0;
+}
+function ganaSerie(g) {
+  g.serie++; g.add(100 * g.serie + g.b.flat().filter(v => v > 0).length * 10); g.sfx('win');
+  g.float(`¡Ganaste! La CPU ahora piensa ${Math.min(6, 2 + g.serie)} jugadas`, W / 2, H / 2, 'Y'); g.paso = 1.6; g.turn = 0;
+}
