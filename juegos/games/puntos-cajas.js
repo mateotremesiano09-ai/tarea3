@@ -1,6 +1,8 @@
-// Puntos y Cajas: CPU que cierra cajas cuando puede, evita regalar la 3ª pared y, si no queda otra,
+// Puntos y Cajas (Phaser, pixel art): CPU que cierra cajas cuando puede, evita regalar la 3ª pared y, si no queda otra,
 // entrega la cadena más corta.
-const B = 5, S = 80, M = 50, W = B * S + M * 2, H = B * S + M * 2 + 20;
+// Rejugable: serie de tableros que crecen (3×3 → 4×4 → 5×5 → 6×6); el puntaje suma las cajas de cada tablero ganado.
+const W = 500, H = 520, M = 50;
+let B = 5, S = 80;
 
 function lineas(g) { const r = []; for (let y = 0; y <= B; y++) for (let x = 0; x < B; x++) r.push(['h', x, y]); for (let y = 0; y < B; y++) for (let x = 0; x <= B; x++) r.push(['v', x, y]); return r; }
 const tiene = (g, [t, x, y]) => g[t][y][x];
@@ -9,8 +11,8 @@ function cajasDe([t, x, y]) { return t === 'h' ? [[x, y - 1], [x, y]].filter(([a
 function jugar(g, l, quien) {
   g[l[0]][l[2]][l[1]] = 1; g.ultima = l;
   let cerro = 0;
-  for (const [x, y] of cajasDe(l)) if (lados(g, x, y) === 4) { g.dueño[y][x] = quien; cerro++; g.burst(M + x * S + S / 2, M + y * S + S / 2, quien === 1 ? '#5b8cff' : '#ff5d7a', 10); }
-  if (cerro) { g.sfx('coin'); if (quien === 1) g.add(cerro); } else g.sfx('click');
+  for (const [x, y] of cajasDe(l)) if (lados(g, x, y) === 4) { g.dueño[y][x] = quien; cerro++; g.burst(M + x * S + S / 2, M + y * S + S / 2, quien === 1 ? 'C' : 'M', 10); }
+  if (cerro) g.sfx('coin'); else g.sfx('click');
   return cerro;
 }
 function simularCadena(g, l) { // cuántas cajas regalo si juego l (el rival come en cadena)
@@ -36,17 +38,19 @@ function cpu(g) {
 }
 
 Kit.game({
-  w: W, h: H, bg: '#f5f3ee',
-  controls: 'Clic sobre el espacio entre dos puntos para trazar una línea. Si cerrás una caja, volvés a jugar.',
-  scoreLabel: 'Cajas',
-  init(g) {
-    g.h = g.grid(B, B + 1, 0); g.v = g.grid(B + 1, B, 0); g.dueño = g.grid(B, B, 0);
-    g.turn = 1; g.wait = 0; g.ultima = null;
-  },
+  w: W, h: H, px: 4, bg: '1', medallas: [20, 45, 75],
+  controls: 'Clic sobre el espacio entre dos puntos para trazar una línea · si cerrás una caja, volvés a jugar · el tablero crece con cada victoria',
+  init(g) { g.tab = 0; tableroPC(g); },
   update(g, dt) {
     const mias = g.dueño.flat().filter(v => v === 1).length, suyas = g.dueño.flat().filter(v => v === 2).length;
     g.hud(`Vos ${mias} · CPU ${suyas}`);
-    if (mias + suyas === B * B) return mias > suyas ? g.win(`${mias} a ${suyas}`) : g.over(`${mias} a ${suyas}`);
+    if (g.paso > 0) { if ((g.paso -= dt) <= 0) tableroPC(g); return; }
+    if (mias + suyas === B * B) {
+      if (mias <= suyas) return g.over(`${mias} a ${suyas} en el tablero ${B}×${B}`);
+      g.add(mias); g.sfx('win'); g.float(`¡Tablero ganado ${mias} a ${suyas}!`, W / 2, H / 2, 'Y'); g.tab++;
+      if (g.tab >= 4) return g.win('Ganaste los cuatro tableros');
+      g.paso = 1.6; return;
+    }
     if (g.wait > 0) { g.wait -= dt; return; }
     if (g.turn === 2) { const c = jugar(g, cpu(g), 2); if (!c) g.turn = 1; g.wait = 0.35; return; }
     // jugador: línea más cercana al mouse
@@ -60,14 +64,24 @@ Kit.game({
     g.hover = best && best.l;
     if (g.mouse.click && best) { const c = jugar(g, best.l, 1); if (!c) { g.turn = 2; g.wait = 0.4; } }
   },
-  draw(g, k) {
-    g.clear();
-    for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) if (g.dueño[y][x]) { g.box(M + x * S + 4, M + y * S + 4, S - 8, S - 8, g.dueño[y][x] === 1 ? '#cddcff' : '#ffd3dc'); g.text(g.dueño[y][x] === 1 ? 'VOS' : 'CPU', M + x * S + S / 2, M + y * S + S / 2, 14, g.dueño[y][x] === 1 ? '#3a5bd0' : '#c0304c'); }
-    const dib = (l, c, w) => { const [t, x, y] = l; g.line(M + x * S, M + y * S, M + x * S + (t === 'h' ? S : 0), M + y * S + (t === 'v' ? S : 0), c, w); };
-    for (const l of lineas(g)) if (tiene(g, l)) dib(l, '#333', 5);
-    if (g.ultima) dib(g.ultima, '#e8a400', 5);
-    if (g.hover && g.turn === 1) dib(g.hover, 'rgba(91,140,255,.6)', 5);
-    for (let y = 0; y <= B; y++) for (let x = 0; x <= B; x++) g.circle(M + x * S, M + y * S, 6, '#222');
-    g.text(g.turn === 1 ? 'Tu turno' : 'Juega la CPU...', W / 2, H - 18, 15, '#555');
+  draw(g) {
+    for (let y = 0; y < H; y += 20) g.rect(0, y, W, 1, 'b', 0.35); // hoja cuadriculada
+    for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) if (g.dueño[y][x]) {
+      const d = g.dueño[y][x]; g.rect(M + x * S + 4, M + y * S + 4, S - 8, S - 8, d === 1 ? 'b' : 'p', 0.6);
+      g.spr(d === 1 ? 'vos' : 'cpu', M + x * S + S / 2, M + y * S + S / 2, { s: S / 20 });
+    }
+    const dib = (l, c, w, a = 1) => { const [t, x, y] = l; g.rect(M + x * S - w / 2, M + y * S - w / 2, t === 'h' ? S + w : w, t === 'v' ? S + w : w, c, a); };
+    for (const l of lineas(g)) if (tiene(g, l)) dib(l, '4', 6);
+    if (g.ultima) dib(g.ultima, 'Y', 6);
+    if (g.hover && g.turn === 1) dib(g.hover, 'C', 6, 0.5 + Math.sin(g.t * 8) * 0.2);
+    for (let y = 0; y <= B; y++) for (let x = 0; x <= B; x++) g.spr('punto', M + x * S, M + y * S, { s: 4 });
+    g.txt(g.turn === 1 ? 'Tu turno' : 'Juega la CPU...', W / 2, H - 18, { s: 2 });
+    g.txt(`Tablero ${B}×${B} (${g.tab + 1}/4)`, W / 2, 20, { s: 2, c: '4' });
   },
 });
+
+function tableroPC(g) {
+  B = 3 + g.tab; S = Math.floor((W - 2 * M) / B);
+  g.h = g.grid(B, B + 1, 0); g.v = g.grid(B + 1, B, 0); g.dueño = g.grid(B, B, 0);
+  g.turn = g.tab % 2 ? 2 : 1; g.wait = 0.4; g.ultima = null; g.paso = 0;
+}
