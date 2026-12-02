@@ -1,14 +1,8 @@
-// Palabra Oculta (DOM): 6 intentos, colores con manejo correcto de letras repetidas y teclado que recuerda pistas.
-const css = document.createElement('style');
-css.textContent = `.po{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(300px,80vw);margin:6px auto}
-.po-r{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.po-r.mal{animation:po-s .3s}
-.po-c{aspect-ratio:1;border:2px solid #26304d;border-radius:6px;display:flex;align-items:center;justify-content:center;font:800 26px system-ui;text-transform:uppercase}
-.po-c.v{background:#3a9a5a;border-color:#3a9a5a}.po-c.a{background:#c9a227;border-color:#c9a227}.po-c.g{background:#3a3f55;border-color:#3a3f55}
-.po-k{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:8px}.po-k div{display:flex;gap:4px}
-.po-k button{min-width:34px;height:46px;padding:0 6px;text-transform:uppercase}
-.po-k .v{background:#3a9a5a}.po-k .a{background:#c9a227}.po-k .g{background:#262a3a;color:#777}
-@keyframes po-s{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}`;
-document.head.appendChild(css);
+// Palabra Oculta (Phaser, pixel art): 6 intentos, colores con manejo correcto de letras repetidas y teclado que recuerda pistas.
+// Rejugable: serie de palabras (cada acierto suma más cuantos menos intentos usaste) hasta que falles una,
+// casillas que se dan vuelta una por una al revelar y sacudida si falta alguna letra.
+const W = 560, H = 620, CS = 56, GX = (W - 5 * (CS + 6)) / 2, GY = 40;
+const FILAS = ['qwertyuiop', 'asdfghjklñ', '<zxcvbnm>'], COLE = { v: 'G', a: 'Y', g: '2' };
 
 function colorear(sec, gu) {
   const r = Array(5).fill('g'), resto = [...sec];
@@ -16,31 +10,64 @@ function colorear(sec, gu) {
   for (let i = 0; i < 5; i++) if (r[i] !== 'v') { const j = resto.indexOf(gu[i]); if (j >= 0) { r[i] = 'a'; resto[j] = null; } }
   return r;
 }
-function render(g, mal) {
-  const filas = [...g.hist.map(h => h), ...(g.hist.length < 6 ? [{ w: g.cur.padEnd(5), c: null }] : [])];
-  while (filas.length < 6) filas.push({ w: '     ', c: null });
-  const est = {}; for (const h of g.hist) [...h.w].forEach((l, i) => { const c = h.c[i]; if (est[l] !== 'v') est[l] = c === 'v' ? 'v' : est[l] === 'a' ? 'a' : c; });
-  g.el.innerHTML = `<p class="ui-msg">${g.msg}</p><div class="po">${filas.map((f, i) => `<div class="po-r ${mal && i === g.hist.length ? 'mal' : ''}">${[...f.w].map((l, j) => `<div class="po-c ${f.c ? f.c[j] : ''}">${l.trim()}</div>`).join('')}</div>`).join('')}</div>
-    <div class="po-k">${['qwertyuiop', 'asdfghjklñ', '<zxcvbnm>'].map(r => `<div>${[...r].map(l => `<button class="ui-btn ${est[l] || ''}" data-k="${l}">${l === '<' ? 'Borrar' : l === '>' ? 'Enter' : l}</button>`).join('')}</div>`).join('')}</div>`;
-  g.el.querySelectorAll('[data-k]').forEach(b => (b.onclick = () => tecla(g, b.dataset.k === '<' ? 'Backspace' : b.dataset.k === '>' ? 'Enter' : b.dataset.k)));
-}
+function nueva(g) { if (g.vistas.size >= CINCO.length) g.vistas.clear(); g.sec = g.pick(CINCO.filter(p => !g.vistas.has(p))); g.vistas.add(g.sec); g.hist = []; g.cur = ''; g.msg = `Palabra ${g.palabras + 1} · intento 1 de 6`; g.rev = null; g.sigue = 0; }
 function tecla(g, k) {
-  if (!g.playing) return;
-  if (k === 'Backspace') { g.cur = g.cur.slice(0, -1); return render(g); }
+  if (g.rev || g.sigue > 0) return;
+  if (k === 'Backspace') { g.cur = g.cur.slice(0, -1); return; }
   if (k === 'Enter') {
-    if (g.cur.length < 5) { g.msg = 'Faltan letras'; g.sfx('bad'); return render(g, true); }
-    const c = colorear(g.sec, g.cur); g.hist.push({ w: g.cur, c }); g.cur = '';
-    if (c.every(x => x === 'v')) { g.score = (7 - g.hist.length) * 100; g.msg = '¡Correcto!'; render(g); return g.win(`La adivinaste en ${g.hist.length} intentos`); }
-    g.sfx(c.some(x => x !== 'g') ? 'coin' : 'click');
-    if (g.hist.length >= 6) { render(g); return g.over(`La palabra era "${g.sec.toUpperCase()}"`); }
-    g.msg = `Intento ${g.hist.length + 1} de 6`; return render(g);
+    if (g.cur.length < 5) { g.msg = 'Faltan letras'; g.sfx('bad'); g.sacude = 0.3; return; }
+    g.hist.push({ w: g.cur, c: colorear(g.sec, g.cur) }); g.cur = ''; g.rev = { t: 0 };
+    return;
   }
-  if (/^[a-zñ]$/.test(k) && g.cur.length < 5) { g.cur += k === 'ñ' ? 'n' : k; g.sfx('click'); render(g); }
+  if (/^[a-zñ]$/.test(k) && g.cur.length < 5) { g.cur += k === 'ñ' ? 'n' : k; g.sfx('click'); }
+}
+function finRevelar(g) {
+  g.rev = null;
+  const c = g.hist[g.hist.length - 1].c;
+  if (c.every(x => x === 'v')) { g.palabras++; g.add((7 - g.hist.length) * 100); g.msg = '¡Correcto!'; g.sfx('win'); g.sigue = 1.4; return; }
+  g.sfx(c.some(x => x !== 'g') ? 'coin' : 'click');
+  if (g.hist.length >= 6) { g.msg = `Era "${g.sec.toUpperCase()}"`; g.sigue = -1.6; return; }
+  g.msg = `Palabra ${g.palabras + 1} · intento ${g.hist.length + 1} de 6`;
 }
 
 Kit.game({
-  dom: true, w: 560,
-  controls: 'Escribí una palabra de 5 letras y Enter. Verde: lugar correcto · Amarillo: está en otro lugar · Gris: no está.',
-  init(g) { g.sec = g.pick(CINCO); g.hist = []; g.cur = ''; g.msg = 'Intento 1 de 6'; render(g); },
-  update(g) { for (const k of g.pressed) tecla(g, k); },
+  w: W, h: H, px: 4, bg: '0', medallas: [500, 1500, 3000],
+  controls: 'Escribí una palabra de 5 letras y Enter · verde: lugar correcto · amarillo: está en otro lugar · gris: no está',
+  init(g) { g.palabras = 0; g.vistas = new Set(); g.sacude = 0; nueva(g); },
+  update(g, dt) {
+    g.sacude = Math.max(0, g.sacude - dt);
+    if (g.rev) { g.rev.t += dt; if (g.rev.t > 5 * 0.22 + 0.2) finRevelar(g); return; }
+    if (g.sigue > 0) { if ((g.sigue -= dt) <= 0) nueva(g); return; }
+    if (g.sigue < 0) { if ((g.sigue += dt) >= 0) return g.over(`Adivinaste ${g.palabras} palabras. La última era "${g.sec.toUpperCase()}"`); return; }
+    for (const k of g.pressed) tecla(g, k);
+    if (g.pide) { tecla(g, g.pide); g.pide = null; }
+  },
+  draw(g) {
+    g.txt(g.msg, W / 2, 18, { s: 2, c: 'Y' });
+    const est = {}; for (const h of g.hist.slice(0, g.rev ? -1 : undefined)) [...h.w].forEach((l, i) => { const c = h.c[i]; if (est[l] !== 'v') est[l] = c === 'v' ? 'v' : est[l] === 'a' ? 'a' : c; });
+    for (let r = 0; r < 6; r++) {
+      const h = g.hist[r], actual = r === g.hist.length, palabra = h ? h.w : actual ? g.cur : '';
+      const dx = actual && g.sacude > 0 ? Math.sin(g.sacude * 60) * 6 : 0;
+      for (let i = 0; i < 5; i++) {
+        const x = GX + i * (CS + 6) + CS / 2 + dx, y = GY + r * (CS + 6) + CS / 2, l = palabra[i];
+        let col = null, sx = 4;
+        if (h) {
+          const ultima = g.rev && r === g.hist.length - 1, ti = ultima ? g.rev.t - i * 0.22 : 1;
+          if (ultima && ti < 0.2) { sx = 4 * Math.abs(Math.cos(Math.max(0, ti) / 0.2 * Math.PI)); col = ti > 0.1 ? COLE[h.c[i]] : null; }
+          else if (!ultima || ti >= 0.2) col = COLE[h.c[i]];
+        }
+        g.spr(l || h ? 'casilla' : 'vacia', x, y, { sx, sy: 4, t: col });
+        if (l) g.txt(l.toUpperCase(), x, y + 1, { s: 4, c: col === 'Y' ? '0' : '5' });
+      }
+    }
+    FILAS.forEach((f, r) => {
+      const ancho = [...f].reduce((s, l) => s + (l === '<' || l === '>' ? 74 : 44), 0), x0 = (W - ancho) / 2;
+      let x = x0;
+      [...f].forEach(l => {
+        const w = l === '<' || l === '>' ? 70 : 40, lbl = l === '<' ? 'Borrar' : l === '>' ? 'Enter' : l.toUpperCase();
+        if (g.boton(lbl, x, 430 + r * 56, w, 50, { s: l === '<' || l === '>' ? 1 : 2, c: est[l] === 'v' ? 'g' : est[l] === 'a' ? 'o' : est[l] === 'g' ? '1' : null, desactivado: !g.playing })) g.pide = l === '<' ? 'Backspace' : l === '>' ? 'Enter' : l;
+        x += w + 4;
+      });
+    });
+  },
 });

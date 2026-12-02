@@ -1,0 +1,2 @@
+// generado por tools/arte.js desde arte/palabra-oculta.js — no editar a mano
+(window.ARTE = window.ARTE || {})['palabra-oculta'] = {"casilla":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAALUlEQVR42mPg45b6Tw5mABFfPv0nCaNoXLHsGNF4VOOoRoTG7IwJRGO4RnIwAAPMBCNqZ3+jAAAAAElFTkSuQmCC",14,14,1],"vacia":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAAH0lEQVR42mOws4r7Tw5mABFqCg4k4VGNoxoHSiM5GACmVDok9O5DtwAAAABJRU5ErkJggg==",14,14,1]};

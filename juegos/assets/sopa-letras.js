@@ -1,0 +1,2 @@
+// generado por tools/arte.js desde arte/sopa-letras.js — no editar a mano
+(window.ARTE = window.ARTE || {})['sopa-letras'] = {"papel":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAATCAYAAAByUDbMAAAAJElEQVR42mP48un/f2phhlHDRg0bNWzUsFHDsBi2Ytmx/9TCAL0dbU1xhxnZAAAAAElFTkSuQmCC",19,19,1],"lupa":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAR0lEQVR42mNggAI+bqn/yJgBHwAp2PnhPwrGqQmm+Mun/8RpIlsDNkwdDfg8HWWq8B9vSCFjkOJZCSb4NaED+msimAKw+REAAsum/Ti7+bUAAAAASUVORK5CYII=",12,12,1]};
