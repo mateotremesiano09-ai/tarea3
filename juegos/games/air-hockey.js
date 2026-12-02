@@ -1,14 +1,19 @@
-// Air Hockey: colisión círculo-círculo con transferencia de velocidad del mazo; CPU defiende y ataca.
-const W = 400, H = 640, GOAL = 140, PR = 16, MR = 26;
+// Air Hockey (Phaser, pixel art): colisión círculo-círculo con transferencia de velocidad del mazo; CPU defiende y ataca.
+// Rejugable: cada partida pone dos postes al azar en la mesa que desvían el disco.
+const W = 400, H = 640, GOAL = 140, PR = 16, MR = 26, POR = 16;
 
 function saque(g, haciaCpu) { g.puck = { x: W / 2, y: haciaCpu ? H / 2 - 60 : H / 2 + 60, vx: 0, vy: 0 }; g.wait = 0.6; }
 
 Kit.game({
-  w: W, h: H, bg: '#e9f3ff',
-  controls: 'Mové tu mazo (abajo) con el mouse o el dedo. Primero a 7.',
+  w: W, h: H, px: 4, bg: 'C',
+  controls: 'Mové tu mazo (abajo) con el mouse o el dedo. Primero a 7. Los postes cambian en cada partida.',
+  medallas: [3, 5, 7], scoreLabel: 'Goles',
   init(g) {
     g.me = { x: W / 2, y: H - 80, vx: 0, vy: 0 }; g.cpu = { x: W / 2, y: 80, vx: 0, vy: 0 };
     g.a = 0; g.b = 0; saque(g, Math.random() < 0.5);
+    // un poste en cada mitad, espejados en x para que sea justo
+    const px = g.rnd(80, W - 80), py = g.rnd(150, 240);
+    g.postes = [{ x: px, y: py }, { x: W - px, y: H - py }];
   },
   update(g, dt) {
     const me = g.me, cpu = g.cpu;
@@ -33,6 +38,10 @@ Kit.game({
       const inGoal = Math.abs(p.x - W / 2) < GOAL / 2;
       if (p.y < PR && !inGoal) { p.y = PR; p.vy = Math.abs(p.vy) * 0.9; g.sfx('click'); }
       if (p.y > H - PR && !inGoal) { p.y = H - PR; p.vy = -Math.abs(p.vy) * 0.9; g.sfx('click'); }
+      for (const po of g.postes) {
+        const dx = p.x - po.x, dy = p.y - po.y, d = Math.hypot(dx, dy);
+        if (d < PR + POR && d > 0) { const nx = dx / d, ny = dy / d, vn = p.vx * nx + p.vy * ny; p.x = po.x + nx * (PR + POR); p.y = po.y + ny * (PR + POR); if (vn < 0) { p.vx -= 2 * vn * nx; p.vy -= 2 * vn * ny; g.sfx('click'); } }
+      }
       for (const m of [me, cpu]) {
         const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy);
         if (d < PR + MR && d > 0) {
@@ -48,20 +57,21 @@ Kit.game({
     // destrabe: si el disco queda casi quieto (p. ej. contra una pared detrás de un mazo), empujoncito al centro
     g.quieto = Math.hypot(p.vx, p.vy) < 25 ? (g.quieto || 0) + dt : 0;
     if (g.quieto > 1.2) { const a = Math.atan2(H / 2 - p.y, W / 2 - p.x); p.vx = Math.cos(a) * 160; p.vy = Math.sin(a) * 160; g.quieto = 0; }
-    if (p.y < -PR) { g.a++; g.score = g.a; g.sfx('coin'); g.burst(W / 2, 10, '#ff4d6d', 30); saque(g, true); }
+    if (p.y < -PR) { g.a++; g.score = g.a; g.sfx('coin'); g.burst(W / 2, 10, 'R', 30); saque(g, true); }
     if (p.y > H + PR) { g.b++; g.sfx('bad'); g.shake(8); saque(g, false); }
     if (g.a >= 7) return g.win(`${g.a} a ${g.b}`);
     if (g.b >= 7) return g.over(`${g.a} a ${g.b}`);
     g.hud(`Vos ${g.a} - ${g.b} CPU`);
   },
-  draw(g, k) {
-    g.clear();
-    k.strokeStyle = '#b8d4f2'; k.lineWidth = 3;
-    g.line(0, H / 2, W, H / 2, '#ff9aa9', 3);
-    k.beginPath(); k.arc(W / 2, H / 2, 60, 0, 6.28); k.stroke();
-    g.box(W / 2 - GOAL / 2, 0, GOAL, 6, '#333'); g.box(W / 2 - GOAL / 2, H - 6, GOAL, 6, '#333');
-    g.text(g.b, W - 30, H / 2 - 30, 32, '#c0d4ea'); g.text(g.a, W - 30, H / 2 + 30, 32, '#c0d4ea');
-    for (const [m, c] of [[g.me, '#2b7bff'], [g.cpu, '#ff4d6d']]) { g.circle(m.x, m.y, MR, c); g.circle(m.x, m.y, MR * 0.5, 'rgba(255,255,255,.35)'); }
-    g.circle(g.puck.x, g.puck.y, PR, '#222'); g.circle(g.puck.x, g.puck.y, PR - 5, '#444');
+  draw(g) {
+    g.clear('C');
+    g.rect(0, 0, W, 8, 'c'); g.rect(0, H - 8, W, 8, 'c'); g.rect(0, 0, 8, H, 'c'); g.rect(W - 8, 0, 8, H, 'c');
+    g.rect(8, H / 2 - 2, W - 16, 4, 'M');
+    for (let a = 0; a < 6.28; a += 0.2) g.rect(W / 2 + Math.cos(a) * 60 - 2, H / 2 + Math.sin(a) * 60 - 2, 4, 4, 'c');
+    g.rect(W / 2 - GOAL / 2, 0, GOAL, 8, '0'); g.rect(W / 2 - GOAL / 2, H - 8, GOAL, 8, '0');
+    g.txt(g.b, W - 30, H / 2 - 30, { s: 4, c: 'c', sombra: false }); g.txt(g.a, W - 30, H / 2 + 30, { s: 4, c: 'c', sombra: false });
+    for (const po of g.postes) g.spr('poste', po.x, po.y);
+    g.spr('mazoRojo', g.cpu.x, g.cpu.y); g.spr('mazo', g.me.x, g.me.y);
+    g.spr('disco', g.puck.x, g.puck.y);
   },
 });
