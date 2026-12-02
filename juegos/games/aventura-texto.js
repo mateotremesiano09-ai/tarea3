@@ -1,4 +1,6 @@
-// Aventura de Texto (DOM): parser simple de verbo + objeto. Escapá de la mansión.
+// Aventura de Texto (Phaser, pixel art): parser simple de verbo + objeto. Escapá de la mansión.
+// Cada sala tiene su ilustración pixel. Rejugable: el código de la caja cambia siempre y la linterna
+// puede estar escondida en la alacena de la cocina o en el baúl del ático.
 // Cadena del puzzle: linterna (cocina) → sótano oscuro → llave del estudio → libro con el código
 // (biblioteca) → caja fuerte del estudio → llave dorada → puerta principal.
 const SALAS = {
@@ -7,7 +9,7 @@ const SALAS = {
   cocina: { n: 'Cocina', d: 'Huele a humedad. Hay una alacena y una escotilla en el piso que baja al sótano.', s: { este: 'hall', abajo: 'sotano' } },
   sotano: { n: 'Sótano', d: 'Hace frío. Entre cajas viejas brilla algo metálico.', oscuro: true, s: { arriba: 'cocina' } },
   estudio: { n: 'Estudio', d: 'Un escritorio enorme y, detrás, una caja fuerte con un teclado de 4 dígitos.', s: { sur: 'biblioteca' } },
-  atico: { n: 'Ático', d: 'Telarañas por todos lados. Un baúl abierto y vacío. Por la ventana se ve el jardín.', s: { abajo: 'hall' } },
+  atico: { n: 'Ático', d: 'Telarañas por todos lados. Un baúl viejo y cerrado. Por la ventana se ve el jardín.', s: { abajo: 'hall' } },
   jardin: { n: 'Jardín', d: 'El jardín está rodeado por un muro altísimo. No hay salida por acá. Una estatua sostiene un cartel.', s: { norte: 'hall' } },
 };
 const OBJ = {
@@ -47,6 +49,8 @@ function comando(g, txt) {
   const exacta = cand.filter(k => k.split(' ').filter(w => w !== 'de').every(w => obj.includes(w)));
   const pool = exacta.length ? exacta : cand;
   const clave = pool.find(k => g.inv.includes(k) || OBJ[k].en === g.sala) || pool[0];
+  if (v === 'abrir' && /baul/.test(obj) && g.sala === 'atico') { if (OBJ.linterna.oculto === 'baul') { delete OBJ.linterna.oculto; g.sfx('coin'); return decir(g, 'Abrís el baúl: hay una linterna.'); } return decir(g, 'El baúl está vacío.'); }
+  if (v === 'abrir' && /alacena/.test(obj) && g.sala === 'cocina' && OBJ.linterna.oculto !== 'alacena') return decir(g, 'La alacena está vacía.');
   if (v === 'abrir' && /alacena/.test(obj) && g.sala === 'cocina') { if (OBJ.linterna.oculto) { delete OBJ.linterna.oculto; g.sfx('coin'); return decir(g, 'Abrís la alacena: hay una linterna.'); } return decir(g, 'La alacena está vacía.'); }
   if (v === 'abrir' && /puerta/.test(obj) && g.sala === 'biblioteca') { if (g.inv.includes('llave de hierro')) { g.estudioAbierto = true; g.sfx('power'); return decir(g, 'La llave de hierro entra justo. La puerta de roble se abre.'); } return decir(g, 'Está cerrada con llave.'); }
   if (v === 'abrir' && /puerta/.test(obj) && g.sala === 'hall') { if (g.inv.includes('llave dorada')) { g.abierta = true; g.sfx('power'); return decir(g, '¡La cerradura dorada cede! La puerta principal está abierta. Ya podés ir al norte.'); } return decir(g, 'Necesitás una llave dorada.'); }
@@ -69,28 +73,55 @@ function comando(g, txt) {
   if (v === 'usar' && clave) return decir(g, g.inv.includes(clave) ? 'Probá "abrir" lo que quieras abrir.' : 'No tenés eso.');
   decir(g, 'No entendí. Escribí "ayuda".');
 }
-function fin(g) { g.score = Math.max(50, 400 - g.turnos * 5); render(g); g.win(`Escapaste de la mansión en ${g.turnos} turnos`); }
-function render(g) {
-  g.out.innerHTML = g.log.slice(-40).map(l => `<p style="margin:6px 0">${l}</p>`).join('');
-  g.out.scrollTop = g.out.scrollHeight;
+function fin(g) { g.score = Math.max(50, 400 - g.turnos * 5); g.win(`Escapaste de la mansión en ${g.turnos} turnos`); }
+// pasa el registro (con etiquetas simples) a renglones de texto plano de hasta n caracteres
+function renglonesLog(log, n) {
+  const out = [];
+  for (const l of log) {
+    const orden = l.includes('&gt;');
+    const limpio = l.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/&gt;/g, '>');
+    for (const parr of limpio.split('\n')) {
+      let lin = '';
+      for (const w of parr.split(' ')) { if ((lin + ' ' + w).trim().length > n) { out.push([lin.trim(), orden]); lin = w; } else lin += ' ' + w; }
+      out.push([lin.trim(), orden]);
+    }
+    out.push(['', false]);
+  }
+  return out;
 }
 
+const W = 720, H = 560, BOT = ['norte', 'sur', 'este', 'oeste', 'arriba', 'abajo', 'mirar', 'inventario', 'ayuda'];
 Kit.game({
-  dom: true, w: 700,
-  controls: 'Escribí órdenes como "norte", "abrir alacena", "tomar linterna", "leer libro", "inventario" y Enter.',
+  w: W, h: H, px: 6, bg: '0', medallas: [150, 250, 320],
+  controls: 'Escribí órdenes como "norte", "abrir alacena", "tomar linterna", "leer libro", "inventario" y Enter',
   init(g) {
-    for (const [k, o] of Object.entries({ linterna: 'cocina', 'llave de hierro': 'sotano', libro: 'biblioteca', cartel: 'jardin', 'llave dorada': null })) OBJ[k].en = o;
-    OBJ.linterna.oculto = 'alacena';
-    g.sala = 'hall'; g.inv = []; g.turnos = 0; g.log = []; g.codigo = g.ri(1000, 9999); g.abierta = g.estudioAbierto = g.cajaAbierta = false;
-    g.el.innerHTML = `<div class="ui-log" style="height:340px;max-height:none"></div>
-      <form class="ui-row" style="flex-wrap:nowrap"><input class="ui-input" style="flex:1" placeholder="¿Qué hacés?" autocomplete="off"><button class="ui-btn pri">Enviar</button></form>
-      <div class="ui-row">${['norte', 'sur', 'este', 'oeste', 'arriba', 'abajo', 'mirar', 'inventario'].map(c => `<button class="ui-btn" type="button" data-c="${c}" style="font-size:13px">${c}</button>`).join('')}</div>`;
-    g.out = g.el.querySelector('.ui-log');
-    const inp = g.el.querySelector('input');
-    g.el.querySelector('form').onsubmit = e => { e.preventDefault(); if (!g.playing) return; comando(g, inp.value.trim()); inp.value = ''; render(g); };
-    g.el.querySelectorAll('[data-c]').forEach(b => (b.onclick = () => { if (!g.playing) return; comando(g, b.dataset.c); render(g); inp.focus(); }));
+    const escondite = g.pick(['alacena', 'baul']);
+    for (const [k, o] of Object.entries({ linterna: escondite === 'baul' ? 'atico' : 'cocina', 'llave de hierro': 'sotano', libro: 'biblioteca', cartel: 'jardin', 'llave dorada': null })) OBJ[k].en = o;
+    OBJ.linterna.oculto = escondite;
+    g.sala = 'hall'; g.inv = []; g.turnos = 0; g.log = []; g.buf = ''; g.codigo = g.ri(1000, 9999); g.abierta = g.estudioAbierto = g.cajaAbierta = false;
     decir(g, 'Te despertás en una mansión desconocida. Tenés que encontrar la forma de salir. (Escribí "ayuda" si te trabás.)');
-    describir(g); render(g); setTimeout(() => inp.focus(), 50);
+    describir(g);
   },
-  update(g) { g.hud(`Turnos ${g.turnos}`); },
+  update(g) {
+    for (const k of g.pressed) {
+      if (k === 'Enter') { const t = g.buf.trim(); g.buf = ''; if (t) comando(g, t); }
+      else if (k === 'Backspace') g.buf = g.buf.slice(0, -1);
+      else if (k.length === 1 && g.buf.length < 40) g.buf += k;
+    }
+    if (g.pide) { comando(g, g.pide); g.pide = null; }
+    g.hud(`Turnos ${g.turnos}`);
+  },
+  draw(g) {
+    const oscuro = SALAS[g.sala].oscuro && !g.inv.includes('linterna');
+    g.spr(g.sala, 0, 0, { ox: 0, oy: 0, s: W / 32 * 0.5, t: oscuro ? '0' : null });
+    g.rect(W / 2, 0, W / 2, 18 * W / 64, '1');
+    g.txt(SALAS[g.sala].n, W * 0.75, 20, { s: 3, c: 'Y' });
+    g.txt(`Llevás: ${g.inv.join(', ') || 'nada'}`, W / 2 + 10, 60, { al: 'l', s: 1, c: '4' });
+    g.txt(`Salidas: ${Object.keys(SALAS[g.sala].s).join(', ')}`, W / 2 + 10, 80, { al: 'l', s: 1, c: '4' });
+    BOT.forEach((b, i) => { if (g.boton(b, W / 2 + 10 + (i % 3) * 118, 100 + Math.floor(i / 3) * 22, 112, 20, { s: 1, desactivado: !g.playing })) g.pide = b; });
+    const top = 18 * W / 64 + 8, lineas = renglonesLog(g.log.slice(-12), 70), max = Math.floor((H - top - 44) / 14);
+    lineas.slice(-max).forEach(([l, orden], i) => g.txt(l, 12, top + 8 + i * 14, { al: 'l', s: 1.6, c: orden ? 'C' : '5', sombra: false }));
+    g.rect(0, H - 34, W, 34, '2');
+    g.txt('> ' + g.buf + (Math.floor(g.t * 2) % 2 ? '_' : ''), 12, H - 17, { al: 'l', s: 2, c: 'Y' });
+  },
 });

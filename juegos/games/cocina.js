@@ -1,72 +1,84 @@
-// Cocina Rápida (DOM): clientes con paciencia; armás el plato apilando ingredientes en orden y lo entregás.
+// Cocina Rápida (Phaser, pixel art): clientes con paciencia; armás la hamburguesa apilando ingredientes en orden y la entregás.
 // 3 turnos con meta de plata; la complejidad de los pedidos sube.
+// Rejugable: pedidos al azar, clientes VIP (gorro dorado: pagan el doble pero esperan menos) y propina
+// según lo rápido que los atendiste.
+const W = 760, H = 540;
 const ING = [
-  { id: 'pan', n: 'Pan', c: '#d9a05b' }, { id: 'carne', n: 'Carne', c: '#7a3b1e' }, { id: 'queso', n: 'Queso', c: '#ffd23d' },
-  { id: 'lechuga', n: 'Lechuga', c: '#5ec269' }, { id: 'tomate', n: 'Tomate', c: '#e8433a' }, { id: 'huevo', n: 'Huevo', c: '#fff6d6' },
-  { id: 'panceta', n: 'Panceta', c: '#c46a5a' }, { id: 'cebolla', n: 'Cebolla', c: '#d9a8e8' },
+  { id: 'pan', n: 'Pan' }, { id: 'carne', n: 'Carne' }, { id: 'queso', n: 'Queso' }, { id: 'lechuga', n: 'Lechuga' },
+  { id: 'tomate', n: 'Tomate' }, { id: 'huevo', n: 'Huevo' }, { id: 'panceta', n: 'Panceta' }, { id: 'cebolla', n: 'Cebolla' },
 ];
+const IDX = Object.fromEntries(ING.map((i, k) => [i.id, k]));
 const META = [60, 110, 170];
-const css = document.createElement('style');
-css.textContent = `.co-cl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.co-c{background:#0d1224;border:1px solid #26304d;border-radius:10px;padding:8px;min-height:150px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
-.co-c:hover{border-color:#5b8cff}.co-c.vacio{opacity:.35;cursor:default}
-.co-st{display:flex;flex-direction:column-reverse;align-items:center;gap:2px;min-height:90px;justify-content:flex-start}
-.co-st i{display:block;height:9px;border-radius:5px}
-.co-plato{background:#1a2140;border-radius:12px;padding:10px;min-height:120px}
-.co-ing{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}`;
-document.head.appendChild(css);
 
-const capa = (id, w = 70) => { const i = ING.find(x => x.id === id); return `<i style="background:${i.c};width:${id === 'pan' ? w : w - 10}px;${id === 'carne' ? 'height:13px' : ''}"></i>`; };
 function pedido(g) {
-  const extra = Math.min(1 + g.turno + Math.floor(g.t / 40), 4);
+  const extra = Math.min(1 + g.turno + Math.floor((90 - g.tiempo) / 40), 4);
   const medio = ['carne', ...[...Array(g.ri(1, extra))].map(() => g.pick(ING.slice(2).map(i => i.id)))];
   return ['pan', ...g.shuffle(medio), 'pan'];
 }
-function render(g) {
-  g.el.innerHTML = `<div class="ui-row" style="justify-content:space-between"><b>Turno ${g.turno + 1}/3</b><b>Plata $${g.plata} / meta $${META[g.turno]}</b><b id="co-t">Tiempo ${Math.ceil(g.tiempo)} s</b></div>
-    <div class="co-cl">${g.clientes.map((c, i) => c ? `<div class="co-c" data-c="${i}"><b>Cliente ${i + 1}</b><div style="height:6px;background:#26304d;border-radius:3px"><div id="co-p${i}" style="height:100%;width:${c.pac / c.max * 100}%;background:${c.pac / c.max < 0.3 ? '#ff5d5d' : '#4ad991'};border-radius:3px"></div></div><div class="co-st">${c.p.map(x => capa(x)).join('')}</div><small>$${c.p.length * 3}</small></div>` : '<div class="co-c vacio">Esperando cliente...</div>').join('')}</div>
-    <div style="display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-top:12px"><div class="co-plato"><b>Tu plato</b><div class="co-st">${g.plato.map(x => capa(x, 90)).join('')}</div></div>
-    <div><div class="co-ing">${ING.map((i, k) => `<button class="ui-btn" data-i="${i.id}" style="border-left:6px solid ${i.c}">${i.n} <small>(${k + 1})</small></button>`).join('')}</div>
-    <div class="ui-row"><button class="ui-btn" data-a="tirar">Tirar plato (Retroceso)</button></div><p class="ui-msg">${g.msg}</p></div></div>`;
-  g.el.querySelectorAll('[data-i]').forEach(b => (b.onclick = () => agregar(g, b.dataset.i)));
-  g.el.querySelectorAll('[data-c]').forEach(b => (b.onclick = () => entregar(g, +b.dataset.c)));
-  g.el.querySelector('[data-a=tirar]').onclick = () => { g.plato = []; g.sfx('bad'); render(g); };
-}
-function agregar(g, id) { if (!g.playing || g.plato.length >= 8) return; g.plato.push(id); g.tone(400 + g.plato.length * 50, 0.05, 'triangle', 0.04); render(g); }
+function agregar(g, id) { if (g.plato.length >= 8) return; g.plato.push(id); g.tone(400 + g.plato.length * 50, 0.05, 'triangle', 0.04); }
 function entregar(g, i) {
-  const c = g.clientes[i]; if (!c || !g.playing || !g.plato.length) return;
+  const c = g.clientes[i]; if (!c || !g.plato.length) return;
   if (c.p.join() === g.plato.join()) {
-    const propina = Math.round(c.pac / c.max * 4), pago = c.p.length * 3 + propina;
+    const propina = Math.round(c.pac / c.max * 4), pago = (c.p.length * 3 + propina) * (c.vip ? 2 : 1);
     g.plata += pago; g.add(pago); g.msg = `¡Perfecto! +$${pago}${propina ? ` (propina $${propina})` : ''}`; g.sfx('coin'); g.clientes[i] = null;
-  } else { g.msg = 'Ese no es su pedido. ¡Mirá el orden de las capas!'; g.sfx('bad'); c.pac -= 3; }
-  g.plato = []; render(g);
+    g.burst(130 + i * 170, 150, 'Y', 14);
+  } else { g.msg = 'Ese no es su pedido. ¡Mirá el orden de las capas!'; g.sfx('bad'); c.pac -= 3; g.shake(4); }
+  g.plato = [];
 }
+// dibuja una pila de capas (de abajo hacia arriba) con la base en (x, y)
+function pila(g, capas, x, y, s) { capas.forEach((id, k) => g.spr('capas', x, y - k * 4 * s, { s, f: IDX[id], fy: id === 'pan' && k === 0, oy: 1 })); }
 
 Kit.game({
-  dom: true, w: 760, scoreLabel: 'Plata',
-  controls: 'Apilá los ingredientes en el mismo orden que el pedido (de abajo hacia arriba) y hacé clic en el cliente. Teclas 1-8.',
-  init(g) { g.turno = 0; g.plata = 0; g.tiempo = 90; g.plato = []; g.clientes = [null, null, null, null]; g.llega = 1; g.msg = '¡Abrimos!'; g.dirty = false; render(g); },
+  w: W, h: H, px: 3, bg: 'n', scoreLabel: 'Plata', medallas: [170, 260, 360],
+  controls: 'Apilá los ingredientes en el mismo orden que el pedido (de abajo hacia arriba) y hacé clic en el cliente · teclas 1-8 · Retroceso tira el plato',
+  init(g) { g.turno = 0; g.plata = 0; g.tiempo = 90; g.plato = []; g.clientes = [null, null, null, null]; g.llega = 1; g.msg = '¡Abrimos!'; },
   update(g, dt) {
     ING.forEach((i, k) => { if (g.hit(String(k + 1))) agregar(g, i.id); });
-    if (g.hit('Backspace')) { g.plato = []; render(g); }
+    if (g.hit('Backspace')) { g.plato = []; g.sfx('bad'); }
+    if (g.pide) { const p = g.pide; g.pide = null; if (p.i) agregar(g, p.i); if (p.c != null) entregar(g, p.c); if (p.tirar) { g.plato = []; g.sfx('bad'); } }
     g.tiempo -= dt;
     if ((g.llega -= dt) <= 0) {
       const libre = g.clientes.findIndex(c => !c);
-      if (libre >= 0) { const p = pedido(g), max = 18 + p.length * 3 - g.turno * 3; g.clientes[libre] = { p, pac: max, max }; g.sfx('click'); g.dirty = true; }
+      if (libre >= 0) { const p = pedido(g), vip = Math.random() < 0.15, max = (18 + p.length * 3 - g.turno * 3) * (vip ? 0.7 : 1); g.clientes[libre] = { p, pac: max, max, vip }; g.sfx('click'); }
       g.llega = g.rnd(4, 8) - g.turno;
     }
-    g.clientes.forEach((c, i) => { if (c && (c.pac -= dt) <= 0) { g.clientes[i] = null; g.msg = 'Un cliente se fue enojado.'; g.sfx('bad'); g.plata = Math.max(0, g.plata - 3); g.dirty = true; } });
+    g.clientes.forEach((c, i) => { if (c && (c.pac -= dt) <= 0) { g.clientes[i] = null; g.msg = 'Un cliente se fue enojado.'; g.sfx('bad'); g.plata = Math.max(0, g.plata - 3); } });
     if (g.tiempo <= 0) {
       if (g.plata < META[g.turno]) return g.over(`No llegaste a la meta del turno ${g.turno + 1} ($${g.plata} de $${META[g.turno]})`);
       g.turno++; g.sfx('win');
       if (g.turno >= 3) return g.win(`Terminaste los 3 turnos con $${g.plata}`);
-      g.tiempo = 90; g.clientes = [null, null, null, null]; g.plato = []; g.msg = `¡Turno ${g.turno + 1}! Meta: $${META[g.turno]}`; g.dirty = true;
+      g.tiempo = 90; g.clientes = [null, null, null, null]; g.plato = []; g.msg = `¡Turno ${g.turno + 1}! Meta: $${META[g.turno]}`;
     }
-    // redibujo completo solo si cambió algo; si no, se actualizan barras y reloj en el lugar (no se pierden clics)
-    if (g.dirty) { g.dirty = false; render(g); }
-    else {
-      const t = document.getElementById('co-t'); if (t) t.textContent = `Tiempo ${Math.ceil(Math.max(0, g.tiempo))} s`;
-      g.clientes.forEach((c, i) => { const b = document.getElementById('co-p' + i); if (c && b) { const f = c.pac / c.max; b.style.width = f * 100 + '%'; b.style.background = f < 0.3 ? '#ff5d5d' : '#4ad991'; } });
-    }
+    g.hud(`Turno ${g.turno + 1}/3 · $${g.plata} / meta $${META[g.turno]}`);
+  },
+  draw(g) {
+    g.rect(0, 0, W, 250, 'C', 0.3);
+    g.txt(`Turno ${g.turno + 1}/3 · $${g.plata} / meta $${META[g.turno]} · ${Math.ceil(Math.max(0, g.tiempo))} s`, W / 2, 16, { s: 2, c: 'Y' });
+    g.clientes.forEach((c, i) => {
+      const x = 130 + i * 170;
+      if (!c) { g.txt('...', x, 150, { s: 2, c: '3' }); return; }
+      const f = c.pac / c.max;
+      g.spr('cliente', x, 236, { s: 5, oy: 1, f: f > 0.6 ? 0 : f > 0.3 ? 1 : 2 });
+      if (c.vip) g.spr('gorro', x, 236 - 12 * 5, { s: 5, oy: 1 });
+      // globo con el pedido
+      g.panel(x - 70, 34, 140, 104, '5', '0');
+      pila(g, c.p, x, 124, 2);
+      g.rect(x - 62, 40, 124 * f, 6, f < 0.3 ? 'R' : 'G');
+      g.txt(`$${c.p.length * 3 * (c.vip ? 2 : 1)}${c.vip ? ' VIP' : ''}`, x, 236 + 12, { s: 1, c: c.vip ? 'Y' : '5' });
+      if (g.mouse.click && Math.abs(g.mouse.x - x) < 75 && g.mouse.y > 30 && g.mouse.y < 250) g.pide = { c: i };
+    });
+    g.mosaico('mostrador', 0, 250, W, 30, { s: 5 });
+    // plato y botonera
+    g.spr('plato', 160, 470, { s: 3 });
+    pila(g, g.plato, 160, 466, 3);
+    g.txt('Tu plato (clic en el cliente para entregar)', 160, 500, { s: 1, c: 'k' });
+    ING.forEach((ing, k) => {
+      const x = 330 + (k % 4) * 106, y = 300 + Math.floor(k / 4) * 86;
+      if (g.boton('', x, y, 98, 78, { desactivado: !g.playing })) g.pide = { i: ing.id };
+      g.spr('capas', x + 49, y + 34, { s: 3, f: k, fy: k === 0 });
+      g.txt(`${ing.n} (${k + 1})`, x + 49, y + 64, { s: 1 });
+    });
+    if (g.boton('Tirar plato', 330, 478, 200, 34, { s: 2, c: 'r', desactivado: !g.plato.length || !g.playing })) g.pide = { tirar: true };
+    g.txt(g.msg, 650, 495, { s: 1, c: 'k' });
   },
 });
