@@ -53,3 +53,17 @@ a { color: inherit; }
 .ui-card { background: #0d1224; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
 .ui-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .ui-table td, .ui-table th { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; }
+
+/* ---------- estilo pixel: esquinas rectas y sombras duras ---------- */
+.kit-btn, .kit-card, .kit-play, .kit-stage, .ui-btn, .card { border-radius: 0 !important; }
+.kit-card { box-shadow: 6px 6px 0 #000; border: 2px solid #3e3a5e; }
+.kit-play { box-shadow: 3px 3px 0 #000; }
+.kit-play:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+.kit-botones { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+.kit-sec { background: #3e3a5e; }
+.kit-med { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; font-size: 13px; }
+.kit-med span { padding: 3px 7px; background: #1d1830; color: #6b6890; border: 2px solid #26203f; }
+.kit-med span.on.m1 { color: #1a0f05; background: #c8763a; border-color: #8a4d1f; }
+.kit-med span.on.m2 { color: #1a1a24; background: #c9cbd8; border-color: #8f91a4; }
+.kit-med span.on.m3 { color: #2a1f00; background: #ffd23d; border-color: #c79416; }
+.kit-stage canvas { image-rendering: pixelated; }

@@ -9,16 +9,19 @@
 <body>
   <div id="kit"></div>
   <script src="lista.js"></script>
-  <script src="lib/kit.js"></script>
   <script>
-    // Carga el juego pedido en ?j=<id>; Phaser solo si el juego lo usa.
+    // Carga el juego pedido en ?j=<id>: Phaser, kit pixel, paleta, fuente y arte (PNG embebidos), y el juego.
     (function () {
       const id = new URLSearchParams(location.search).get('j');
       const meta = LISTA.find(x => x.id === id);
       if (!meta) { location.href = 'index.html'; return; }
-      const load = src => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(src); document.body.appendChild(s); });
-      const libs = (meta.engine === 'Phaser' ? ['lib/phaser.min.js'] : []).concat(meta.libs || [], 'games/' + id + '.js');
-      libs.reduce((p, src) => p.then(() => load(src)), Promise.resolve())
+      const load = (src, opcional) => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => (opcional ? ok() : fail(src)); document.body.appendChild(s); });
+      const pixel = meta.engine === 'Phaser';
+      const libs = pixel
+        ? [['lib/phaser.min.js'], ['lib/pixel.js'], ['assets/_paleta.js'], ['assets/fuente.js'], ['assets/comun.js', true], ['assets/' + id + '.js', true]]
+        : [['lib/kit.js']];
+      libs.concat((meta.libs || []).map(l => [l]), [['games/' + id + '.js']])
+        .reduce((p, [src, opc]) => p.then(() => load(src, opc)), Promise.resolve())
         .catch(src => { document.getElementById('kit').innerHTML = '<p style="padding:20px">No se pudo cargar ' + src + '</p>'; });
     })();
   </script>

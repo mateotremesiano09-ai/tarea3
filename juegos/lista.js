@@ -2,7 +2,7 @@
 // engine: 'Canvas', 'DOM' o 'Phaser' (Phaser se carga solo cuando hace falta).
 window.LISTA = [
   // ---------- Arcade / Acción / Habilidad ----------
-  ['serpiente', 'Serpiente', 'Arcade', 'Canvas', 'Comé manzanas y crecé sin chocarte. La velocidad sube con cada bocado.'],
+  ['serpiente', 'Serpiente', 'Arcade', 'Phaser', 'Comé manzanas y crecé sin chocarte. La velocidad sube con cada bocado.'],
   ['rompeladrillos', 'Rompeladrillos', 'Arcade', 'Canvas', 'Rebotá la pelota y rompé todos los ladrillos. Hay bonus de paleta ancha y multibola.'],
   ['pong', 'Pong', 'Arcade', 'Canvas', 'El clásico de paletas contra la CPU. Gana el primero en llegar a 7.'],
   ['roca-espacial', 'Roca Espacial', 'Arcade', 'Canvas', 'Nave con inercia en un campo de rocas que se parten al dispararles.'],
