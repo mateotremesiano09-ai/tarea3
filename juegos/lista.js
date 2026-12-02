@@ -1,5 +1,5 @@
 // Catálogo del pack. id = nombre del archivo en games/<id>.js
-// engine: 'Canvas', 'DOM' o 'Phaser' (Phaser se carga solo cuando hace falta).
+// engine: todos son 'Phaser' (pixel art con lib/pixel.js); se deja el campo por compatibilidad del catálogo.
 window.LISTA = [
   // ---------- Arcade / Acción / Habilidad ----------
   ['serpiente', 'Serpiente', 'Arcade', 'Phaser', 'Comé manzanas y crecé sin chocarte. La velocidad sube con cada bocado.'],
@@ -28,7 +28,7 @@ window.LISTA = [
   ['tanques', 'Tanques', 'Física', 'Phaser', 'Artillería por turnos contra la CPU con terreno destructible y viento.'],
   ['minigolf', 'Minigolf', 'Física', 'Phaser', '9 hoyos con paredes y obstáculos. Arrastrá para elegir dirección y fuerza.'],
   ['burbujas', 'Burbujas', 'Puzzle', 'Phaser', 'Disparás burbujas: juntá 3 o más del mismo color para reventarlas.'],
-  ['roguelike', 'Mazmorra ASCII', 'RPG', 'Phaser', 'Roguelike por turnos: bajá pisos, juntá pociones y sobreviví a los monstruos.'],
+  ['roguelike', 'Cripta por Turnos', 'RPG', 'Phaser', 'Roguelike por turnos: bajá pisos con condiciones al azar, juntá pociones y armaduras y sobreviví.'],
   // ---------- Puzzle ----------
   ['caida-bloques', 'Caída de Bloques', 'Puzzle', 'Phaser', 'Encajá las piezas y completá líneas. Con pieza siguiente, reserva y niveles.'],
   ['fusion-2048', 'Fusión 2048', 'Puzzle', 'Phaser', 'Deslizá las fichas y combiná números iguales hasta llegar a 2048.'],
@@ -36,7 +36,7 @@ window.LISTA = [
   ['memoria', 'Memoria', 'Puzzle', 'Phaser', 'Encontrá todos los pares en la menor cantidad de intentos.'],
   ['simon', 'Simón', 'Puzzle', 'Phaser', 'Repetí la secuencia de colores y sonidos, cada vez más larga.'],
   ['sudoku', 'Sudoku', 'Puzzle', 'Phaser', 'Sudoku generado al azar con tres dificultades y marcado de errores.'],
-  ['deslizante', 'Deslizante 15', 'Puzzle', 'Phaser', 'Ordená los números del 1 al 15 deslizando las fichas.'],
+  ['deslizante', 'Deslizante', 'Puzzle', 'Phaser', 'Armá la imagen pixel deslizando las fichas, en 3x3 y en 4x4.'],
   ['apagar-luces', 'Apagá las Luces', 'Puzzle', 'Phaser', 'Cada clic invierte una luz y sus vecinas. Dejalas todas apagadas.'],
   ['gemas', 'Gemas', 'Puzzle', 'Phaser', 'Intercambiá gemas vecinas para formar líneas de 3 o más. Contrarreloj.'],
   ['colapso', 'Colapso', 'Puzzle', 'Phaser', 'Hacé clic en grupos del mismo color. Cuanto más grande el grupo, más puntos.'],
@@ -47,7 +47,7 @@ window.LISTA = [
   ['hanoi', 'Torre de Hanoi', 'Puzzle', 'Phaser', 'Mové la torre a la última varilla sin poner un disco grande sobre uno chico.'],
   ['nonograma', 'Nonograma', 'Puzzle', 'Phaser', 'Pintá las casillas siguiendo las pistas numéricas de filas y columnas.'],
   ['codigo-secreto', 'Código Secreto', 'Puzzle', 'Phaser', 'Adiviná la combinación de 4 colores con pistas de aciertos.'],
-  ['sokoban', 'Empujacajas', 'Puzzle', 'Phaser', 'Empujá las cajas a los objetivos. 6 niveles, con deshacer.'],
+  ['sokoban', 'Empujacajas', 'Puzzle', 'Phaser', 'Empujá las cajas a los objetivos. 10 niveles con estrellas según el mínimo de movimientos.'],
   // ---------- Mesa ----------
   ['ta-te-ti', 'Ta-Te-Ti', 'Mesa', 'Phaser', 'Contra una IA minimax que en modo Imposible no pierde nunca.'],
   ['cuatro-en-linea', 'Cuatro en Línea', 'Mesa', 'Phaser', 'Soltá fichas y alineá 4 antes que la CPU (búsqueda alfa-beta).'],
@@ -66,14 +66,14 @@ window.LISTA = [
   ['tragamonedas', 'Tragamonedas', 'Azar', 'Phaser', 'Tres rodillos animados, tabla de premios y saldo que se guarda.'],
   ['caracoles', 'Carrera de Caracoles', 'Azar', 'Phaser', 'Apostá por un caracol con cuotas distintas y mirá la carrera.'],
   // ---------- Palabras y mente ----------
-  ['ahorcado', 'Ahorcado', 'Palabras', 'Phaser', 'Adiviná la palabra letra por letra antes de completar el dibujo.'],
+  ['ahorcado', 'Ahorcado', 'Palabras', 'Phaser', 'Adiviná la palabra letra por letra antes de que se revienten los seis globos.'],
   ['palabra-oculta', 'Palabra Oculta', 'Palabras', 'Phaser', 'Adiviná la palabra de 5 letras en 6 intentos con pistas de colores.'],
   ['sopa-letras', 'Sopa de Letras', 'Palabras', 'Phaser', 'Encontrá las palabras escondidas arrastrando sobre la grilla.'],
   ['mecanografia', 'Mecanografía', 'Palabras', 'Phaser', 'Escribí las palabras que caen antes de que toquen el piso.'],
   ['quiz-mate', 'Cálculo Rápido', 'Mente', 'Phaser', 'Respondé cuentas contrarreloj. Cada acierto suma tiempo.'],
   ['trivia', 'Trivia', 'Mente', 'Phaser', 'Preguntas de cultura general, ciencia e informática con 3 vidas.'],
   ['stroop', 'Colores Stroop', 'Mente', 'Phaser', 'Elegí el color de la tinta, no lo que dice la palabra.'],
-  ['reaccion', 'Reacción', 'Mente', 'Phaser', 'Hacé clic apenas la pantalla se ponga verde. Promedio de 5 intentos.'],
+  ['reaccion', 'Reacción', 'Mente', 'Phaser', 'Hacé clic apenas el semáforo se ponga verde (ojo con la luz amarilla). Promedio de 5 intentos.'],
   ['memoria-numeros', 'Memoria de Números', 'Mente', 'Phaser', 'Memorizá dónde están los números y tocalos en orden.'],
   ['golpea-topo', 'Golpea al Topo', 'Habilidad', 'Phaser', 'Golpeá a los topos que asoman, pero no a los que tienen casco.'],
   ['punteria', 'Puntería', 'Habilidad', 'Phaser', 'Blancos que se achican: hacé clic rápido y preciso.'],
@@ -88,7 +88,7 @@ window.LISTA = [
   ['cocina', 'Cocina Rápida', 'Simulación', 'Phaser', 'Armá los pedidos de los clientes con los ingredientes correctos antes de que se vayan.'],
   ['arena', 'Arena Mágica', 'Sandbox', 'Phaser', 'Simulación de partículas: arena, agua, piedra y fuego que interactúan.'],
   // ---------- Phaser ----------
-  ['plataformas', 'Plataformas', 'Plataformas', 'Phaser', 'Saltá entre plataformas, juntá monedas, pisá enemigos y llegá a la bandera. 3 niveles.'],
+  ['plataformas', 'Plataformas', 'Plataformas', 'Phaser', 'Saltá entre plataformas, juntá monedas, pisá enemigos y llegá a la bandera. Niveles nuevos cada partida.'],
   ['nave-vertical', 'Nave Vertical', 'Acción', 'Phaser', 'Shooter vertical con oleadas, mejoras de disparo y jefe.'],
   ['salto-cielo', 'Salto al Cielo', 'Plataformas', 'Phaser', 'Rebotá de plataforma en plataforma hacia arriba sin caerte.'],
   ['zombis', 'Zombis', 'Acción', 'Phaser', 'Vista cenital: apuntá con el mouse y sobreviví a las hordas.'],

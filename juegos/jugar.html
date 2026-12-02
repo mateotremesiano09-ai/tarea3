@@ -16,10 +16,7 @@
       const meta = LISTA.find(x => x.id === id);
       if (!meta) { location.href = 'index.html'; return; }
       const load = (src, opcional) => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => (opcional ? ok() : fail(src)); document.body.appendChild(s); });
-      const pixel = meta.engine === 'Phaser';
-      const libs = pixel
-        ? [['lib/phaser.min.js'], ['lib/pixel.js'], ['assets/_paleta.js'], ['assets/fuente.js'], ['assets/comun.js', true], ['assets/' + id + '.js', true]]
-        : [['lib/kit.js']];
+      const libs = [['lib/phaser.min.js'], ['lib/pixel.js'], ['assets/_paleta.js'], ['assets/fuente.js'], ['assets/comun.js', true], ['assets/' + id + '.js', true]];
       libs.concat((meta.libs || []).map(l => [l]), [['games/' + id + '.js']])
         .reduce((p, [src, opc]) => p.then(() => load(src, opc)), Promise.resolve())
         .catch(src => { document.getElementById('kit').innerHTML = '<p style="padding:20px">No se pudo cargar ' + src + '</p>'; });

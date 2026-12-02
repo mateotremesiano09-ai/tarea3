@@ -20,8 +20,6 @@
     .card p { margin: 0; color: #aab3d4; font-size: 13px; line-height: 1.35; flex: 1; }
     .tag { padding: 2px 7px; border-radius: 6px; background: #1d2540; }
     .tag.Phaser { background: #3b2a66; color: #d9c8ff; }
-    .tag.DOM { background: #1f4035; color: #bff0dc; }
-    .tag.Canvas { background: #1e3352; color: #c3dcff; }
     .best { color: var(--acc2); font-size: 12px; font-weight: 600; }
     .vacio { grid-column: 1/-1; text-align: center; color: var(--mut); }
     footer { text-align: center; color: var(--mut); font-size: 13px; padding: 20px; }
@@ -40,21 +38,21 @@
   <script src="lista.js"></script>
   <script>
     const filtros = document.getElementById('filtros'), grilla = document.getElementById('grilla'), buscar = document.getElementById('buscar');
-    const cats = ['Todos', ...new Set(LISTA.map(j => j.cat))], motores = ['Canvas', 'DOM', 'Phaser'];
-    let cat = 'Todos', motor = null;
+    const cats = ['Todos', ...new Set(LISTA.map(j => j.cat))];
+    let cat = 'Todos';
     const boton = (txt, fn) => { const b = document.createElement('button'); b.className = 'kit-btn'; b.textContent = txt; b.onclick = () => fn(b); filtros.appendChild(b); return b; };
     const catBtns = cats.map(c => boton(c, b => { cat = c; catBtns.forEach(x => x.classList.toggle('on', x === b)); pintar(); }));
     catBtns[0].classList.add('on');
-    const motBtns = motores.map(m => boton(m, b => { motor = motor === m ? null : m; motBtns.forEach(x => x.classList.toggle('on', x.textContent === motor)); pintar(); }));
     buscar.oninput = pintar;
     function pintar() {
       const q = buscar.value.trim().toLowerCase();
-      const vis = LISTA.filter(j => (cat === 'Todos' || j.cat === cat) && (!motor || j.engine === motor) && (!q || (j.title + ' ' + j.desc).toLowerCase().includes(q)));
+      const vis = LISTA.filter(j => (cat === 'Todos' || j.cat === cat) && (!q || (j.title + ' ' + j.desc).toLowerCase().includes(q)));
       grilla.innerHTML = vis.map(j => {
         const best = localStorage.getItem('kit-best-' + j.id);
+        const med = ['', 'Bronce', 'Plata', 'Oro'][+localStorage.getItem('kit-medalla-' + j.id) || 0];
         return `<a class="card" href="jugar.html?j=${j.id}">
-          <div class="top"><span>#${j.n} · ${j.cat}</span><span class="tag ${j.engine}">${j.engine}</span></div>
-          <h3>${j.title}</h3><p>${j.desc}</p>${best != null ? `<span class="best">Récord: ${best}</span>` : ''}</a>`;
+          <div class="top"><span>#${j.n} · ${j.cat}</span><span class="tag Phaser">pixel</span></div>
+          <h3>${j.title}</h3><p>${j.desc}</p>${best != null ? `<span class="best">Récord: ${best}${med ? ' · ' + med : ''}</span>` : ''}</a>`;
       }).join('') || '<p class="vacio">No hay juegos con ese filtro.</p>';
       document.getElementById('total').textContent = `${vis.length} de ${LISTA.length} juegos`;
     }
