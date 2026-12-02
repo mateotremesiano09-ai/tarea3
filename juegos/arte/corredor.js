@@ -1,0 +1,101 @@
+// Corredor: corredora 15x20, suelo de 32x30 (pasto sobre tierra), caja, pájaro y moneda.
+module.exports = {
+  sprites: {
+    'co-p': `
+      .....0000......
+      ....0nnnn0.....
+      ...0nnkkkk0....
+      ...0nkk0kk0....
+      ...0nkkkkk0....
+      ....0kkkk0.....
+      ...00PPPP00....
+      ..0kPPPPPPk0...
+      .0k0PPPPPP0k0..
+      ..0.PPPPPP.0...
+      ....0bbbb0.....
+      ...0bb00bb0....
+      ..0bb0..0bb0...
+      .0bb0....0bb0..
+      .0kk0....0kk0..
+      .0RR0....0RR0..
+      .0000....0000..
+      ...............
+      ...............
+      ...............`,
+    'co-piso': `
+      LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+      LGLLLGLLLLGLLLGLLLLGLLLGLLLLGLLL
+      GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+      GgGGGgGGGGgGGGGGgGGGgGGGGgGGGGgG
+      gNggNggNggggNgggNggNgggNgggNgggg
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NNnNNNNNNkNNNNNNNNnNNNNNNkNNNNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NNNNNkNNNNNNNNnNNNNNNkNNNNNNNNnN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NnNNNNNNNnNNNNNNNnNNNNNNNnNNNNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NNNkNNNNNNNNNkNNNNNkNNNNNNNNNkNN
+      NNNNNNNNNNnNNNNNNNNNNNNNNNnNNNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NnNNNNNkNNNNNNNNNnNNNNNkNNNNNNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NNNNNNNNNNNNNnNNNNNNNNNNNNNNNnNN
+      NNNkNNNNNNNNNNNNNNNkNNNNNNNNNNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NNNNNNNNnNNNNNNNNNNNNNNNnNNNNNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NNNNNkNNNNNNNNNNNNNNNkNNNNNNNNNN
+      NNNNNNNNNNNNNkNNNNNNNNNNNNNNNkNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NnNNNNNNNNNNNNNNNnNNNNNNNNNNNNNN
+      NNNNNNNNNNnNNNNNNNNNNNNNNNnNNNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NNNkNNNNNNNNNNNNNNNkNNNNNNNNNNNN
+      nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn`,
+    'co-caja': `
+      00000000000000000000
+      0kkkkkkkkkkkkkkkkkk0
+      0kNNNNNNNNNNNNNNNNk0
+      0kN0kkkkkkkkkkkk0Nk0
+      0kNk0kkkkkkkkkk0kNk0
+      0kNkk0kkkkkkkk0kkNk0
+      0kNkkk0kkkkkk0kkkNk0
+      0kNkkkk0kkkk0kkkkNk0
+      0kNkkkkk0kk0kkkkkNk0
+      0kNkkkkkk00kkkkkkNk0
+      0kNkkkkkk00kkkkkkNk0
+      0kNkkkkk0kk0kkkkkNk0
+      0kNkkkk0kkkk0kkkkNk0
+      0kNkkk0kkkkkk0kkkNk0
+      0kNkk0kkkkkkkk0kkNk0
+      0kNk0kkkkkkkkkk0kNk0
+      0kN0kkkkkkkkkkkk0Nk0
+      0kNNNNNNNNNNNNNNNNk0
+      0kkkkkkkkkkkkkkkkkk0
+      00000000000000000000`,
+    'co-pajaro': `
+      .......00.........
+      ......0220........
+      .....02220........
+      ..0000222000......
+      .0222222222220....
+      0OO05022222222000.
+      .0OO022222222222O0
+      ..00022222222220O.
+      ....0022222220000.
+      ......000000000...
+      ..................
+      ..................`,
+    'co-moneda': `
+      ..00000..
+      .0YYYYO0.
+      0YY5YYYO0
+      0Y5YYYYO0
+      0YYYYYYO0
+      0YYYYYOO0
+      0YYYYOOO0
+      .0OOOOO0.
+      ..00000..`,
+  },
+};

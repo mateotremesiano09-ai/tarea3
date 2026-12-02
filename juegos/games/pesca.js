@@ -19,7 +19,7 @@ Kit.game({
       const gr = sc.add.graphics();
       gr.fillGradientStyle(0x4dabf7, 0x4dabf7, 0x0b3d6b, 0x0b3d6b).fillRect(0, AGUA, W, H - AGUA);
       gr.fillStyle(0x6b8e23).fillRect(0, AGUA - 20, 150, 30); gr.fillStyle(0x8b5a2b).fillRect(60, AGUA - 70, 90, 50);
-      g.persona = sc.add.graphics(); g.sedal = sc.add.graphics(); g.ui = sc.add.graphics();
+      sc.add.image(113, AGUA - 70, 'pe-pescador').setOrigin(0.5, 1).setScale(3); g.persona = sc.add.graphics(); g.sedal = sc.add.graphics(); g.ui = sc.add.graphics();
       g.peces = [];
       for (let i = 0; i < 9; i++) nuevoPez(g);
       g.fase = 'listo'; g.carga = 0; g.anz = null; g.tiempo = 120; g.capturas = 0;
@@ -30,7 +30,7 @@ Kit.game({
       const sc = this, apretado = g.down(' ') || g.mouse.down, toque = g.hit(' ') || g.mouse.click;
       if ((g.tiempo -= dt) <= 0 && g.fase !== 'tirando') return g.win(`Sacaste ${g.capturas} peces por ${g.score} puntos`);
       const punta = { x: 175, y: AGUA - 110 };
-      g.persona.clear().fillStyle(0x1864ab).fillRoundedRect(100, AGUA - 110, 26, 40, 6).fillStyle(0xffd8a8).fillCircle(113, AGUA - 122, 11).lineStyle(3, 0x6b4420).lineBetween(120, AGUA - 95, punta.x, punta.y);
+      g.persona.clear().lineStyle(3, 0x6b4420).lineBetween(120, AGUA - 95, punta.x, punta.y);
       for (const f of g.peces) {
         if (f.enganchado) continue;
         if (g.anz && g.fase === 'esperando' && !g.anz.pez && Phaser.Math.Distance.Between(f.img.x, f.img.y, g.anz.x, g.anz.y) < 140 && Math.random() < dt * 0.8) f.interes = true;

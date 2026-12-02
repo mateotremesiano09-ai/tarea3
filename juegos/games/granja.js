@@ -1,4 +1,4 @@
-// Granja (Phaser): parcelas con estados (vacía → sembrada → creciendo → lista), riego necesario para crecer,
+// Granja (Phaser, pixel art): parcelas con estados (vacía → sembrada → creciendo → lista), riego necesario para crecer,
 // plantas que se secan si no las regás, pedidos con recompensa y 3 días con meta de plata.
 const W = 760, H = 520, COLS = 6, FILAS = 4, PS = 72, OX = 30, OY = 110;
 const CULT = {
@@ -25,13 +25,12 @@ Kit.game({
       const sc = this;
       if (!g.siguiente) { g.dia = 1; g.plata = 40; g.inv = { zanahoria: 0, tomate: 0, zapallo: 0 }; } g.siguiente = false;
       g.parcelas = []; g.herr = 'zanahoria'; g.tiempo = 120; g.pedidos = [pedido(g), pedido(g)];
-      const gr = sc.add.graphics();
-      gr.fillStyle(0x5aa83a).fillRect(0, 0, W, H);
-      gr.fillStyle(0x8b5a2b, 0.25).fillRoundedRect(OX - 10, OY - 10, COLS * PS + 20, FILAS * PS + 20, 12);
+      sc.add.tileSprite(0, 0, W, H, 'gr-pasto').setOrigin(0).setTileScale(4);
+      sc.add.rectangle(OX - 10, OY - 10, COLS * PS + 20, FILAS * PS + 20, 0x5a3510, 0.5).setOrigin(0).setStrokeStyle(4, 0x3a2a12);
       for (let f = 0; f < FILAS; f++) for (let c = 0; c < COLS; c++) {
         const x = OX + c * PS, y = OY + f * PS;
-        const base = sc.add.rectangle(x + PS / 2, y + PS / 2, PS - 6, PS - 6, 0x7a4f22).setInteractive({ useHandCursor: true });
-        const p = { x, y, base, estado: 'vacia', cult: null, prog: 0, agua: 0, seca: 0, g: sc.add.graphics() };
+        const base = sc.add.image(x + PS / 2, y + PS / 2, 'gr-tierra').setScale((PS - 6) / 16).setInteractive({ useHandCursor: true });
+        const p = { x, y, base, estado: 'vacia', cult: null, prog: 0, agua: 0, seca: 0, g: sc.add.graphics(), planta: sc.add.image(x + PS / 2, y + PS / 2, 'gr-planta').setScale(4).setVisible(false), gota: sc.add.image(x + PS - 16, y + 16, 'gr-gota').setScale(3).setVisible(false) };
         base.on('pointerdown', () => usar(g, p)); g.parcelas.push(p);
       }
       // herramientas
@@ -104,15 +103,15 @@ function entregar(g, i) {
   for (const [t, q] of Object.entries(o.items)) g.inv[t] -= q;
   g.plata += o.pago; g.pedidos[i] = null; g.sfx('win');
 }
+const FRUTO = { zanahoria: 2, tomate: 3, zapallo: 4 };
 function dibujar(p, g) {
-  const gr = p.g.clear(), cx = p.x + PS / 2, cy = p.y + PS / 2;
-  p.base.setFillStyle(p.estado === 'creciendo' && p.agua > 0 ? 0x5a3510 : 0x7a4f22);
-  if (p.estado === 'creciendo' || p.estado === 'lista') {
-    const c = CULT[p.cult], t = p.estado === 'lista' ? 1 : p.prog;
-    gr.fillStyle(0x2b8a3e).fillRect(cx - 2, cy + 18 - 26 * t, 4, 26 * t);
-    gr.fillStyle(0x40c057).fillEllipse(cx - 8 * t, cy + 6 - 16 * t, 14 * t + 2, 7 * t + 2).fillEllipse(cx + 8 * t, cy + 6 - 16 * t, 14 * t + 2, 7 * t + 2);
-    if (p.estado === 'lista') gr.fillStyle(c.color).fillCircle(cx, cy - 16, 10).lineStyle(2, 0xffffff).strokeCircle(cx, cy - 16, 13);
-    if (p.estado === 'creciendo') { gr.fillStyle(0x000000, 0.3).fillRect(p.x + 8, p.y + PS - 14, PS - 16, 5).fillStyle(0xffd43b).fillRect(p.x + 8, p.y + PS - 14, (PS - 16) * p.prog, 5); if (p.agua <= 0) gr.fillStyle(0x4dabf7).fillTriangle(p.x + PS - 18, p.y + 8, p.x + PS - 24, p.y + 20, p.x + PS - 12, p.y + 20).fillCircle(p.x + PS - 18, p.y + 20, 6); }
-  }
-  if (p.estado === 'muerta') gr.fillStyle(0x6b4420).fillRect(cx - 2, cy - 4, 4, 18).fillStyle(0x8d6e63).fillEllipse(cx - 6, cy, 10, 4);
+  const gr = p.g.clear();
+  if (p.estado === 'creciendo' && p.agua > 0) p.base.setTint(0x8a6a50); else p.base.clearTint();
+  const vis = p.estado === 'creciendo' || p.estado === 'lista' || p.estado === 'muerta';
+  p.planta.setVisible(vis);
+  if (p.estado === 'creciendo') p.planta.setFrame(p.prog < 0.5 ? 0 : 1).setScale(3 + p.prog);
+  if (p.estado === 'lista') p.planta.setFrame(FRUTO[p.cult]).setScale(4 + Math.sin(g.scene.time.now / 200) * 0.15);
+  if (p.estado === 'muerta') p.planta.setFrame(5).setScale(4);
+  p.gota.setVisible(p.estado === 'creciendo' && p.agua <= 0);
+  if (p.estado === 'creciendo') gr.fillStyle(0x000000, 0.4).fillRect(p.x + 8, p.y + PS - 14, PS - 16, 5).fillStyle(0xffd43b).fillRect(p.x + 8, p.y + PS - 14, (PS - 16) * p.prog, 5);
 }

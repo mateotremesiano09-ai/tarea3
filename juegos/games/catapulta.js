@@ -5,7 +5,14 @@ const W = 900, H = 500, ORIGEN = { x: 140, y: 340 }, SUELO = H - 30;
 function nivel(g) {
   const sc = g.scene, n = g.nivel;
   g.enemigos = []; g.piezas = [];
-  const madera = (x, y, w, h) => { const k = `ct-m${w}x${h}`; g.tex(k, w, h, gr => { gr.fillStyle(0xb07a3c); gr.fillRect(0, 0, w, h); gr.lineStyle(2, 0x7a4f22); gr.strokeRect(1, 1, w - 2, h - 2); }); const p = sc.matter.add.image(x, y, k, null, { density: 0.0015, friction: 0.8 }); g.piezas.push(p); return p; };
+  const madera = (x, y, w, h) => { const k = `ct-m${w}x${h}`;
+    if (sc.textures.exists('ct-madera') && !sc.textures.exists(k)) { // tabla pixel: veta dibujada repetida a 2x
+      const src = sc.textures.get('ct-madera').getSourceImage(), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false;
+      for (let yy = 0; yy < h; yy += 16) for (let xx = 0; xx < w; xx += 16) cx.drawImage(src, xx, yy, 16, 16);
+      cx.strokeStyle = '#0e0b1a'; cx.lineWidth = 2; cx.strokeRect(1, 1, w - 2, h - 2); sc.textures.addCanvas(k, cv);
+    }
+    g.tex(k, w, h, gr => { gr.fillStyle(0xb07a3c); gr.fillRect(0, 0, w, h); gr.lineStyle(2, 0x7a4f22); gr.strokeRect(1, 1, w - 2, h - 2); }); const p = sc.matter.add.image(x, y, k, null, { density: 0.0015, friction: 0.8 }); g.piezas.push(p); return p; };
   const enemigo = (x, y) => { const e = sc.matter.add.image(x, y, 'ct-e', null, { shape: { type: 'circle', radius: 16 }, density: 0.001, friction: 0.6 }); e.esEnemigo = true; g.enemigos.push(e); };
   const torres = [[640], [580, 760], [560, 680, 800]][Math.min(n - 1, 2)];
   for (const tx of torres) {
@@ -31,6 +38,7 @@ Kit.game({
       g.tex('ct-suelo', W, 30, gr => { gr.fillStyle(0x6b8e23); gr.fillRect(0, 0, W, 30); gr.fillStyle(0x4f6b1a); gr.fillRect(0, 0, W, 6); });
       sc.matter.world.setBounds(-400, -2000, W + 800, H + 2000, 50, false, false, false, false);
       sc.matter.add.image(W / 2, SUELO + 15, 'ct-suelo', null, { isStatic: true, friction: 1 });
+      if (sc.textures.exists('ct-pasto')) sc.add.tileSprite(0, SUELO, W, 30, 'ct-pasto').setOrigin(0).setTileScale(4);
       sc.add.rectangle(ORIGEN.x, ORIGEN.y + 60, 16, 120, 0x7a4f22);
       g.elastico = sc.add.graphics().setDepth(5); g.guia = sc.add.graphics();
       g.nivel = g.siguiente ? g.nivel : 1; g.siguiente = false; g.pasando = false; g.perdiendo = false;
