@@ -31,11 +31,15 @@ const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), pars
 function filas(texto, espejo, donde) {
   const f = texto.split('\n').map(l => l.trim()).filter(Boolean);
   if (!f.length) throw new Error(`${donde}: dibujo vacío`);
-  return espejo ? f.map(l => l + [...l].reverse().join('')) : f;
+  return f;
 }
 function normalizar(def, donde) {
   const d = typeof def === 'string' || Array.isArray(def) ? { cuadros: def } : def;
-  const cuadros = (Array.isArray(d.cuadros) ? d.cuadros : [d.cuadros]).map((c, i) => filas(c, d.espejo, `${donde} cuadro ${i}`));
+  let cuadros = (Array.isArray(d.cuadros) ? d.cuadros : [d.cuadros]).map((c, i) => filas(c, d.espejo, `${donde} cuadro ${i}`));
+  // filas cortas: se completan con transparente a la derecha hasta el ancho máximo de todos los cuadros
+  const max = Math.max(...cuadros.flat().map(l => l.length));
+  cuadros = cuadros.map(c => c.map(l => l.padEnd(max, '.')));
+  if (d.espejo) cuadros = cuadros.map(c => c.map(l => l + [...l].reverse().join('')));
   const alto = cuadros[0].length, ancho = cuadros[0][0].length;
   cuadros.forEach((c, i) => {
     if (c.length !== alto) throw new Error(`${donde} cuadro ${i}: tiene ${c.length} filas y el primero ${alto}`);

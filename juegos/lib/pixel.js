@@ -169,7 +169,7 @@ const Kit = (() => {
       spr(key, x, y, o = {}) {
         if (!escena.textures.exists(key)) { if (!faltantes.has(key)) { faltantes.add(key); console.error('Falta el sprite: ' + key); } return null; }
         const im = tomar('img', () => escena.add.image(0, 0, key));
-        im.setTexture(key, o.f || 0).setPosition(Math.round(x), Math.round(y)).setScale(o.s ?? g.px).setFlip(!!o.fx, !!o.fy)
+        im.setTexture(key, o.f || 0).setPosition(Math.round(x), Math.round(y)).setScale(o.sx ?? o.s ?? g.px, o.sy ?? o.s ?? g.px).setFlip(!!o.fx, !!o.fy)
           .setRotation(o.r || 0).setAlpha(o.a ?? 1).setOrigin(o.ox ?? 0.5, o.oy ?? 0.5);
         if (o.t != null) { const [c] = color(o.t); im.setTint(c); } else im.clearTint();
         return im;
