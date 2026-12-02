@@ -1,5 +1,7 @@
-// Tuberías: árbol generador aleatorio desde la fuente (bits de conexión N=1 E=2 S=4 O=8),
+// Tuberías (Phaser, pixel art): árbol generador aleatorio desde la fuente (bits de conexión N=1 E=2 S=4 O=8),
 // después se rotan las piezas al azar. El agua se propaga por BFS para mostrar lo conectado.
+// Rejugable: redes nuevas cada vez, plantas en las puntas que florecen al llegarles agua, giros animados
+// y bonus por terminar con pocos giros.
 const W = 540, H = 580, TOP = 40;
 const DIR = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]]; // dx, dy, bit propio, bit opuesto
 const rot = m => ((m << 1) | (m >> 3)) & 15;
@@ -18,7 +20,7 @@ function nivel(g) {
     g.m[y][x] |= b; g.m[y + dy][x + dx] |= o; vis[y + dy][x + dx] = true; front.push([x + dx, y + dy]);
   }
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let r = g.ri(0, 3); r > 0; r--) g.m[y][x] = rot(g.m[y][x]);
-  g.moves = 0; flujo(g);
+  g.moves = 0; g.giro = g.grid(n, n, 0); flujo(g);
   if (g.lleno === n * n) nivel(g);
 }
 function flujo(g) {
@@ -35,38 +37,34 @@ function flujo(g) {
 }
 
 Kit.game({
-  w: W, h: H, bg: '#0e1424',
+  w: W, h: H, px: 2, bg: '0', medallas: [600, 1100, 1500],
   controls: 'Clic para girar la pieza (clic derecho: al revés). Conectá todas a la fuente.',
   init(g) { g.lvl = 1; nivel(g); },
   update(g) {
-    const x = Math.floor(g.mouse.x / g.cs), y = Math.floor((g.mouse.y - TOP) / g.cs);
+    const ox = (W - g.cs * g.n) / 2, x = Math.floor((g.mouse.x - ox) / g.cs), y = Math.floor((g.mouse.y - TOP) / g.cs);
+    for (const r of g.giro) for (let i = 0; i < r.length; i++) r[i] *= 0.7;
     if ((g.mouse.click || g.mouse.rclick) && x >= 0 && y >= 0 && x < g.n && y < g.n) {
-      g.m[y][x] = g.mouse.rclick ? rot(rot(rot(g.m[y][x]))) : rot(g.m[y][x]);
+      g.m[y][x] = g.mouse.rclick ? rot(rot(rot(g.m[y][x]))) : rot(g.m[y][x]); g.giro[y][x] = g.mouse.rclick ? 1 : -1;
       g.moves++; g.sfx('click'); flujo(g);
       if (g.lleno === g.n * g.n) {
-        g.add(Math.max(20, g.n * g.n * 5 - g.moves)); g.sfx('win'); g.lvl++;
+        g.add(Math.max(20, g.n * g.n * 5 - g.moves)); g.sfx('win'); g.burst(W / 2, H / 2, 'c', 30); g.lvl++;
         if (g.lvl > 6) return g.win('Completaste las 6 redes');
         nivel(g);
       }
     }
     g.hud(`Nivel ${g.lvl}/6 · Giros ${g.moves} · Conectadas ${g.lleno}/${g.n * g.n}`);
   },
-  draw(g, k) {
-    g.clear();
-    g.text(`Red ${g.n}x${g.n}`, W / 2, 20, 16, '#9ab');
-    const cs = g.cs, ox = (W - cs * g.n) / 2;
+  draw(g) {
+    g.txt(`Red ${g.n}×${g.n}`, W / 2, 20, { s: 2, c: '4' });
+    const cs = g.cs, ox = (W - cs * g.n) / 2, sc = cs / 16;
     for (let y = 0; y < g.n; y++) for (let x = 0; x < g.n; x++) {
-      const px = ox + x * cs, py = TOP + y * cs, cx = px + cs / 2, cy = py + cs / 2, w = g.wet[y][x];
-      g.rrect(px + 2, py + 2, cs - 4, cs - 4, 6, '#18203a');
-      const c = w ? '#3dc8ff' : '#55607a', t = cs * 0.22;
-      for (const [dx, dy, b] of DIR) if (g.m[y][x] & b) {
-        g.box(dx ? (dx > 0 ? cx : px) : cx - t / 2, dy ? (dy > 0 ? cy : py) : cy - t / 2, dx ? cs / 2 : t, dy ? cs / 2 : t, c);
-      }
-      g.circle(cx, cy, t * 0.75, c);
-      const bits = [1, 2, 4, 8].filter(b => g.m[y][x] & b).length;
-      if (bits === 1 && !(x === g.src[0] && y === g.src[1])) { g.circle(cx, cy, t * 1.3, w ? '#3dc8ff' : '#55607a'); g.circle(cx, cy, t * 0.7, '#18203a'); }
+      const px = ox + x * cs, py = TOP + y * cs, cx = px + cs / 2, cy = py + cs / 2, w = g.wet[y][x], t = w ? 'c' : null, r0 = g.giro[y][x] * Math.PI / 2;
+      g.spr('baldosa', px, py, { ox: 0, oy: 0, s: sc });
+      DIR.forEach(([, , b], k) => { if (g.m[y][x] & b) g.spr('brazo', cx, cy, { s: sc, r: k * Math.PI / 2 + r0, t }); });
+      const fuente = x === g.src[0] && y === g.src[1], bits = [1, 2, 4, 8].filter(b => g.m[y][x] & b).length;
+      if (fuente) g.spr('fuente', cx, cy, { s: sc, r: Math.sin(g.t * 3) * 0.05 });
+      else if (bits === 1) g.spr('planta', cx, cy, { s: sc * 0.8, f: w ? 1 : 0 });
+      else g.spr('union', cx, cy, { s: sc, t });
     }
-    const [sx, sy] = g.src;
-    g.rrect(ox + sx * cs + cs * 0.25, TOP + sy * cs + cs * 0.25, cs * 0.5, cs * 0.5, 6, '#ffd23d');
   },
 });

@@ -1,0 +1,150 @@
+// Gemas (celda de 60, gemas de 14x14 a 3.4x): seis formas distintas (triángulo, cuadrado, escudo, hexágono,
+// octógono y ronda) con contorno, tono medio, brillo y sombra; casilla y aura de la gema bomba.
+module.exports = {
+  sprites: {
+    g0: `
+      ......00......
+      .....0M50.....
+      .....0MR0.....
+      ....0MRRR0....
+      ....0MRRR0....
+      ...0MRRRRR0...
+      ...0RRRRRr0...
+      ..0RRRRRRrr0..
+      ..0RRRRRrrr0..
+      .0RRRRRrrrrr0.
+      .0RRRRrrrrrr0.
+      0rrrrrrrrrrrr0
+      00000000000000
+      ..............`,
+    g1: `
+      00000000000000
+      0CCCCCCCCCCCC0
+      0C55BBBBBBBbb0
+      0C5BBBBBBBBbb0
+      0CBBBBBBBBBbb0
+      0CBBBBBBBBBbb0
+      0CBBBBBBBBBbb0
+      0CBBBBBBBBBbb0
+      0CBBBBBBBBBbb0
+      0CBBBBBBBBBbb0
+      0CBBBBBBBBBbb0
+      0bbbbbbbbbbbb0
+      0bbbbbbbbbbbb0
+      00000000000000`,
+    g2: `
+      00000000000000
+      055YYYYYYYYYO0
+      05YYYYYYYYYYO0
+      0YYYYYYYYYYYO0
+      0YYYYYYYYYYOO0
+      0YYYYYYYYYYOO0
+      .0YYYYYYYYOO0.
+      .0YYYYYYYYOO0.
+      ..0YYYYYYOO0..
+      ..0YYYYYYOO0..
+      ...0YYYYOO0...
+      ....0YYOO0....
+      .....0OO0.....
+      ......00......`,
+    g3: `
+      ....000000....
+      ...0LLLLLG0...
+      ..0L55GGGGg0..
+      .0L5GGGGGGGg0.
+      0LGGGGGGGGGGg0
+      0LGGGGGGGGGGg0
+      0GGGGGGGGGGGg0
+      0GGGGGGGGGGgg0
+      0GGGGGGGGGGgg0
+      0GGGGGGGGGggg0
+      .0GGGGGGGggg0.
+      ..0GGGGGggg0..
+      ...0gggggg0...
+      ....000000....`,
+    g4: `
+      ...00000000...
+      ..0mmmmmmmP0..
+      .0m55PPPPPPp0.
+      0m5PPPPPPPPPp0
+      0mPPPPPPPPPPp0
+      0mPPPPPPPPPPp0
+      0PPPPPPPPPPPp0
+      0PPPPPPPPPPPp0
+      0PPPPPPPPPPpp0
+      0PPPPPPPPPPpp0
+      .0PPPPPPPPpp0.
+      ..0ppppppppp0.
+      ...00000000...
+      ..............`,
+    g5: `
+      ....000000....
+      ..00YYYYYY00..
+      .0YY55OOOOOO0.
+      .0Y5OOOOOOOo0.
+      0YY5OOOOOOOoo0
+      0YOOOOOOOOOoo0
+      0YOOOOOOOOOoo0
+      0OOOOOOOOOOoo0
+      0OOOOOOOOOooo0
+      .0OOOOOOOooo0.
+      .0OOOOOOoooo0.
+      ..00oooooo00..
+      ....000000....
+      ..............`,
+    casilla: `
+      1111111111111111
+      1222222222222221
+      1222222222222221
+      1222222222222221
+      1222222222222221
+      1222222222222221
+      1222222222222221
+      1222222222222221
+      1222222222222221
+      1222222222222221
+      1222222222222221
+      1222222222222221
+      1222222222222221
+      1222222222222221
+      1222222222222221
+      1111111111111111`,
+    aura: [`
+      ...5....5....5....
+      ..................
+      .5..............5.
+      ..................
+      5................5
+      ..................
+      ..................
+      ..................
+      5................5
+      ..................
+      ..................
+      ..................
+      5................5
+      ..................
+      .5..............5.
+      ..................
+      ...5....5....5....
+      ..................`, `
+      ......5....5......
+      ..................
+      5................5
+      ..................
+      ..................
+      .5..............5.
+      ..................
+      ..................
+      ..................
+      .5..............5.
+      ..................
+      ..................
+      5................5
+      ..................
+      ..................
+      ......5....5......
+      ..................
+      ..................`],
+  },
+};
