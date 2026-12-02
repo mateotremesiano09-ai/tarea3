@@ -2,8 +2,8 @@
 // (huecos de hasta 3 bloques, desniveles de ±1). Tiempo de coyote y salto anticipado para que se sienta bien.
 const T = 32, ROWS = 15;
 
-function generar(nivel) {
-  let seed = nivel * 9301 + 49297; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+function generar(nivel, semilla) {
+  let seed = (nivel * 9301 + 49297 + semilla) % 233280; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
   const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   const ancho = 70 + nivel * 25, suelo = [], cosas = [];
   let x = 0, h = 3;
@@ -24,7 +24,7 @@ function generar(nivel) {
 }
 
 Kit.game({
-  w: 640, h: 480, bg: '#6ec6ff', gravity: 1000,
+  w: 640, h: 480, bg: '#6ec6ff', gravity: 1000, medallas: [300, 900, 2000],
   controls: '← → o A D moverse · Espacio / ↑ / W saltar · Pisá a los enemigos desde arriba',
   pad: ['ArrowLeft', 'ArrowRight', ' '],
   phaser: {
@@ -35,15 +35,15 @@ Kit.game({
       g.tex('plat', T, 12, gr => { gr.fillStyle(0xc98a4b); gr.fillRoundedRect(0, 0, T, 12, 4); gr.fillStyle(0xe0a868); gr.fillRect(2, 2, T - 4, 3); });
       g.tex('heroe', 24, 30, gr => { gr.fillStyle(0x3b5bdb); gr.fillRoundedRect(0, 8, 24, 22, 6); gr.fillStyle(0xffd8a8); gr.fillRoundedRect(3, 0, 18, 14, 5); gr.fillStyle(0x111111); gr.fillRect(14, 5, 3, 3); gr.fillStyle(0xe03131); gr.fillRect(2, 0, 20, 4); });
       g.tex('enemigo', 28, 24, gr => { gr.fillStyle(0x9c36b5); gr.fillRoundedRect(0, 4, 28, 20, 10); gr.fillStyle(0xffffff); gr.fillCircle(9, 11, 4); gr.fillCircle(19, 11, 4); gr.fillStyle(0x000000); gr.fillCircle(9, 12, 2); gr.fillCircle(19, 12, 2); });
-      g.tex('moneda', 16, 16, gr => { gr.fillStyle(0xffd43b); gr.fillCircle(8, 8, 8); gr.fillStyle(0xfab005); gr.fillCircle(8, 8, 5); });
+      g.tex('pl-moneda', 16, 16, gr => { gr.fillStyle(0xffd43b); gr.fillCircle(8, 8, 8); gr.fillStyle(0xfab005); gr.fillCircle(8, 8, 5); });
       g.tex('pincho', T, 16, gr => { gr.fillStyle(0xadb5bd); for (let i = 0; i < 4; i++) gr.fillTriangle(i * 8, 16, i * 8 + 4, 0, i * 8 + 8, 16); });
       g.tex('bandera', 40, 120, gr => { gr.fillStyle(0xdddddd); gr.fillRect(0, 0, 5, 120); gr.fillStyle(0xff4d4d); gr.fillTriangle(5, 4, 40, 18, 5, 32); });
       g.tex('nube', 90, 40, gr => { gr.fillStyle(0xffffff, 0.9); gr.fillCircle(25, 25, 18); gr.fillCircle(48, 18, 18); gr.fillCircle(68, 26, 15); gr.fillRect(25, 25, 45, 15); });
 
       // partida nueva (botón Jugar) vs. pasar de nivel (g.siguiente)
-      if (!g.siguiente) { g.nivel = 1; g.vidas = 3; }
+      if (!g.siguiente) { g.nivel = 1; g.vidas = 3; g.semilla = Math.floor(Math.random() * 1e5); }
       g.siguiente = false; g.pasando = false;
-      const L = generar(g.nivel), H = ROWS * T, W = L.ancho * T;
+      const L = generar(g.nivel, g.semilla), H = ROWS * T, W = L.ancho * T;
       sc.physics.world.setBounds(0, 0, W, H + 200);
       sc.cameras.main.setBounds(0, 0, W, H);
       for (let i = 0; i < L.ancho / 6; i++) sc.add.image(i * 200 + Math.random() * 100, 40 + Math.random() * 120, 'nube').setScrollFactor(0.3);
@@ -54,7 +54,7 @@ Kit.game({
       for (const c of L.cosas) {
         const px = c.x * T + T / 2, py = H - c.y * T - T / 2;
         if (c.t === 'plat') { plats.create(px, py + 10, 'plat'); g.solido.add(c.x + ',' + c.y); }
-        if (c.t === 'moneda') monedas.create(px, py, 'moneda');
+        if (c.t === 'moneda') monedas.create(px, py, 'pl-moneda');
         if (c.t === 'enemigo') { const e = enemigos.create(px, py, 'enemigo'); e.dir = -1; }
         if (c.t === 'pincho') pinchos.create(px, py + 8, 'pincho').refreshBody();
       }

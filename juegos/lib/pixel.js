@@ -149,8 +149,19 @@ const Kit = (() => {
       },
       float(text, x, y, c = '#fff') { parts.push({ x, y, vx: 0, vy: -34, life: 1, max: 1, c, text }); },
       // texturas generadas (solo si el arte no trae una con esa clave)
+      // si el arte trae esa clave con otro tamaño, se reescala píxel a píxel al tamaño que espera el juego
+      // (así no cambian las cajas de colisión de la física)
       tex(key, w, h, fn) {
-        const sc = this.scene; if (sc.textures.exists(key)) return key;
+        const sc = this.scene;
+        if (sc.textures.exists(key)) {
+          const t = sc.textures.get(key), src = t.getSourceImage();
+          if (t.frameTotal <= 2 && (src.width !== w || src.height !== h)) {
+            const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+            const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false; cx.drawImage(src, 0, 0, w, h);
+            sc.textures.remove(key); sc.textures.addCanvas(key, cv);
+          }
+          return key;
+        }
         const gr = sc.make.graphics({ x: 0, y: 0, add: false }); fn(gr); gr.generateTexture(key, w, h); gr.destroy(); return key;
       },
       hayArte: key => !!(escena && escena.textures.exists(key)),
