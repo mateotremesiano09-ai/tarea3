@@ -1,0 +1,173 @@
+// Cortar Frutas (px 4): 5 frutas de 13x13 (el juego las parte con recorte), bomba y fruta estrella, tabla de madera.
+module.exports = {
+  sprites: {
+    fruta: [`
+      ....00000....
+      ..00gGgGg00..
+      .0gGgGgGgGg0.
+      0gGgGgGgGgGg0
+      0GgGgGgGgGgG0
+      0gGgGgGgGgGg0
+      0GgGgGgGgGgG0
+      0gGgGgGgGgGg0
+      0GgGgGgGgGgG0
+      .0gGgGgGgGg0.
+      .0GgGgGgGgG0.
+      ..00gGgGg00..
+      ....00000....`, `
+      ......0g.....
+      ....000g000..
+      ..00OOOOOOo0.
+      .0OO55OOOOoo0
+      .0O5OOOOOOoo0
+      0OOOOOOOOOooo0
+      0OOOOOOOOOooo0
+      0OOOOOOOOoooo0
+      .0OOOOOOOooo0.
+      .0OOOOOOoooo0.
+      ..00ooooooo0..
+      ....0000000...
+      .............`, `
+      ......0G.....
+      .....0n0GG...
+      ..0000n0000..
+      .0RRRR0RRRR0.
+      0R55RRRRRRRr0
+      0R5RRRRRRRrr0
+      0RRRRRRRRRrr0
+      0RRRRRRRRrrr0
+      .0RRRRRRrrr0.
+      .0RRRRRRrrr0.
+      ..0rrRRrrr0..
+      ...00000000..
+      .............`, `
+      ....00000....
+      ..00nNnNn00..
+      .0nNnNnNnNn0.
+      0NnNnNnNnNnN0
+      0nNnNnNnNnNn0
+      0NnNnNnNnNnN0
+      0nNnNnNnNnNn0
+      0NnNnNnNnNnN0
+      0nNnNnNnNnNn0
+      .0NnNnNnNnN0.
+      .0nNnNnNnNn0.
+      ..00nNnNn00..
+      ....00000....`, `
+      ......00.....
+      .....0g0.....
+      ....0YY0.....
+      ...0YYY0.....
+      ..0Y5YY0.....
+      ..0Y5YYy0....
+      ..0YYYYy0....
+      ..0YYYYyy0...
+      ...0YYYyyy0..
+      ...0YYYYyyy0.
+      ....0YYYYyy0.
+      .....00YYyy0.
+      .......0000..`],
+    // interior de cada fruta (se muestra en el corte): sandía, naranja, manzana, kiwi, banana
+    pulpa: [`
+      ....00000....
+      ..00RRRRR00..
+      .0RRR0RRRRR0.
+      0RRRRRRR0RRR0
+      0RR0RRRRRRRR0
+      0RRRRR0RRR0R0
+      0RRRRRRRRRRR0
+      0R0RRRR0RRRR0
+      0RRRRRRRRR0R0
+      .0RRR0RRRRR0.
+      .0GRRRRRRRRG0
+      ..00GGGGG00..
+      ....00000....`, `
+      ....00000....
+      ..00OOOOO00..
+      .0OOYOYOYOO0.
+      0OYOOYOYOOYO0
+      0OOYOOYOOYOO0
+      0OYYYYOYYYYO0
+      0OOOOOYOOOOO0
+      0OYYYYOYYYYO0
+      0OOYOOYOOYOO0
+      .0OYOOYOOYO0.
+      .0OOYOYOYOO0.
+      ..00OOOOO00..
+      ....00000....`, `
+      ....00000....
+      ..00KKKKK00..
+      .0KKKKKKKKK0.
+      0KKKKKKKKKKK0
+      0KKKKn.nKKKK0
+      0KKKKK.KKKKK0
+      0KKKKn.nKKKK0
+      0KKKKKKKKKKK0
+      0KKKKKKKKKKK0
+      .0KKKKKKKKK0.
+      .0RKKKKKKKR0.
+      ..00RRRRR00..
+      ....00000....`, `
+      ....00000....
+      ..00GGGGG00..
+      .0GGGGGGGGG0.
+      0GG0GG0GG0GG0
+      0GGG0LLL0GGG0
+      0G0GLLLLLG0G0
+      0GG0LLLLL0GG0
+      0G0GLLLLLG0G0
+      0GGG0LLL0GGG0
+      .0G0GG0GG0G0.
+      .0GGGGGGGGG0.
+      ..00GGGGG00..
+      ....00000....`, `
+      ......00.....
+      .....0g0.....
+      ....0KK0.....
+      ...0KKK0.....
+      ..0KKKK0.....
+      ..0KKKKK0....
+      ..0KKKKK0....
+      ..0KKKKKK0...
+      ...0KKKKKK0..
+      ...0KKKKKKK0.
+      ....0KKKKKK0.
+      .....00KKKK0.
+      .......0000..`],
+    bomba: `
+      .........Y...
+      ........0O...
+      .......0n....
+      ....0000.....
+      ..00111100...
+      .0114111110..
+      .0141111110..
+      011111111110
+      011111111110
+      011111111210
+      .011111120..
+      ..00111200..
+      ....0000.....`,
+    tabla: `
+      nNNNNNNNNNNNNNNNNNNn
+      nNNNNNNNNNNNNNNNNNNn
+      nNNNNkNNNNNNNNNNNNNn
+      nNNNNNkkNNNNNNNNNNNn
+      nNNNNNNNNNNNNNNNNNNn
+      nNNNNNNNNNNNNNNkNNNn
+      nNNNNNNNNNNNNNNNkNNn
+      nNNNNNNNNNNNNNNNNNNn
+      nNNNNNNNNNNNNNNNNNNn
+      nNNNNNNNNNNNNNNNNNNn
+      nNNkNNNNNNNNNNNNNNNn
+      nNNNkNNNNNNNNNNNNNNn
+      nNNNNNNNNNNNNNNNNNNn
+      nNNNNNNNNNNNNNNNNNNn
+      nNNNNNNNNNNkNNNNNNNn
+      nNNNNNNNNNNNkkNNNNNn
+      nNNNNNNNNNNNNNNNNNNn
+      nNNNNNNNNNNNNNNNNNNn
+      nNNNNNNNNNNNNNNNNNNn
+      nNNNNNNNNNNNNNNNNNNn`,
+  },
+};

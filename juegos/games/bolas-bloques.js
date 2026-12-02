@@ -1,4 +1,5 @@
-// Bolas y Bloques: apuntás, sale una ráfaga; cada bloque tiene vida = número. Los +1 suman bolas.
+// Bolas y Bloques (Phaser, pixel art): apuntás, sale una ráfaga; cada bloque tiene vida = número. Los +1 suman bolas.
+// Rejugable: bloques-bomba (al romperse destruyen a sus vecinos) y anillos de láser (al tocarlos borran su fila).
 const COLS = 7, CS = 60, W = COLS * CS, H = 640, TOPY = 40, BR = 6;
 
 function nuevaFila(g) {
@@ -6,14 +7,15 @@ function nuevaFila(g) {
   for (const p of g.plus) p.row++;
   const libres = g.shuffle([...Array(COLS).keys()]);
   const n = g.ri(2, Math.min(5, 2 + Math.floor(g.turn / 4)));
-  for (let i = 0; i < n; i++) g.blocks.push({ col: libres[i], row: 0, hp: Math.random() < 0.25 ? g.turn * 2 : g.turn });
+  for (let i = 0; i < n; i++) g.blocks.push({ col: libres[i], row: 0, hp: Math.random() < 0.25 ? g.turn * 2 : g.turn, bomba: g.turn > 3 && Math.random() < 0.08 });
   g.plus.push({ col: libres[n], row: 0 });
+  if (g.turn > 2 && Math.random() < 0.2 && libres[n + 1] != null) g.plus.push({ col: libres[n + 1], row: 0, laser: true });
 }
 const brect = b => ({ x: b.col * CS + 3, y: TOPY + b.row * CS + 3, w: CS - 6, h: CS - 6 });
 
 Kit.game({
-  w: W, h: H, bg: '#1a1b2e',
-  controls: 'Apuntá con el mouse y hacé clic (o soltá) para disparar',
+  w: W, h: H, px: 2, bg: '1', medallas: [20, 40, 70],
+  controls: 'Apuntá con el mouse y hacé clic para disparar · los bloques bomba explotan a sus vecinos · el anillo celeste borra su fila',
   scoreLabel: 'Ronda',
   init(g) { g.blocks = []; g.plus = []; g.turn = 1; g.nballs = 1; g.ox = W / 2; g.balls = []; g.toFire = 0; nuevaFila(g); g.score = 1; },
   update(g, dt) {
@@ -44,10 +46,17 @@ Kit.game({
         const ox = Math.min(b.x + BR - r.x, r.x + r.w - b.x + BR), oy = Math.min(b.y + BR - r.y, r.y + r.h - b.y + BR);
         if (ox < oy) b.vx = b.x < r.x + r.w / 2 ? -Math.abs(b.vx) : Math.abs(b.vx); else b.vy = b.y < r.y + r.h / 2 ? -Math.abs(b.vy) : Math.abs(b.vy);
         bl.hp--; g.tone(300 + Math.min(bl.hp, 40) * 15, 0.03, 'square', 0.02);
-        if (bl.hp <= 0) { g.burst(r.x + r.w / 2, r.y + r.h / 2, `hsl(${(bl.row * 40 + bl.col * 20) % 360},80%,60%)`, 12); }
+        if (bl.hp <= 0) {
+          g.burst(r.x + r.w / 2, r.y + r.h / 2, 'c', 12);
+          if (bl.bomba) { g.sfx('boom'); g.shake(6); for (const o of g.blocks) if (o !== bl && Math.abs(o.col - bl.col) <= 1 && Math.abs(o.row - bl.row) <= 1) { o.hp = 0; g.burst(brect(o).x + 27, brect(o).y + 27, 'O', 10); } }
+        }
         break;
       }
-      for (const p of g.plus) if (!p.got && Math.hypot(b.x - (p.col * CS + CS / 2), b.y - (TOPY + p.row * CS + CS / 2)) < 16) { p.got = true; g.extra = (g.extra || 0) + 1; g.sfx('coin'); }
+      for (const p of g.plus) if (!p.got && Math.hypot(b.x - (p.col * CS + CS / 2), b.y - (TOPY + p.row * CS + CS / 2)) < 16) {
+        p.got = true;
+        if (p.laser) { g.sfx('power'); g.laserFx = { y: TOPY + p.row * CS + CS / 2, t: 0.3 }; for (const o of g.blocks) if (o.row === p.row) { o.hp = 0; g.burst(brect(o).x + 27, brect(o).y + 27, 'c', 10); } }
+        else { g.extra = (g.extra || 0) + 1; g.sfx('coin'); }
+      }
     }
     g.blocks = g.blocks.filter(b => b.hp > 0); g.plus = g.plus.filter(p => !p.got);
     g.balls = g.balls.filter(b => !b.done);
@@ -59,19 +68,24 @@ Kit.game({
     }
     g.hud(`Bolas: ${g.nballs}${g.turbo > 1 && g.balls.length ? ` · Velocidad ×${g.turbo}` : ""}`);
   },
-  draw(g, k) {
-    g.clear();
+  draw(g) {
+    g.clear('1');
+    for (let x = 0; x <= W; x += CS) g.rect(x, TOPY, 1, H - TOPY - 14, '2');
     for (const bl of g.blocks) {
-      const r = brect(bl), hue = 200 - Math.min(bl.hp / (g.turn * 2), 1) * 200;
-      g.rrect(r.x, r.y, r.w, r.h, 8, `hsl(${hue},75%,55%)`); g.text(bl.hp, r.x + r.w / 2, r.y + r.h / 2 + 1, 20, '#111');
+      const r = brect(bl), f = Math.min(bl.hp / (g.turn * 2), 1);
+      g.spr('bloque', r.x, r.y, { ox: 0, oy: 0, t: bl.bomba ? 'O' : f > 0.66 ? 'R' : f > 0.4 ? 'P' : f > 0.2 ? 'B' : 'c' });
+      if (bl.bomba) g.spr('mecha', r.x + r.w / 2, r.y + 18, { s: 2 });
+      g.txt(bl.hp, r.x + r.w / 2, r.y + r.h / 2 + (bl.bomba ? 10 : 1), { c: '0', sombra: false });
     }
-    for (const p of g.plus) { const x = p.col * CS + CS / 2, y = TOPY + p.row * CS + CS / 2; k.strokeStyle = '#7dff6b'; k.lineWidth = 3; k.beginPath(); k.arc(x, y, 12 + Math.sin(g.t * 5) * 2, 0, 6.28); k.stroke(); g.text('+1', x, y, 12, '#7dff6b'); }
-    for (const b of g.balls) g.circle(b.x, b.y, BR, '#fff');
-    g.box(0, H - 14, W, 1, '#444');
-    g.circle(g.ox, H - 20, BR, '#fff');
+    for (const p of g.plus) g.spr(p.laser ? 'laser' : 'mas', p.col * CS + CS / 2, TOPY + p.row * CS + CS / 2, { s: 2 + Math.sin(g.t * 5) * 0.3 });
+    if (g.laserFx && (g.laserFx.t -= 1 / 60) > 0) g.rect(0, g.laserFx.y - 4, W, 8, 'C', g.laserFx.t * 3);
+    for (const b of g.balls) g.spr('bola', b.x, b.y, { s: 3 });
+    g.rect(0, H - 14, W, 2, '3');
+    g.spr('bola', g.ox, H - 20, { s: 3 });
     if (!g.balls.length && !g.toFire && g.playing && g.aim) {
-      for (let i = 1; i < 14; i++) g.circle(g.ox + Math.cos(g.aim) * i * 22, H - 20 + Math.sin(g.aim) * i * 22, 3, 'rgba(255,255,255,.4)');
-      g.text('x' + g.nballs, g.ox + 22, H - 34, 13, '#aaa');
+      for (let i = 1; i < 14; i++) g.rect(g.ox + Math.cos(g.aim) * i * 22 - 2, H - 20 + Math.sin(g.aim) * i * 22 - 2, 4, 4, '4', 1 - i / 16);
+      g.txt('x' + g.nballs, g.ox + 24, H - 34, { c: '4' });
     }
+    g.txt(`RONDA ${g.turn}`, W / 2, 20, { c: '4' });
   },
 });

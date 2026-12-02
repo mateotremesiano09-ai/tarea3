@@ -1,6 +1,8 @@
-// Cortar Frutas: estela del mouse; el corte es la intersección segmento-círculo. Combos por cortes en un mismo trazo.
-const W = 640, H = 480;
-const FR = [['#ff4d4d', '#ffd6d6'], ['#ffb020', '#fff0c8'], ['#7dd34a', '#f4ffe0'], ['#b46bff', '#eedcff'], ['#ffe14a', '#fffbe0']];
+// Cortar Frutas (Phaser, pixel art): estela del mouse; el corte es la intersección segmento-círculo.
+// Rejugable: la estrella dorada activa cámara lenta 4 s; cada 40 s hay un "frenesí" de 5 s sin bombas;
+// combos por cortar varias frutas en un mismo trazo.
+const W = 640, H = 480, R = 26;
+const PULPA = ['R', 'O', 'K', 'L', 'K'];
 
 function segCirc(ax, ay, bx, by, cx, cy, r) {
   const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
@@ -9,61 +11,58 @@ function segCirc(ax, ay, bx, by, cx, cy, r) {
 }
 
 Kit.game({
-  w: W, h: H, bg: '#2a1a12',
-  controls: 'Mantené apretado el mouse (o el dedo) y arrastrá para cortar',
-  init(g) { g.items = []; g.halves = []; g.trail = []; g.spawn = 1; g.lives = 3; g.combo = 0; },
-  update(g, dt) {
-    if (g.mouse.down) { g.trail.push({ x: g.mouse.x, y: g.mouse.y, t: 0.15 }); }
-    else if (g.combo) { if (g.combo >= 3) { g.add(g.combo); g.float(`Combo x${g.combo}`, g.mouse.x, g.mouse.y, '#ffd84a'); g.sfx('power'); } g.combo = 0; }
-    g.trail.forEach(p => (p.t -= dt)); g.trail = g.trail.filter(p => p.t > 0);
+  w: W, h: H, px: 4, bg: 'n',
+  controls: 'Mantené apretado el mouse (o el dedo) y arrastrá para cortar · la estrella da cámara lenta · no cortes bombas',
+  medallas: [60, 150, 300],
+  init(g) { g.items = []; g.halves = []; g.trail = []; g.spawn = 1; g.lives = 3; g.combo = 0; g.lento = 0; g.frenesi = 0; g.proxFrenesi = 40; },
+  update(g, dtReal) {
+    g.lento = Math.max(0, g.lento - dtReal); g.frenesi = Math.max(0, g.frenesi - dtReal);
+    const dt = dtReal * (g.lento > 0 ? 0.4 : 1);
+    if ((g.proxFrenesi -= dtReal) <= 0) { g.proxFrenesi = 40; g.frenesi = 5; g.sfx('power'); g.float('¡FRENESÍ!', W / 2, H / 3, 'Y'); }
+    if (g.mouse.down) g.trail.push({ x: g.mouse.x, y: g.mouse.y, t: 0.15 });
+    else if (g.combo) { if (g.combo >= 3) { g.add(g.combo); g.float(`Combo x${g.combo}`, g.mouse.x, g.mouse.y, 'Y'); g.sfx('power'); } g.combo = 0; }
+    g.trail.forEach(p => (p.t -= dtReal)); g.trail = g.trail.filter(p => p.t > 0);
     if ((g.spawn -= dt) <= 0) {
-      g.spawn = Math.max(0.5, 1.5 - g.t / 80);
-      const n = g.ri(1, Math.min(4, 1 + Math.floor(g.t / 25)));
+      g.spawn = g.frenesi > 0 ? 0.25 : Math.max(0.5, 1.5 - g.t / 80);
+      const n = g.frenesi > 0 ? 2 : g.ri(1, Math.min(4, 1 + Math.floor(g.t / 25)));
       for (let i = 0; i < n; i++) {
-        const x = g.rnd(100, W - 100);
-        g.items.push({ x, y: H + 30, vx: (W / 2 - x) * g.rnd(0.3, 0.6), vy: -g.rnd(520, 640), r: 26, bomb: Math.random() < 0.13 + Math.min(0.1, g.t / 600), c: g.ri(0, FR.length - 1), rot: 0 });
+        const x = g.rnd(100, W - 100), r = Math.random();
+        const tipo = g.frenesi <= 0 && r < 0.13 + Math.min(0.1, g.t / 600) ? 'bomba' : r < 0.17 ? 'estrella' : g.ri(0, 4);
+        g.items.push({ x, y: H + 30, vx: (W / 2 - x) * g.rnd(0.3, 0.6), vy: -g.rnd(520, 640), tipo, rot: 0, vr: g.rnd(-3, 3) });
       }
     }
     const tr = g.trail;
     for (const it of g.items) {
-      it.vy += 520 * dt; it.x += it.vx * dt; it.y += it.vy * dt; it.rot += dt * 2;
+      it.vy += 520 * dt; it.x += it.vx * dt; it.y += it.vy * dt; it.rot += it.vr * dt;
       if (tr.length >= 2 && g.mouse.down) {
         const a = tr[tr.length - 2], b = tr[tr.length - 1];
-        if (Math.hypot(b.x - a.x, b.y - a.y) > 4 && segCirc(a.x, a.y, b.x, b.y, it.x, it.y, it.r)) {
+        if (Math.hypot(b.x - a.x, b.y - a.y) > 4 && segCirc(a.x, a.y, b.x, b.y, it.x, it.y, R)) {
           it.cut = true;
-          if (it.bomb) { g.sfx('boom'); g.shake(20); g.burst(it.x, it.y, '#ff8a00', 50, 350); return g.over('Cortaste una bomba'); }
-          g.add(1); g.combo++; g.sfx('coin'); g.burst(it.x, it.y, FR[it.c][0], 14);
+          if (it.tipo === 'bomba') { g.sfx('boom'); g.shake(20); g.burst(it.x, it.y, 'o', 50, 350); return g.over('Cortaste una bomba'); }
+          if (it.tipo === 'estrella') { g.lento = 4; g.add(5); g.sfx('power'); g.float('cámara lenta', it.x, it.y - 20, 'Y'); g.burst(it.x, it.y, 'Y', 20); continue; }
+          g.add(g.frenesi > 0 ? 2 : 1); g.combo++; g.sfx('coin'); g.burst(it.x, it.y, PULPA[it.tipo], 14);
           const ang = Math.atan2(b.y - a.y, b.x - a.x);
-          for (const s of [-1, 1]) g.halves.push({ x: it.x, y: it.y, vx: it.vx + Math.cos(ang + s * 1.57) * 120, vy: it.vy * 0.4, rot: ang, vr: s * 3, c: it.c, s });
+          for (const s of [-1, 1]) g.halves.push({ x: it.x, y: it.y, vx: it.vx + Math.cos(ang + s * 1.57) * 120, vy: it.vy * 0.4, rot: ang + Math.PI / 2, vr: s * 3, tipo: it.tipo, s });
         }
       }
-      if (!it.cut && it.y > H + 40 && it.vy > 0) { it.cut = true; if (!it.bomb) { g.lives--; g.sfx('bad'); } }
+      if (!it.cut && it.y > H + 40 && it.vy > 0) { it.cut = true; if (typeof it.tipo === 'number' && g.frenesi <= 0) { g.lives--; g.sfx('bad'); } }
     }
     g.items = g.items.filter(i => !i.cut);
     for (const h of g.halves) { h.vy += 600 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.vr * dt; }
     g.halves = g.halves.filter(h => h.y < H + 60);
     if (g.lives <= 0) return g.over('Se te escaparon 3 frutas');
-    g.hud(`Vidas ${'●'.repeat(g.lives)}`);
+    g.hud(`${g.lento > 0 ? 'Cámara lenta · ' : ''}${g.frenesi > 0 ? 'Frenesí · ' : ''}Combo ${g.combo}`);
   },
-  draw(g, k) {
-    g.sky('#5a3a22', '#3b2414'); // tabla de madera: tablones, juntas y vetas (posiciones fijas)
-    for (let x = 0; x < W; x += 80) { g.box(x, 0, 3, H, '#2a180c'); g.box(x + 3, 0, 2, H, 'rgba(255,220,170,.06)'); }
-    for (let i = 0; i < 24; i++) { const x = (i * 83) % W + 10, y = (i * 137) % H; k.strokeStyle = 'rgba(0,0,0,.18)'; k.lineWidth = 2; k.beginPath(); k.ellipse(x + 30, y, 26, 6, 0, 0, 6.283); k.stroke(); }
+  draw(g) {
+    g.mosaico('tabla', 0, 0, W, H, { s: 4 });
+    if (g.lento > 0) g.rect(0, 0, W, H, 'c', 0.12);
     for (const it of g.items) {
-      if (it.bomb) {
-        g.circle(it.x, it.y, it.r, '#1a1a1a'); g.circle(it.x - 8, it.y - 8, 6, '#444');
-        g.line(it.x + 10, it.y - 20, it.x + 18, it.y - 32, '#aaa', 3); g.circle(it.x + 18, it.y - 33, 4 + Math.random() * 3, '#ffb000');
-      } else { g.circle(it.x, it.y, it.r, FR[it.c][0]); g.circle(it.x - 8, it.y - 9, 7, 'rgba(255,255,255,.3)'); }
+      if (it.tipo === 'bomba') g.spr('bomba', it.x, it.y, { r: it.rot * 0.3 });
+      else if (it.tipo === 'estrella') g.spr('estrella', it.x, it.y, { s: 5, r: it.rot });
+      else g.spr('fruta', it.x, it.y, { f: it.tipo, r: it.rot * 0.3 });
     }
-    for (const h of g.halves) {
-      k.save(); k.translate(h.x, h.y); k.rotate(h.rot);
-      k.fillStyle = FR[h.c][0]; k.beginPath(); k.arc(0, 0, 26, h.s > 0 ? 0 : Math.PI, h.s > 0 ? Math.PI : Math.PI * 2); k.fill();
-      k.fillStyle = FR[h.c][1]; k.beginPath(); k.arc(0, 0, 20, h.s > 0 ? 0 : Math.PI, h.s > 0 ? Math.PI : Math.PI * 2); k.fill();
-      k.restore();
-    }
-    if (g.trail.length > 1) {
-      k.lineCap = 'round';
-      for (let i = 1; i < g.trail.length; i++) { const a = g.trail[i - 1], b = g.trail[i]; g.line(a.x, a.y, b.x, b.y, `rgba(220,240,255,${b.t / 0.15})`, 2 + i * 0.6); }
-    }
+    for (const h of g.halves) g.spr('pulpa', h.x, h.y, { f: h.tipo, r: h.rot, crop: h.s < 0 ? [0, 0, 6, 13] : [7, 0, 6, 13] });
+    for (let i = 1; i < g.trail.length; i++) { const a = g.trail[i - 1], b = g.trail[i]; g.linea(a.x, a.y, b.x, b.y, 'C', 2 + i * 0.7, b.t / 0.15); }
+    for (let i = 0; i < 3; i++) g.spr(i < g.lives ? 'corazon' : 'corazonVacio', W - 30 - i * 36, 22, { s: 3 });
   },
 });

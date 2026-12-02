@@ -172,6 +172,7 @@ const Kit = (() => {
         im.setTexture(key, o.f || 0).setPosition(Math.round(x), Math.round(y)).setScale(o.sx ?? o.s ?? g.px, o.sy ?? o.s ?? g.px).setFlip(!!o.fx, !!o.fy)
           .setRotation(o.r || 0).setAlpha(o.a ?? 1).setOrigin(o.ox ?? 0.5, o.oy ?? 0.5);
         if (o.t != null) { const [c] = color(o.t); im.setTint(c); } else im.clearTint();
+        if (o.crop) im.setCrop(...o.crop); else if (im.isCropped) im.setCrop();
         return im;
       },
       // texto con la fuente pixel. o: { c: color, s: escala, al: 'c'|'l'|'r', a: alfa, sombra: true }
@@ -206,6 +207,8 @@ const Kit = (() => {
         const [col, al] = color(c), o = tomar('line', () => escena.add.line(0, 0, 0, 0, 1, 1, 0xffffff).setOrigin(0, 0));
         return o.setTo(x1, y1, x2, y2).setPosition(0, 0).setLineWidth(w).setStrokeStyle(w, col, al * a);
       },
+      // Graphics de Phaser limpio, en el orden de dibujo actual (para polígonos: g.gfx().fillStyle(c).fillPoints(...))
+      gfx() { return tomar('gfx', () => escena.add.graphics()).clear(); },
       // fondo de mosaico con un sprite (se repite en toda el área)
       mosaico(key, x = 0, y = 0, w = def.w, h = def.h, o = {}) {
         if (!escena.textures.exists(key)) return g.spr(key, 0, 0);
