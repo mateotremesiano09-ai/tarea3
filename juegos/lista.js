@@ -59,12 +59,12 @@ window.LISTA = [
   ['batalla-naval', 'Batalla Naval', 'Mesa', 'Phaser', 'Ubicá tu flota y hundí la de la CPU, que caza tus barcos cuando acierta.'],
   ['serpientes-escaleras', 'Serpientes y Escaleras', 'Mesa', 'Phaser', 'Tirá el dado y corré hasta la casilla 100 contra 3 rivales.'],
   ['ppt', 'Piedra, Papel o Tijera', 'Mesa', 'Phaser', 'Contra una IA que aprende de tus patrones. ¿Podés ganarle?'],
-  ['nim', 'Nim', 'Mesa', 'DOM', 'Sacá fósforos de una fila. Quien saca el último pierde.'],
+  ['nim', 'Nim', 'Mesa', 'Phaser', 'Sacá fósforos de una fila. Quien saca el último pierde.'],
   // ---------- Cartas y azar ----------
-  ['blackjack', 'Blackjack', 'Cartas', 'DOM', 'Llegá a 21 sin pasarte. Apuestas, doblar y banca que planta en 17.'],
-  ['mayor-menor', 'Mayor o Menor', 'Cartas', 'DOM', 'Adiviná si la próxima carta es mayor o menor y acumulá racha.'],
-  ['tragamonedas', 'Tragamonedas', 'Azar', 'Canvas', 'Tres rodillos animados, tabla de premios y saldo que se guarda.'],
-  ['caracoles', 'Carrera de Caracoles', 'Azar', 'Canvas', 'Apostá por un caracol con cuotas distintas y mirá la carrera.'],
+  ['blackjack', 'Blackjack', 'Cartas', 'Phaser', 'Llegá a 21 sin pasarte. Apuestas, doblar y banca que planta en 17.'],
+  ['mayor-menor', 'Mayor o Menor', 'Cartas', 'Phaser', 'Adiviná si la próxima carta es mayor o menor y acumulá racha.'],
+  ['tragamonedas', 'Tragamonedas', 'Azar', 'Phaser', 'Tres rodillos animados, tabla de premios y saldo que se guarda.'],
+  ['caracoles', 'Carrera de Caracoles', 'Azar', 'Phaser', 'Apostá por un caracol con cuotas distintas y mirá la carrera.'],
   // ---------- Palabras y mente ----------
   ['ahorcado', 'Ahorcado', 'Palabras', 'DOM', 'Adiviná la palabra letra por letra antes de completar el dibujo.'],
   ['palabra-oculta', 'Palabra Oculta', 'Palabras', 'DOM', 'Adiviná la palabra de 5 letras en 6 intentos con pistas de colores.'],

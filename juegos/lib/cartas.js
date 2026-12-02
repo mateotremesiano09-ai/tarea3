@@ -1,23 +1,22 @@
-// Cartas compartidas para Blackjack y Mayor o Menor (HTML + CSS, sin imágenes).
+// Cartas compartidas para Blackjack y Mayor o Menor (Phaser, pixel art). Los sprites vienen de arte/_cartas.js
+// (cada juego los incluye en su propio arte): carta, dorso, palos (4 cuadros) y caras (sota, reina, rey).
 const Cartas = (() => {
-  const PALOS = ['♠', '♥', '♦', '♣'], VAL = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-  const css = document.createElement('style');
-  css.textContent = `
-  .carta{display:inline-flex;flex-direction:column;justify-content:space-between;width:74px;height:104px;border-radius:9px;background:#fbfbf7;color:#222;padding:6px 8px;margin:4px;box-shadow:0 4px 12px #0007;font:700 18px system-ui;animation:cartaIn .25s ease;vertical-align:top}
-  .carta.roja{color:#d62839}.carta b{font-size:34px;text-align:center;line-height:1}
-  .carta span:last-child{transform:rotate(180deg)}
-  .carta.dorso{background:repeating-linear-gradient(45deg,#2b3a8a 0 6px,#3b4db0 6px 12px);border:4px solid #fbfbf7}
-  .carta.dorso *{visibility:hidden}
-  @keyframes cartaIn{from{transform:translateY(-20px) rotate(-6deg);opacity:0}}`;
-  document.head.appendChild(css);
+  const VAL = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   function mazo(n = 1) {
     const m = [];
     for (let k = 0; k < n; k++) for (let p = 0; p < 4; p++) for (let v = 0; v < 13; v++) m.push({ p, v });
     return Kit.U.shuffle(m);
   }
-  const html = (c, oculta) => {
-    const roja = c.p === 1 || c.p === 2, t = VAL[c.v] + PALOS[c.p] + '︎';
-    return `<div class="carta ${roja ? 'roja' : ''} ${oculta ? 'dorso' : ''}"><span>${t}</span><b>${PALOS[c.p]}︎</b><span>${t}</span></div>`;
-  };
-  return { mazo, html, VAL };
+  // dibuja la carta con su esquina superior izquierda en (x, y); s = escala (24x34 píxeles de arte)
+  function dibujar(g, c, x, y, o = {}) {
+    const s = o.s || 3;
+    if (o.oculta) return g.spr('dorso', x, y, { ox: 0, oy: 0, s, a: o.a });
+    g.spr('carta', x, y, { ox: 0, oy: 0, s, a: o.a });
+    const roja = c.p === 1 || c.p === 2, col = roja ? 'R' : '0';
+    g.txt(VAL[c.v], x + 5 * s, y + 5 * s, { s: Math.max(1, s * 0.75), c: col, sombra: false, a: o.a });
+    g.spr('palos', x + 5 * s, y + 11 * s, { s: s * 0.7, f: c.p, a: o.a });
+    if (c.v >= 10) g.spr('caras', x + 12 * s, y + 19 * s, { s, f: c.v - 10, a: o.a });
+    else g.spr('palos', x + 13 * s, y + 20 * s, { s: s * 1.4, f: c.p, a: o.a });
+  }
+  return { mazo, dibujar, VAL };
 })();
