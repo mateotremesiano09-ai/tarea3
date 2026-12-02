@@ -1,0 +1,2 @@
+// generado por tools/arte.js desde arte/torre-fisica.js — no editar a mano
+(window.ARTE = window.ARTE || {})['torre-fisica'] = {"tf-base":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAGCAYAAAC4s3xRAAAARElEQVR42mNYsezY/6GEGbIzJvyHYZAAMh8dE5KnhzoGYjQMJsxgZxX3HxmDBNHFcGFaqcWnnoEUQwYDZlBTcPg/lDAANlZC0PyfBFkAAAAASUVORK5CYII=",44,6,1],"tf-bloque":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAIElEQVR42mP48un/f3yYAUSsWHYMK87OmDBEFIAIfBgALiTGgQFLzd8AAAAASUVORK5CYII=",8,8,1]};

@@ -1,0 +1,2 @@
+// generado por tools/arte.js desde arte/plinko.js — no editar a mano
+(window.ARTE = window.ARTE || {})['plinko'] = {"pk-bola":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAATklEQVR42mNgQAJ83FL/kTEDNgCS+L/tPgrGUAxT9OXTfzDGqhjZJHRFIHzPxgaiGJuVJCsEKUJRCOLgUgRXCHMnsgRWRcg+J6iImAAHAPwRwSQa1FR/AAAAAElFTkSuQmCC",10,10,1],"pk-clavo":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAYAAADgzO9IAAAANklEQVR42mNgYGBg4OOW+o+MGWCCXz79B+MVy46BMVgSJgETzM6YgJCACWKVAAnAMIo96JYDAEYRQ0/Hu4ipAAAAAElFTkSuQmCC",6,6,1]};

@@ -21,7 +21,7 @@ Kit.game({
     create(g) {
       const sc = this;
       g.gr = sc.add.graphics(); g.a = 0; g.c = 0;
-      g.txt = sc.add.text(W / 2, 40, '', { fontFamily: 'system-ui', fontSize: '34px', fontStyle: 'bold', color: '#5a3a1a' }).setOrigin(0.5);
+      g.cartel = g.texto(W / 2, 40, '', { s: 4, c: '#5a3a1a' }).setOrigin(0.5);
       saque(g, -1);
     },
     update(g, dt) {
@@ -90,5 +90,5 @@ function dibujar(g) {
   }
   gr.fillStyle(0x000000, 0.15).fillEllipse(g.b.x, PISO + 4, 20, 6);
   gr.fillStyle(0xffffff).fillCircle(g.b.x, g.b.y, BR); gr.lineStyle(2, 0x4d7cff).strokeCircle(g.b.x, g.b.y, BR);
-  g.txt.setText(`${g.a}   ${g.c}`);
+  g.cartel.setText(`${g.a}   ${g.c}`);
 }

@@ -24,7 +24,7 @@ Kit.game({
       g.arq = sc.add.image(W / 2, ARCO.y + ARCO.h - 45, 'pn-arq');
       g.pel = sc.add.image(W / 2, 400, 'pn-pel').setScale(1.4);
       g.mira = sc.add.circle(0, 0, 12).setStrokeStyle(3, 0xff4d4d);
-      g.barra = sc.add.graphics(); g.txt = sc.add.text(W / 2, 450, '', { fontFamily: 'system-ui', fontSize: '18px', fontStyle: 'bold', color: '#fff' }).setOrigin(0.5);
+      g.barra = sc.add.graphics(); g.cartel = g.texto(W / 2, 450, '', { s: 2 }).setOrigin(0.5);
       g.tiros = 0; g.fase = 'apuntar'; g.pot = 0; g.potDir = 1; g.hist = [];
     },
     update(g, dt) {
@@ -32,12 +32,12 @@ Kit.game({
       g.barra.clear();
       if (g.fase === 'apuntar') {
         g.ax = Phaser.Math.Clamp(g.mouse.x, ARCO.x - 40, ARCO.x + ARCO.w + 40); g.ay = Phaser.Math.Clamp(g.mouse.y, ARCO.y - 30, ARCO.y + ARCO.h);
-        g.mira.setPosition(g.ax, g.ay).setVisible(true); g.txt.setText(`Tiro ${g.tiros + 1} de 10 · Apuntá y hacé clic`);
+        g.mira.setPosition(g.ax, g.ay).setVisible(true); g.cartel.setText(`Tiro ${g.tiros + 1} de 10 · Apuntá y hacé clic`);
         if (g.mouse.click) { g.fase = 'potencia'; g.pot = 0; g.sfx('click'); }
       } else if (g.fase === 'potencia') {
         g.pot += g.potDir * dt * (1.4 + g.tiros * 0.08); if (g.pot >= 1) { g.pot = 1; g.potDir = -1; } if (g.pot <= 0) { g.pot = 0; g.potDir = 1; }
         g.barra.fillStyle(0x000000, 0.5).fillRect(W - 60, 250, 24, 180).fillStyle(g.pot > 0.85 ? 0xff4d4d : g.pot > 0.5 ? 0xffd43b : 0x51cf66).fillRect(W - 60, 430 - 180 * g.pot, 24, 180 * g.pot);
-        g.txt.setText('Clic para fijar la potencia');
+        g.cartel.setText('Clic para fijar la potencia');
         if (g.mouse.click) patear(g, sc);
       }
     },
@@ -65,7 +65,7 @@ function patear(g, sc) {
       if (!adentro) { msg = 'Afuera'; g.sfx('bad'); }
       else if (ataja) { msg = '¡Atajó!'; g.sfx('hit'); }
       else { msg = '¡GOOOL!'; g.add(1); g.sfx('win'); sc.cameras.main.flash(200, 255, 255, 255); }
-      g.txt.setText(msg); g.tiros++;
+      g.cartel.setText(msg); g.tiros++;
       sc.time.delayedCall(1200, () => {
         if (g.tiros >= 10) return g.score >= 7 ? g.win(`${g.score} goles de 10`) : g.over(`${g.score} goles de 10 (necesitabas 7)`);
         g.pel.setPosition(W / 2, 400).setScale(1.4); g.arq.setPosition(W / 2, ARCO.y + ARCO.h - 45).setAngle(0); g.fase = 'apuntar';

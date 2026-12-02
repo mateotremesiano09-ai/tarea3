@@ -165,6 +165,12 @@ const Kit = (() => {
         const gr = sc.make.graphics({ x: 0, y: 0, add: false }); fn(gr); gr.generateTexture(key, w, h); gr.destroy(); return key;
       },
       hayArte: key => !!(escena && escena.textures.exists(key)),
+      // texto persistente con la fuente pixel (para juegos Phaser nativos): devuelve un BitmapText de Phaser
+      texto(x, y, str, o = {}) {
+        const t = escena.add.bitmapText(x, y, 'pix', String(str)).setScale(o.s || 2).setOrigin(0.5);
+        if (o.c) t.setTint(color(o.c)[0]);
+        return t;
+      },
     }, U);
 
     // ---------- dibujo inmediato (pool de objetos de Phaser reutilizados cada cuadro) ----------

@@ -49,6 +49,15 @@ Kit.game({
 function nuevoBloque(g) {
   const sc = g.scene, w = Phaser.Math.Between(50, 120), h = Phaser.Math.Between(24, 44), key = `tf-b${w}x${h}`;
   const col = Phaser.Display.Color.HSVToRGB(Math.random(), 0.55, 0.95).color;
+  if (sc.textures.exists('tf-bloque') && !sc.textures.exists(key)) {
+    // bloque pixel: ladrillo de arte repetido a 3x, teñido con el color al azar
+    const src = sc.textures.get('tf-bloque').getSourceImage(), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false;
+    for (let y = 0; y < h; y += 24) for (let x = 0; x < w; x += 24) cx.drawImage(src, x, y, 24, 24);
+    cx.globalCompositeOperation = 'multiply'; cx.fillStyle = '#' + col.toString(16).padStart(6, '0'); cx.fillRect(0, 0, w, h);
+    cx.globalCompositeOperation = 'source-over'; cx.strokeStyle = '#0e0b1a'; cx.lineWidth = 2; cx.strokeRect(1, 1, w - 2, h - 2);
+    sc.textures.addCanvas(key, cv);
+  }
   g.tex(key, w, h, gr => { gr.fillStyle(col); gr.fillRect(0, 0, w, h); gr.fillStyle(0xffffff, 0.25); gr.fillRect(0, 0, w, 5); gr.lineStyle(2, 0x000000, 0.25); gr.strokeRect(1, 1, w - 2, h - 2); });
   g.actual = sc.matter.add.image(g.gx, sc.cameras.main.scrollY + 80, key, null, { friction: 0.9, frictionStatic: 1, restitution: 0.02, density: 0.003 });
   g.actual.setStatic(true);

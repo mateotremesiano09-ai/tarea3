@@ -19,7 +19,7 @@ Kit.game({
       g.p = sc.add.image(W / 2, H - 80, 'eb-yo'); g.nucleo = sc.add.circle(W / 2, H - 76, 3, 0xffffff);
       g.balas = []; g.fase = 0; g.faseT = 0; g.emit = 0; g.ang = 0; g.vidas = 3; g.inv = 0; g.roce = 0;
       g.pool = [];
-      g.txt = sc.add.text(W / 2, 30, '', { fontFamily: 'system-ui', fontSize: '15px', color: '#cdb4ff' }).setOrigin(0.5);
+      g.cartel = g.texto(W / 2, 30, '', { s: 2, c: '#cdb4ff' }).setOrigin(0.5);
     },
     update(g, dt) {
       const sc = this, p = g.p;
@@ -59,7 +59,7 @@ Kit.game({
       }
       g.balas = vivas;
       g.score = Math.floor(g.t * 10) + g.roce * 5;
-      g.txt.setText(['Espiral', 'Anillos', 'Ráfagas', 'Lluvia', 'Molinete'][g.fase]);
+      g.cartel.setText(['Espiral', 'Anillos', 'Ráfagas', 'Lluvia', 'Molinete'][g.fase]);
       g.hud(`Vidas ${g.vidas} · Roces ${g.roce} · ${Math.floor(g.t)} s`);
     },
   },

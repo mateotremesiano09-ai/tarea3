@@ -42,7 +42,7 @@ function ab(b, d, alfa, beta, max) {
   }
   return best;
 }
-function ronda(g) { g.b = g.grid(CO, RO, 0); g.turn = g.round % 2 ? 2 : 1; g.bloque = 1; g.usaBloque = false; g.drop = null; g.line = null; g.wait = 0; g.depth = [2, 3, 5, 6, 7][Math.min(g.round, 4)]; }
+function ronda(g) { g.b = g.grid(CO, RO, 0); g.turn = g.round % 2 ? 2 : 1; g.bloque = 1; g.usaBloque = false; g.drop = null; g.raya = null; g.wait = 0; g.depth = [2, 3, 5, 6, 7][Math.min(g.round, 4)]; }
 
 Kit.game({
   w: W, h: H, px: 5, bg: '0', medallas: [2, 4, 6],
@@ -75,7 +75,7 @@ Kit.game({
     if (g.drop) g.spr('ficha', g.drop.c * C + C / 2, g.drop.y, { s: 4.6, t: COLF[g.drop.p] });
     for (let r = 0; r < RO; r++) for (let c = 0; c < CO; c++) if (g.b[r][c]) g.spr('ficha', c * C + C / 2, TOP + r * C + C / 2, { s: 4.6, t: COLF[g.b[r][c]] });
     for (let r = 0; r < RO; r++) for (let c = 0; c < CO; c++) g.spr('celda', c * C, TOP + r * C, { ox: 0, oy: 0, s: C / 14 });
-    if (g.line) { const [[r1, c1], [r2, c2]] = g.line; g.linea(c1 * C + C / 2, TOP + r1 * C + C / 2, c2 * C + C / 2, TOP + r2 * C + C / 2, '5', 8); }
+    if (g.raya) { const [[r1, c1], [r2, c2]] = g.raya; g.linea(c1 * C + C / 2, TOP + r1 * C + C / 2, c2 * C + C / 2, TOP + r2 * C + C / 2, '5', 8); }
     if (g.boton(`Bloque ${g.bloque}`, W - 110, 4, 104, 26, { s: 1, c: '2', desactivado: !g.bloque || g.turn !== 1 || !!g.drop || !g.playing })) g.usaBloque = true;
     g.txt(`Ronda ${g.round + 1}`, 8, 16, { al: 'l', s: 2, c: '4' });
   },
@@ -86,7 +86,7 @@ function despues(g) {
   const p = g.ultimo === 3 ? 1 : g.ultimo; // el bloque cuenta como jugada tuya
   const l = gana(g.b, p);
   if (l) {
-    g.line = l;
+    g.raya = l;
     if (p === 1) { g.add(1); g.sfx('win'); g.float('¡Ganaste la ronda!', W / 2, TOP / 2, '5'); g.wait = 1.6; }
     else { g.sfx('lose'); g.perdio = true; g.wait = 1.2; }
     return;

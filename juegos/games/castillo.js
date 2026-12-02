@@ -31,7 +31,7 @@ Kit.game({
         if (e.hp <= 0) { g.add(e.pts); g.kills++; sc.tweens.add({ targets: e, alpha: 0, angle: -90, duration: 300, onComplete: () => e.destroy() }); e.body.enable = false; }
       });
       g.muro = 100; g.ola = 0; g.quedan = 0; g.spawn = 0; g.pausa = 1; g.carga = 0; g.triple = false; g.dano = 1; g.kills = 0; g.mejora = null;
-      g.panel = sc.add.container(W / 2, H / 2).setDepth(20).setVisible(false);
+      g.menuMejoras = sc.add.container(W / 2, H / 2).setDepth(20).setVisible(false);
     },
     update(g, dt) {
       const sc = this;
@@ -77,13 +77,13 @@ Kit.game({
 function ofrecer(g, sc) {
   g.mejora = true; g.ofrecida = true;
   const ops = [['Flecha triple', () => (g.triple = true), g.triple], ['Reparar muralla (+40)', () => (g.muro = Math.min(100, g.muro + 40)), false], ['Más daño (+1)', () => g.dano++, false]].filter(o => !o[2]);
-  g.panel.removeAll(true);
-  g.panel.add(sc.add.rectangle(0, 0, 420, 220, 0x141a2e, 0.95).setStrokeStyle(2, 0x5b8cff));
-  g.panel.add(sc.add.text(0, -80, 'Elegí una mejora', { fontFamily: 'system-ui', fontSize: '22px', fontStyle: 'bold', color: '#fff' }).setOrigin(0.5));
+  g.menuMejoras.removeAll(true);
+  g.menuMejoras.add(sc.add.rectangle(0, 0, 420, 220, 0x141a2e, 0.95).setStrokeStyle(2, 0x5b8cff));
+  g.menuMejoras.add(g.texto(0, -80, 'Elegí una mejora', { s: 3 }).setOrigin(0.5));
   ops.forEach(([n, f], i) => {
     const b = sc.add.text(0, -30 + i * 44, n, { fontFamily: 'system-ui', fontSize: '18px', color: '#fff', backgroundColor: '#2b3a6e', padding: { x: 14, y: 8 } }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    b.on('pointerdown', () => { f(); g.sfx('power'); g.panel.setVisible(false); g.mejora = null; g.pausa = 0.5; g.carga = 0; g.esperarSoltar = true; });
-    g.panel.add(b);
+    b.on('pointerdown', () => { f(); g.sfx('power'); g.menuMejoras.setVisible(false); g.mejora = null; g.pausa = 0.5; g.carga = 0; g.esperarSoltar = true; });
+    g.menuMejoras.add(b);
   });
-  g.panel.setVisible(true);
+  g.menuMejoras.setVisible(true);
 }

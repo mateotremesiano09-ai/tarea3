@@ -21,7 +21,7 @@ Kit.game({
       g.slots = PREMIOS.map((v, i) => {
         const col = v >= 50 ? 0xffd23d : v >= 10 ? 0xff8a3d : v >= 5 ? 0x4ad991 : 0x4d7cff;
         sc.add.rectangle(i * sw + sw / 2, SLOT_Y + 30, sw - 8, 40, col, 0.35);
-        sc.add.text(i * sw + sw / 2, SLOT_Y + 30, 'x' + v, { fontFamily: 'system-ui', fontSize: '16px', fontStyle: 'bold', color: '#fff' }).setOrigin(0.5);
+        g.texto(i * sw + sw / 2, SLOT_Y + 30, 'x' + v, { s: 2 }).setOrigin(0.5);
         const s = sc.matter.add.rectangle(i * sw + sw / 2, SLOT_Y + 40, sw - 10, 20, { isStatic: true, isSensor: true }); s.premio = v; return s;
       });
       sc.matter.world.on('collisionstart', ev => {
@@ -29,7 +29,7 @@ Kit.game({
           const [s, b] = pr.bodyA.premio ? [pr.bodyA, pr.bodyB] : pr.bodyB.premio ? [pr.bodyB, pr.bodyA] : [];
           if (!s || !b.gameObject || b.gameObject.contada) continue;
           b.gameObject.contada = true; g.add(s.premio); g.sfx(s.premio >= 10 ? 'win' : 'coin');
-          const t = sc.add.text(b.position.x, SLOT_Y - 20, '+' + s.premio, { fontFamily: 'system-ui', fontSize: '22px', fontStyle: 'bold', color: '#ffd23d' }).setOrigin(0.5);
+          const t = g.texto(b.position.x, SLOT_Y - 20, '+' + s.premio, { s: 3, c: '#ffd23d' }).setOrigin(0.5);
           sc.tweens.add({ targets: t, y: t.y - 60, alpha: 0, duration: 900, onComplete: () => t.destroy() });
           sc.time.delayedCall(600, () => b.gameObject && b.gameObject.destroy());
         }

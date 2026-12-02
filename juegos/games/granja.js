@@ -40,9 +40,9 @@ Kit.game({
         const b = sc.add.text(bx, 60, `${i + 1} ${h}${CULT[h] ? ' $' + CULT[h].costo : ''}`, { fontFamily: 'system-ui', fontSize: '13px', fontStyle: 'bold', color: '#fff', backgroundColor: '#3a2a12', padding: { x: 6, y: 6 } }).setInteractive({ useHandCursor: true });
         b.on('pointerdown', () => { g.herr = h; g.sfx('click'); }); g.botones[h] = b; bx += b.width + 8;
       });
-      g.info = sc.add.text(OX, 18, '', { fontFamily: 'system-ui', fontSize: '17px', fontStyle: 'bold', color: '#fff' });
+      g.info = g.texto(OX, 18, '', { s: 2 });
       const PX = OX + COLS * PS + 30, estilo = { fontFamily: 'system-ui', fontSize: '14px', color: '#fff', lineSpacing: 4, wordWrap: { width: 270 } };
-      g.panel = sc.add.text(PX, OY - 10, '', estilo);
+      g.panelInfo = sc.add.text(PX, OY - 10, '', estilo);
       g.ped = [0, 1].map(i => sc.add.text(PX, OY + 84 + i * 120, '', estilo));
       g.entregar = [0, 1].map(i => { const b = sc.add.text(PX, OY + 134 + i * 120, 'Entregar', { fontFamily: 'system-ui', fontSize: '14px', fontStyle: 'bold', color: '#fff', backgroundColor: '#1971c2', padding: { x: 8, y: 5 } }).setInteractive({ useHandCursor: true }); b.on('pointerdown', () => entregar(g, i)); return b; });
       g.vender = sc.add.text(OX + COLS * PS + 30, H - 50, 'Vender todo al mercado (60%)', { fontFamily: 'system-ui', fontSize: '14px', fontStyle: 'bold', color: '#fff', backgroundColor: '#5f3dc4', padding: { x: 8, y: 6 } }).setInteractive({ useHandCursor: true });
@@ -66,7 +66,7 @@ Kit.game({
       }
       g.info.setText(`Día ${g.dia}/3 · $${g.plata} (meta $${META[g.dia - 1]}) · ${Math.ceil(g.tiempo)} s`);
       const inv = Object.entries(g.inv).map(([t, q]) => `${t}: ${q}`).join('   ');
-      g.panel.setText(`Cosecha:\n${inv}\n\nPedidos:`);
+      g.panelInfo.setText(`Cosecha:\n${inv}\n\nPedidos:`);
       g.pedidos.forEach((o, i) => {
         const b = g.entregar[i];
         if (!o) { g.ped[i].setText('(esperando cliente)'); b.setVisible(false); return; }

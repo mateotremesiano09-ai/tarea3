@@ -69,4 +69,4 @@ function explotar(g, x, y) {
   g.scene.tweens.add({ targets: c, radius: 40, alpha: 0, duration: 400, onComplete: () => c.destroy() });
   for (let i = 0; i < 6; i++) { const b = g.scene.add.circle(x + Phaser.Math.Between(-10, 10), y, Phaser.Math.Between(2, 5), 0xbfe6ff, 0.7); g.scene.tweens.add({ targets: b, y: MAR, alpha: 0, duration: 1500 + Math.random() * 800, onComplete: () => b.destroy() }); }
 }
-function flotar(g, x, y, t) { const o = g.scene.add.text(x, y, t, { fontFamily: 'system-ui', fontSize: '18px', fontStyle: 'bold', color: '#ffd43b' }).setOrigin(0.5); g.scene.tweens.add({ targets: o, y: y - 40, alpha: 0, duration: 900, onComplete: () => o.destroy() }); }
+function flotar(g, x, y, t) { const o = g.texto(x, y, t, { s: 2, c: '#ffd43b' }).setOrigin(0.5); g.scene.tweens.add({ targets: o, y: y - 40, alpha: 0, duration: 900, onComplete: () => o.destroy() }); }

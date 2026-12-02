@@ -61,7 +61,7 @@ Kit.game({
       if (!g.siguiente) { g.nivel = 1; g.vidas = 3; g.maxB = 1; g.alcance = 2; g.vel = 4; } g.siguiente = false; g.pasando = false;
       nivel(g);
       g.capa = sc.add.layer(); g.pool = [];
-      g.texto = sc.add.text(W / 2, H / 2, '', { fontFamily: 'system-ui', fontSize: '28px', fontStyle: 'bold', color: '#fff', stroke: '#000', strokeThickness: 5 }).setOrigin(0.5).setDepth(10);
+      g.cartel = g.texto(W / 2, H / 2, '', { s: 4 }).setOrigin(0.5).setDepth(10);
     },
     update(g, dt) {
       const sc = this, p = g.p;
@@ -93,7 +93,7 @@ Kit.game({
       g.enem = g.enem.filter(e => !e.muerto);
       if (g.inv <= 0 && enLlama(pcx, pcy)) morir(g);
       if (!g.enem.length && !g.pasando) {
-        g.pasando = true; g.add(500); g.sfx('win'); g.texto.setText('¡Nivel completo!');
+        g.pasando = true; g.add(500); g.sfx('win'); g.cartel.setText('¡Nivel completo!');
         sc.time.delayedCall(1300, () => { g.pasando = false; if (g.nivel >= 3) return g.win(`Limpiaste los 3 niveles: ${g.score} puntos`); g.nivel++; g.siguiente = true; sc.scene.restart(); });
       }
       dibujar(g, sc);

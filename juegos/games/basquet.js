@@ -51,7 +51,7 @@ Kit.game({
         // canasta: la pelota baja cruzando la línea del aro entre los dos fierros
         if (!g.paso && p.body.velocity.y > 0 && Math.abs(p.y - g.aro.y) < 12 && Math.abs(p.x - g.aro.x) < g.aro.ancho / 2 - 12) {
           g.paso = true; const pts = g.toco ? 1 : 2; g.add(pts); g.sfx(pts === 2 ? 'win' : 'coin');
-          const t = sc.add.text(g.aro.x, g.aro.y - 40, pts === 2 ? '¡Limpia! +2' : '+1', { fontFamily: 'system-ui', fontSize: '24px', fontStyle: 'bold', color: '#ffd43b' }).setOrigin(0.5);
+          const t = g.texto(g.aro.x, g.aro.y - 40, pts === 2 ? '¡Limpia! +2' : '+1', { s: 3, c: '#ffd43b' }).setOrigin(0.5);
           sc.tweens.add({ targets: t, y: t.y - 50, alpha: 0, duration: 900, onComplete: () => t.destroy() });
           sc.tweens.add({ targets: g.red, scaleY: 1.25, yoyo: true, duration: 120 });
         }

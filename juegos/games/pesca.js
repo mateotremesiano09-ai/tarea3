@@ -19,12 +19,12 @@ Kit.game({
       const gr = sc.add.graphics();
       gr.fillGradientStyle(0x4dabf7, 0x4dabf7, 0x0b3d6b, 0x0b3d6b).fillRect(0, AGUA, W, H - AGUA);
       gr.fillStyle(0x6b8e23).fillRect(0, AGUA - 20, 150, 30); gr.fillStyle(0x8b5a2b).fillRect(60, AGUA - 70, 90, 50);
-      g.persona = sc.add.graphics(); g.linea = sc.add.graphics(); g.ui = sc.add.graphics();
+      g.persona = sc.add.graphics(); g.sedal = sc.add.graphics(); g.ui = sc.add.graphics();
       g.peces = [];
       for (let i = 0; i < 9; i++) nuevoPez(g);
       g.fase = 'listo'; g.carga = 0; g.anz = null; g.tiempo = 120; g.capturas = 0;
-      g.msg = sc.add.text(W / 2, 30, '', { fontFamily: 'system-ui', fontSize: '20px', fontStyle: 'bold', color: '#0b2545' }).setOrigin(0.5);
-      g.exc = sc.add.text(0, 0, '¡!', { fontFamily: 'system-ui', fontSize: '34px', fontStyle: 'bold', color: '#e03131' }).setOrigin(0.5).setVisible(false);
+      g.msg = g.texto(W / 2, 30, '', { s: 3, c: '#0b2545' }).setOrigin(0.5);
+      g.exc = g.texto(0, 0, '¡!', { s: 4, c: '#e03131' }).setOrigin(0.5).setVisible(false);
     },
     update(g, dt) {
       const sc = this, apretado = g.down(' ') || g.mouse.down, toque = g.hit(' ') || g.mouse.click;
@@ -42,7 +42,7 @@ Kit.game({
           if (f.img.x < -40 || f.img.x > W + 40) { f.dir *= -1; f.img.y = Phaser.Math.Between(...f.t.prof); }
         }
       }
-      g.linea.clear(); g.ui.clear();
+      g.sedal.clear(); g.ui.clear();
       if (g.fase === 'listo') {
         g.msg.setText(`Tiempo ${Math.ceil(g.tiempo)} s · Mantené apretado para lanzar`);
         if (apretado) { g.carga = Math.min(1, g.carga + dt * 0.8); g.ui.fillStyle(0x000000, 0.4).fillRect(100, AGUA - 160, 120, 10).fillStyle(0xe8590c).fillRect(100, AGUA - 160, 120 * g.carga, 10); }
@@ -76,7 +76,7 @@ Kit.game({
         if (g.progreso >= 1) { g.add(f.t.pts); g.capturas++; g.sfx('win'); flotar(g, f.img.x, f.img.y, `${f.t.n} +${f.t.pts}`); f.img.destroy(); g.peces.splice(g.peces.indexOf(f), 1); nuevoPez(g); reset(g); }
         else if (g.progreso <= 0) { g.msg.setText('Se cortó la línea'); g.sfx('lose'); f.enganchado = false; f.interes = false; reset(g); }
       }
-      if (g.anz) { g.linea.lineStyle(1, 0x222222).lineBetween(punta.x, punta.y, g.anz.x, g.anz.y).fillStyle(0xe03131).fillCircle(g.anz.x, Math.max(AGUA - 4, g.anz.y - 12), 4); }
+      if (g.anz) { g.sedal.lineStyle(1, 0x222222).lineBetween(punta.x, punta.y, g.anz.x, g.anz.y).fillStyle(0xe03131).fillCircle(g.anz.x, Math.max(AGUA - 4, g.anz.y - 12), 4); }
       g.hud(`Capturas ${g.capturas}`);
     },
   },
@@ -88,4 +88,4 @@ function nuevoPez(g) {
   g.peces.push({ img, t, dir: Math.random() < 0.5 ? -1 : 1, interes: false, enganchado: false });
 }
 function reset(g) { g.anz = null; g.fase = 'listo'; g.exc.setVisible(false); g.peces.forEach(f => (f.interes = false)); }
-function flotar(g, x, y, t) { const o = g.scene.add.text(x, y, t, { fontFamily: 'system-ui', fontSize: '18px', fontStyle: 'bold', color: '#fff', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5); g.scene.tweens.add({ targets: o, y: y - 50, alpha: 0, duration: 1200, onComplete: () => o.destroy() }); }
+function flotar(g, x, y, t) { const o = g.texto(x, y, t, { s: 2 }).setOrigin(0.5); g.scene.tweens.add({ targets: o, y: y - 50, alpha: 0, duration: 1200, onComplete: () => o.destroy() }); }

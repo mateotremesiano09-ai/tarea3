@@ -19,8 +19,8 @@ Kit.game({
   controls: 'Elegí un material abajo (o teclas 0-7) y pintá con el mouse · probá tirarle fuego a la madera con aceite · + y - cambian el pincel · C limpia todo',
   init(g) {
     g.c = new Uint8Array(GW * GH); g.life = new Uint8Array(GW * GH); g.sel = 1; g.brush = 3;
-    g.tex = g.scene.textures.exists('arena') ? g.scene.textures.get('arena') : g.scene.textures.createCanvas('arena', GW, GH);
-    g.img = g.tex.getContext().createImageData(GW, GH); g.cuenta = new Array(8).fill(0); g.huboMadera = true;
+    g.lienzo = g.scene.textures.exists('arena') ? g.scene.textures.get('arena') : g.scene.textures.createCanvas('arena', GW, GH);
+    g.img = g.lienzo.getContext().createImageData(GW, GH); g.cuenta = new Array(8).fill(0); g.huboMadera = true;
     g.retos = g.shuffle(RETOS.map((r, i) => i)).slice(0, 3).map(i => ({ i, ok: false }));
     for (let x = 0; x < GW; x++) for (let y = GH - 3; y < GH; y++) g.c[y * GW + x] = E.piedra;
     // escena de ejemplo para que no arranque vacío: montaña de arena, pileta con agua y una plataforma de madera con aceite
@@ -56,7 +56,7 @@ Kit.game({
       const v = g.c[i], [r, gg, b] = RGB[v], n = v === E.fuego ? Math.random() * 80 : v ? ((i * 2654435761) >>> 28) * 3 : 0;
       d[i * 4] = Math.min(255, r + n); d[i * 4 + 1] = Math.min(255, gg + (v === E.fuego ? n : n * 0.6)); d[i * 4 + 2] = b + (v === E.fuego ? 0 : n * 0.3); d[i * 4 + 3] = 255;
     }
-    g.tex.getContext().putImageData(g.img, 0, 0); g.tex.refresh();
+    g.lienzo.getContext().putImageData(g.img, 0, 0); g.lienzo.refresh();
     g.spr('arena', 0, 0, { ox: 0, oy: 0, s: S });
     if (g.mouse.y < GH * S) g.circ(g.mouse.x, g.mouse.y, g.brush * S, '5', 0.15);
     g.retos.forEach((r, k) => { g.txt(RETOS[r.i][0], 26, 14 + k * 16, { al: 'l', s: 1, c: r.ok ? 'Y' : '5' }); g.spr('estrella', 12, 14 + k * 16, { s: 1.6, a: r.ok ? 1 : 0.25 }); });
