@@ -1,60 +1,27 @@
-// Mascota Virtual (DOM + SVG): necesidades que bajan en tiempo real (también con el juego cerrado, más lento),
+// Mascota Virtual (Phaser, pixel art): necesidades que bajan en tiempo real (también con el juego cerrado, más lento),
 // etapas de crecimiento, monedas que se ganan jugando y salud que cae si la descuidás.
-const NACE = 20; // segundos que tarda el huevo (antes 2 minutos: arranque demasiado lento)
+// Rejugable: cada mascota nace de un color distinto, al jugar se tira una moneda que podés atrapar (más monedas
+// si la agarrás), y si de joven la cuidaste bien llega a adulta dorada.
+const W = 760, H = 480, NACE = 20; // segundos que tarda el huevo
 const ETAPAS = [[0, 'Huevo'], [NACE / 60, 'Bebé'], [10, 'Joven'], [30, 'Adulto'], [90, 'Anciano sabio']]; // minutos de vida
-const css = document.createElement('style');
-css.textContent = `.ms{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:600px){.ms{grid-template-columns:1fr}}
-.ms-b{display:grid;grid-template-columns:90px 1fr 36px;gap:6px;align-items:center;margin:6px 0;font-size:14px}
-.ms-b div{height:12px;background:#26304d;border-radius:6px;overflow:hidden}.ms-b span{display:block;height:100%}
-.ms-pet{background:radial-gradient(#22305a,#121830);border-radius:16px;height:260px;display:flex;align-items:center;justify-content:center;position:relative}
-.ms-a{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}`;
-document.head.appendChild(css);
+const COLORES = ['C', 'M', 'L', 'O', 'm'];
+const ACC = [['comer', 'Comida (5)', 0], ['snack', 'Golosina (2)', 1], ['jugar', 'Jugar', 2], ['bañar', 'Bañar', 3], ['dormir', 'Dormir', 4], ['remedio', 'Remedio (15)', 5]];
 
-function petSVG(g) {
-  const s = g.s, etapa = ETAPAS.filter(e => s.edad / 60 >= e[0]).pop()[1];
-  if (etapa === 'Huevo') return `<svg width="140" height="170" viewBox="0 0 140 170" style="transform-origin:50% 90%;animation:msh 1.2s ease-in-out infinite"><style>@keyframes msh{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}</style><ellipse cx="70" cy="95" rx="52" ry="68" fill="#f4ecd8"/><path d="M30 90l15-10 15 10 15-10 15 10 15-10 15 10" stroke="#c9b48a" stroke-width="4" fill="none"/></svg>`;
-  const tam = { 'Bebé': 0.7, 'Joven': 0.85, 'Adulto': 1, 'Anciano sabio': 1 }[etapa];
-  const feliz = s.felicidad > 60 && s.hambre > 40, triste = s.felicidad < 30 || s.salud < 50;
-  const color = s.salud < 40 ? '#9bbf7a' : '#7dd3fc';
-  const boca = feliz ? 'M55 105 Q70 122 85 105' : triste ? 'M55 115 Q70 100 85 115' : 'M58 110 L82 110';
-  const ojos = s.durmiendo ? '<path d="M45 85h16M79 85h16" stroke="#123" stroke-width="4"/>' : `<circle cx="53" cy="85" r="7" fill="#123"/><circle cx="87" cy="85" r="7" fill="#123"/><circle cx="55" cy="82" r="2.5" fill="#fff"/><circle cx="89" cy="82" r="2.5" fill="#fff"/>`;
-  const sucio = s.higiene < 35 ? '<circle cx="40" cy="120" r="6" fill="#7a5a3a" opacity=".7"/><circle cx="100" cy="70" r="5" fill="#7a5a3a" opacity=".7"/><circle cx="95" cy="125" r="4" fill="#7a5a3a" opacity=".7"/>' : '';
-  const barba = etapa === 'Anciano sabio' ? '<path d="M50 118 Q70 160 90 118" fill="#eee"/>' : '';
-  return `<svg width="${170 * tam}" height="${170 * tam}" viewBox="0 0 140 150" style="animation:${s.durmiendo ? 'none' : 'msb 1.6s ease-in-out infinite'}">
-    <style>@keyframes msb{50%{transform:translateY(-6px)}}</style>
-    <ellipse cx="70" cy="142" rx="40" ry="6" fill="#0005"/>
-    <path d="M20 95 Q20 30 70 30 Q120 30 120 95 Q120 140 70 140 Q20 140 20 95Z" fill="${color}"/>
-    <path d="M40 40 L30 12 L58 32Z M100 40 L110 12 L82 32Z" fill="${color}"/>
-    ${ojos}<path d="${boca}" stroke="#123" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <circle cx="40" cy="102" r="7" fill="#ff9aa9" opacity=".6"/><circle cx="100" cy="102" r="7" fill="#ff9aa9" opacity=".6"/>${sucio}${barba}
-    ${s.durmiendo ? '<text x="105" y="35" fill="#fff" font-size="20" font-weight="800">z z</text>' : ''}</svg>`;
-}
-function barra(n, v, c) { return `<div class="ms-b"><b>${n}</b><div><span style="width:${v}%;background:${v < 25 ? '#ff5d5d' : c}"></span></div><span>${Math.round(v)}</span></div>`; }
-function render(g) {
-  const s = g.s, etapa = ETAPAS.filter(e => s.edad / 60 >= e[0]).pop()[1];
-  g.el.innerHTML = `<div class="ms"><div><div class="ms-pet">${petSVG(g)}</div>
-    <p class="ui-msg"><b>${s.nombre}</b> · ${etapa} · ${Math.floor(s.edad / 60)} min de vida · ${s.monedas} monedas</p></div>
-    <div>${barra('Hambre', s.hambre, '#ffb020')}${barra('Felicidad', s.felicidad, '#ff6bd6')}${barra('Energía', s.energia, '#5b8cff')}${barra('Higiene', s.higiene, '#4ad991')}${barra('Salud', s.salud, '#e6ebff')}
-    <div class="ms-a">
-      <button class="ui-btn" data-a="comer" ${s.monedas < 5 || s.durmiendo ? 'disabled' : ''}>Comida (5 monedas)</button>
-      <button class="ui-btn" data-a="snack" ${s.monedas < 2 || s.durmiendo ? 'disabled' : ''}>Golosina (2)</button>
-      <button class="ui-btn" data-a="jugar" ${s.durmiendo || s.energia < 10 ? 'disabled' : ''}>Jugar (+3 monedas)</button>
-      <button class="ui-btn" data-a="bañar" ${s.durmiendo ? 'disabled' : ''}>Bañar</button>
-      <button class="ui-btn" data-a="dormir">${s.durmiendo ? 'Despertar' : 'Dormir'}</button>
-      <button class="ui-btn" data-a="remedio" ${s.monedas < 15 || s.salud > 80 ? 'disabled' : ''}>Remedio (15)</button>
-    </div><p class="ui-msg">${g.msg || ''}</p></div></div>`;
-  g.el.querySelectorAll('[data-a]').forEach(b => (b.onclick = () => accion(g, b.dataset.a)));
-}
+const etapa = s => ETAPAS.filter(e => s.edad / 60 >= e[0]).pop()[1];
 function accion(g, a) {
   const s = g.s, c = (k, v) => (s[k] = Math.max(0, Math.min(100, s[k] + v)));
-  if (s.edad < NACE) { g.msg = 'Todavía es un huevo: esperá a que nazca.'; return render(g); }
-  if (a === 'comer') { s.monedas -= 5; c('hambre', 35); c('salud', 3); g.msg = '¡Ñam!'; }
-  if (a === 'snack') { s.monedas -= 2; c('hambre', 10); c('felicidad', 10); c('salud', -2); g.msg = 'Le encantó, pero no abuses.'; }
-  if (a === 'jugar') { c('felicidad', 20); c('energia', -12); c('hambre', -6); c('higiene', -5); s.monedas += 3; g.msg = '¡Qué divertido! +3 monedas'; }
-  if (a === 'bañar') { c('higiene', 50); c('felicidad', -5); g.msg = 'Limpito.'; }
+  if (s.edad < NACE) { g.msg = 'Todavía es un huevo: esperá a que nazca.'; return; }
+  if (a === 'comer') { if (s.monedas < 5 || s.durmiendo) return; s.monedas -= 5; c('hambre', 35); c('salud', 3); g.msg = '¡Ñam!'; }
+  if (a === 'snack') { if (s.monedas < 2 || s.durmiendo) return; s.monedas -= 2; c('hambre', 10); c('felicidad', 10); c('salud', -2); g.msg = 'Le encantó, pero no abuses.'; }
+  if (a === 'jugar') {
+    if (s.durmiendo || s.energia < 10) return;
+    c('felicidad', 20); c('energia', -12); c('hambre', -6); c('higiene', -5); s.monedas += 2;
+    g.moneda = { x: g.rnd(80, 300), y: 60, vy: 0 }; g.msg = '¡Atrapá la moneda que tiró! (+2 y +3 si la agarrás)';
+  }
+  if (a === 'bañar') { if (s.durmiendo) return; c('higiene', 50); c('felicidad', -5); g.msg = 'Limpito.'; g.burst(190, 260, 'C', 16); }
   if (a === 'dormir') { s.durmiendo = !s.durmiendo; g.msg = s.durmiendo ? 'Buenas noches...' : '¡Buen día!'; }
-  if (a === 'remedio') { s.monedas -= 15; c('salud', 40); g.msg = 'Se siente mejor.'; }
-  g.sfx('click'); g.save('mascota', s); render(g);
+  if (a === 'remedio') { if (s.monedas < 15 || s.salud > 80) return; s.monedas -= 15; c('salud', 40); g.msg = 'Se siente mejor.'; }
+  g.sfx('click'); g.save('mascota', s); g.salta = 0.3;
 }
 function pasar(g, seg) { // simula el paso del tiempo
   const s = g.s, c = (k, v) => (s[k] = Math.max(0, Math.min(100, s[k] + v)));
@@ -66,24 +33,67 @@ function pasar(g, seg) { // simula el paso del tiempo
   if (s.durmiendo && s.energia >= 100) s.durmiendo = false;
   const mal = ['hambre', 'felicidad', 'higiene', 'energia'].filter(k => s[k] < 15).length;
   c('salud', mal ? -seg * 0.12 * mal : seg * 0.03);
+  // cuidado de joven: promedio de las necesidades mientras crece (decide si llega dorada)
+  if (etapa(s) === 'Joven') { s.cuidado = (s.cuidado ?? 70) * 0.999 + ((s.hambre + s.felicidad + s.higiene + s.salud) / 4) * 0.001; }
 }
 
 Kit.game({
-  dom: true, w: 760, scoreLabel: 'Minutos de vida',
-  controls: 'Cuidá sus necesidades. Jugar da monedas para comprar comida. Se guarda solo y sigue viviendo (más despacio) aunque cierres el juego.',
+  w: W, h: H, px: 6, bg: '1', scoreLabel: 'Minutos de vida', medallas: [10, 30, 90],
+  controls: 'Cuidá sus necesidades · jugar da monedas para comprar comida · se guarda solo y sigue viviendo (más despacio) aunque cierres el juego',
   init(g) {
     g.s = g.load('mascota', null);
-    if (!g.s || g.s.salud <= 0) g.s = { nombre: g.pick(['Pipo', 'Luna', 'Toto', 'Kiwi', 'Nube']), edad: 0, hambre: 80, felicidad: 80, energia: 80, higiene: 80, salud: 100, monedas: 20, durmiendo: false, t: Date.now() };
+    if (!g.s || g.s.salud <= 0) g.s = { nombre: g.pick(['Pipo', 'Luna', 'Toto', 'Kiwi', 'Nube']), color: g.pick(COLORES), edad: 0, hambre: 80, felicidad: 80, energia: 80, higiene: 80, salud: 100, monedas: 20, durmiendo: false, t: Date.now() };
+    g.s.color = g.s.color || 'C';
     const fuera = Math.min(6 * 3600, (Date.now() - (g.s.t || Date.now())) / 1000);
-    if (fuera > 60) { pasar(g, fuera * 0.25); g.msg = `Estuviste ${Math.round(fuera / 60)} min afuera.`; }
-    g.acc = 0; render(g);
+    g.msg = fuera > 60 ? `Estuviste ${Math.round(fuera / 60)} min afuera.` : '';
+    if (fuera > 60) pasar(g, fuera * 0.25);
+    g.acc = 0; g.moneda = null; g.salta = 0;
   },
   update(g, dt) {
-    pasar(g, dt); g.acc += dt;
-    if (g.acc > 3 && !g.mouse.down) { g.acc = 0; // se redibuja cada 3 s (las acciones redibujan al instante)
-      g.s.t = Date.now(); g.save('mascota', g.s); render(g); }
+    pasar(g, dt); g.acc += dt; g.salta = Math.max(0, g.salta - dt);
+    if (g.moneda) {
+      const m = g.moneda; m.vy += 500 * dt; m.y += m.vy * dt;
+      if (g.mouse.click && Math.hypot(g.mouse.x - m.x, g.mouse.y - m.y) < 30) { g.s.monedas += 3; g.sfx('coin'); g.float('+3', m.x, m.y, 'Y'); g.moneda = null; }
+      else if (m.y > H) g.moneda = null;
+    }
+    if (g.pide) { accion(g, g.pide); g.pide = null; }
+    if (g.acc > 3) { g.acc = 0; g.s.t = Date.now(); g.save('mascota', g.s); }
     g.score = Math.floor(g.s.edad / 60);
     if (g.s.salud <= 0) { g.save('mascota', null); return g.over(`${g.s.nombre} se enfermó demasiado y se fue al hospital de mascotas. Vivió ${Math.floor(g.s.edad / 60)} minutos.`); }
     g.hud(g.s.edad < NACE ? `Nace en ${Math.ceil(NACE - g.s.edad)} s` : '');
+  },
+  draw(g) {
+    const s = g.s, et = etapa(s), x = 190, y = 250;
+    g.rect(0, 0, 380, H, s.durmiendo ? '0' : 'b'); g.rect(0, 360, 380, H - 360, s.durmiendo ? '1' : 'g');
+    if (s.durmiendo) for (let i = 0; i < 15; i++) g.rect((i * 71) % 380, (i * 37) % 300, 3, 3, '5', 0.6);
+    g.rect(x - 60, 356, 120, 8, '0', 0.3);
+    if (et === 'Huevo') g.spr('huevo', x, 300, { s: 6, oy: 1, f: Math.floor(g.t * 3) % 2 });
+    else {
+      const key = { 'Bebé': 'bebe', 'Joven': 'joven', 'Adulto': 'adulto', 'Anciano sabio': 'adulto' }[et];
+      const dorada = (et === 'Adulto' || et === 'Anciano sabio') && (s.cuidado ?? 70) > 75;
+      const bote = s.durmiendo ? 0 : Math.abs(Math.sin(g.t * 3)) * 8 + g.salta * 40;
+      const col = s.salud < 40 ? 'g' : dorada ? 'Y' : s.color;
+      g.spr(key, x, 360 - bote, { s: 8, oy: 1, t: col });
+      const feliz = s.felicidad > 60 && s.hambre > 40, triste = s.felicidad < 30 || s.salud < 50;
+      g.spr('caras', x, 360 - bote - 50, { s: 6, f: s.durmiendo ? 3 : feliz ? 0 : triste ? 2 : 1 });
+      if (et === 'Anciano sabio') g.spr('barba', x, 360 - bote - 24, { s: 6 });
+      if (s.higiene < 35) g.spr('mugre', x, 360 - bote - 50, { s: 6, a: 0.8 });
+      if (s.durmiendo) g.spr('zeta', x + 70, 180 - Math.sin(g.t * 2) * 10, { s: 5 });
+    }
+    if (g.moneda) g.circ(g.moneda.x, g.moneda.y, 12 + Math.sin(g.t * 20) * 2, 'Y');
+    g.txt(`${s.nombre} · ${et} · ${Math.floor(s.edad / 60)} min · ${s.monedas} monedas`, 190, 24, { s: 1, c: 'Y' });
+    // necesidades
+    [['Hambre', 'hambre', 'O'], ['Felicidad', 'felicidad', 'M'], ['Energía', 'energia', 'B'], ['Higiene', 'higiene', 'G'], ['Salud', 'salud', '5']].forEach(([n, k, c], i) => {
+      const yy = 30 + i * 36, v = s[k];
+      g.txt(n, 400, yy + 8, { al: 'l', s: 2 });
+      g.rect(540, yy, 200, 16, '0'); g.rect(542, yy + 2, 196 * v / 100, 12, v < 25 ? 'R' : c);
+    });
+    ACC.forEach(([a, n, ic], i) => {
+      const bx = 400 + (i % 2) * 178, by = 220 + Math.floor(i / 2) * 62;
+      const lbl = a === 'dormir' && s.durmiendo ? 'Despertar' : n;
+      if (g.boton(lbl, bx, by, 170, 54, { s: 2, desactivado: !g.playing })) g.pide = a;
+      g.spr('iconos', bx + 12, by + 27, { s: 1.6, f: ic });
+    });
+    g.txt(g.msg, 570, H - 14, { s: 1, c: '4' });
   },
 });
