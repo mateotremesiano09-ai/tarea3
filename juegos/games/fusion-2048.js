@@ -1,80 +1,98 @@
-// Fusión 2048 (DOM): fichas como divs posicionados con transform para animar el deslizamiento.
-const N = 4, SZ = 90, GAP = 10;
-const css = document.createElement('style');
-css.textContent = `
-.f2-board{position:relative;width:${N * SZ + (N + 1) * GAP}px;height:${N * SZ + (N + 1) * GAP}px;margin:0 auto;background:#2b2f45;border-radius:12px;touch-action:none;max-width:100%}
-.f2-bg,.f2-t{position:absolute;width:${SZ}px;height:${SZ}px;border-radius:8px}
-.f2-bg{background:#3a3f5c}
-.f2-t{display:flex;align-items:center;justify-content:center;font:800 34px system-ui;color:#fff;transition:transform .11s ease}
-.f2-new{animation:f2pop .18s ease}.f2-merge{animation:f2pop .18s ease .08s}
-@keyframes f2pop{0%{scale:.2}60%{scale:1.15}100%{scale:1}}`;
-document.head.appendChild(css);
-const COL = { 2: '#5b8cff', 4: '#4aa8ff', 8: '#3dd0c0', 16: '#4ad991', 32: '#9be36b', 64: '#ffd23d', 128: '#ffb020', 256: '#ff8a3c', 512: '#ff5d5d', 1024: '#ff4da6', 2048: '#b46bff' };
-const at = (x, y) => `translate(${GAP + x * (SZ + GAP)}px,${GAP + y * (SZ + GAP)}px)`;
+// Fusión 2048 (Phaser, pixel art): fichas que se deslizan con animación (posición interpolada) y se fusionan.
+// Rejugable: después de 2048 seguís (récord por puntos), piedras que aparecen cada 40 movimientos y se rompen
+// fusionando al lado, y 3 deshacer por partida.
+const N = 4, SZ = 88, GAP = 10, W = 480, H = 560, BX = (W - (N * SZ + (N + 1) * GAP)) / 2, BY = 90;
+const COL = { 2: 'C', 4: 'c', 8: 't', 16: 'L', 32: 'G', 64: 'Y', 128: 'O', 256: 'o', 512: 'R', 1024: 'M', 2048: 'P' };
+const px = x => BX + GAP + x * (SZ + GAP), py = y => BY + GAP + y * (SZ + GAP);
 
-function agregar(g) {
-  const libres = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!g.cells[y][x]) libres.push([x, y]);
-  if (!libres.length) return;
-  const [x, y] = g.pick(libres); const t = { v: Math.random() < 0.9 ? 2 : 4, x, y, el: document.createElement('div') };
-  t.el.className = 'f2-t f2-new'; g.board.appendChild(t.el); g.cells[y][x] = t; pintar(t);
+function libres(g) { const l = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!g.cells[y][x]) l.push([x, y]); return l; }
+function agregar(g, v) {
+  const l = libres(g); if (!l.length) return;
+  const [x, y] = g.pick(l); g.cells[y][x] = { v: v || (Math.random() < 0.9 ? 2 : 4), x, y, rx: x, ry: y, pop: 0 };
 }
-function pintar(t) { t.el.textContent = t.v; t.el.style.transform = at(t.x, t.y); t.el.style.background = COL[t.v] || '#222'; t.el.style.fontSize = t.v > 512 ? '26px' : '34px'; }
+const foto = g => ({ cells: g.cells.map(r => r.map(t => t && { ...t })), score: g.score, movs: g.movs });
 function mover(g, dx, dy) {
-  let movio = false;
+  const antes = foto(g);
+  let movio = false, unidas = 0;
   const orden = [...Array(N).keys()]; if (dx > 0 || dy > 0) orden.reverse();
   const unido = new Set();
   for (const y of orden) for (const x of orden) {
-    const t = g.cells[y][x]; if (!t) continue;
+    const t = g.cells[y][x]; if (!t || t.piedra) continue;
     let cx = x, cy = y;
-    while (true) {
+    for (;;) {
       const nx = cx + dx, ny = cy + dy;
       if (nx < 0 || ny < 0 || nx >= N || ny >= N) break;
       const o = g.cells[ny][nx];
       if (!o) { cx = nx; cy = ny; continue; }
-      if (o.v === t.v && !unido.has(o)) {
-        g.cells[y][x] = null; t.x = nx; t.y = ny; pintar(t); t.el.style.zIndex = 0;
-        setTimeout(() => t.el.remove(), 120);
-        o.v *= 2; unido.add(o); g.add(o.v); setTimeout(() => { pintar(o); o.el.classList.remove('f2-merge'); void o.el.offsetWidth; o.el.classList.add('f2-merge'); }, 110);
-        if (o.v === 2048) g.ganó = true;
+      if (!o.piedra && o.v === t.v && !unido.has(o)) {
+        g.cells[y][x] = null; o.v *= 2; o.pop = 1; unido.add(o); g.add(o.v); unidas++;
+        g.fantasmas.push({ v: t.v, rx: t.rx, ry: t.ry, x: nx, y: ny, vida: 0.12 });
+        if (o.v === 2048 && !g.llego) { g.llego = true; g.float('¡2048! Seguí sumando', W / 2, BY - 20, 'Y'); g.sfx('win'); }
+        // las piedras vecinas a una fusión se rompen
+        for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = g.cells[ny + ay]?.[nx + ax]; if (q && q.piedra) { g.cells[ny + ay][nx + ax] = null; g.burst(px(nx + ax) + SZ / 2, py(ny + ay) + SZ / 2, '3', 14); g.add(50); } }
         movio = true; cx = null; break;
       }
       break;
     }
-    if (cx !== null && (cx !== x || cy !== y)) { g.cells[y][x] = null; g.cells[cy][cx] = t; t.x = cx; t.y = cy; pintar(t); movio = true; }
+    if (cx !== null && (cx !== x || cy !== y)) { g.cells[y][x] = null; g.cells[cy][cx] = t; t.x = cx; t.y = cy; movio = true; }
   }
   if (!movio) return;
-  g.sfx(unido.size ? 'coin' : 'click');
+  g.hist.push(antes); if (g.hist.length > 3) g.hist.shift();
+  g.sfx(unidas ? 'coin' : 'click'); if (unidas > 1) g.float(`×${unidas}`, W / 2, BY - 20, 'c');
   agregar(g);
-  if (g.ganó) return setTimeout(() => g.win('¡Llegaste a 2048!'), 250);
-  if (!hayMovimientos(g)) setTimeout(() => g.over('No quedan movimientos'), 250);
+  if (++g.movs % 40 === 0) { const l = libres(g); if (l.length > 2) { const [x, y] = g.pick(l); g.cells[y][x] = { piedra: true, x, y, rx: x, ry: y, pop: 1 }; g.shake(4); } }
+  if (!hayMovimientos(g)) g.fin = 0.35;
 }
 function hayMovimientos(g) {
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const t = g.cells[y][x]; if (!t) return true;
-    if ((x < N - 1 && g.cells[y][x + 1] && g.cells[y][x + 1].v === t.v) || (y < N - 1 && g.cells[y + 1][x] && g.cells[y + 1][x].v === t.v)) return true;
+    const t = g.cells[y][x]; if (!t) return true; if (t.piedra) continue;
+    for (const [ax, ay] of [[1, 0], [0, 1]]) { const o = g.cells[y + ay]?.[x + ax]; if (o && !o.piedra && o.v === t.v) return true; }
   }
   return false;
 }
 
 Kit.game({
-  dom: true, w: 480,
-  controls: 'Flechas / WASD o deslizá con el dedo',
+  w: W, h: H, px: 2, bg: '0', medallas: [3000, 12000, 30000],
+  controls: 'Flechas / WASD o deslizá · U deshacer (3 por partida) · las piedras se rompen fusionando al lado',
   init(g) {
-    g.cells = g.grid(N, N, null); g.ganó = false;
-    g.board = document.createElement('div'); g.board.className = 'f2-board'; g.el.appendChild(g.board);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const b = document.createElement('div'); b.className = 'f2-bg'; b.style.transform = at(x, y); g.board.appendChild(b); }
+    g.cells = g.grid(N, N, null); g.llego = false; g.fantasmas = []; g.hist = []; g.deshacer = 3; g.movs = 0; g.fin = 0; g.arr = null;
     agregar(g); agregar(g);
-    let sx = 0, sy = 0;
-    g.board.onpointerdown = e => { sx = e.clientX; sy = e.clientY; };
-    g.board.onpointerup = e => {
-      const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 30 || !g.playing) return;
-      Math.abs(dx) > Math.abs(dy) ? mover(g, Math.sign(dx), 0) : mover(g, 0, Math.sign(dy));
-    };
   },
-  update(g) {
+  update(g, dt) {
+    for (const t of g.cells.flat()) if (t) { t.rx += (t.x - t.rx) * Math.min(1, dt * 22); t.ry += (t.y - t.ry) * Math.min(1, dt * 22); t.pop = Math.max(0, t.pop - dt * 5); }
+    for (const f of g.fantasmas) { f.vida -= dt; f.rx += (f.x - f.rx) * Math.min(1, dt * 22); f.ry += (f.y - f.ry) * Math.min(1, dt * 22); }
+    g.fantasmas = g.fantasmas.filter(f => f.vida > 0);
+    if (g.fin > 0) { if ((g.fin -= dt) <= 0) return g.over(`Ficha máxima ${Math.max(...g.cells.flat().map(t => (t && !t.piedra ? t.v : 0)))}`); return; }
     const m = { ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1] };
-    for (const k in m) if (g.hit(k)) mover(g, ...m[k]);
-    const max = Math.max(...g.cells.flat().map(t => (t ? t.v : 0)));
+    for (const k in m) if (g.hit(k)) { mover(g, ...m[k]); break; }
+    // deslizar con el dedo o el mouse
+    if (g.mouse.click) g.arr = [g.mouse.x, g.mouse.y];
+    if (g.arr && !g.mouse.down) {
+      const dx = g.mouse.x - g.arr[0], dy = g.mouse.y - g.arr[1]; g.arr = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) > 30) Math.abs(dx) > Math.abs(dy) ? mover(g, Math.sign(dx), 0) : mover(g, 0, Math.sign(dy));
+    }
+    if ((g.hit('u') || g.undoClic) && g.deshacer > 0 && g.hist.length) {
+      const h = g.hist.pop(); g.cells = h.cells; g.score = h.score; g.movs = h.movs; g.deshacer--; g.sfx('click');
+    }
+    g.undoClic = false;
+    const max = Math.max(...g.cells.flat().map(t => (t && !t.piedra ? t.v : 0)));
     g.hud('Ficha máxima: ' + max);
+  },
+  draw(g) {
+    g.txt('FUSIÓN', W / 2, 30, { s: 4, c: 'Y' });
+    g.panel(BX, BY, N * SZ + (N + 1) * GAP, N * SZ + (N + 1) * GAP, '1');
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) g.spr('casilla', px(x), py(y), { ox: 0, oy: 0, s: SZ / 22 });
+    const ficha = (t, a = 1) => {
+      const x = px(t.rx) + SZ / 2, y = py(t.ry) + SZ / 2, s = SZ / 22 * (1 + Math.sin(t.pop * Math.PI) * 0.12);
+      if (t.piedra) return g.spr('piedra', x, y, { s });
+      g.spr('ficha', x, y, { s, t: COL[t.v] || 'p', a });
+      const txt = String(t.v);
+      g.txt(txt, x, y + 1, { s: txt.length > 3 ? 3 : 4, c: t.v <= 4 ? '1' : '5', a });
+    };
+    for (const f of g.fantasmas) ficha(f, 0.8);
+    for (const t of g.cells.flat()) if (t) ficha(t);
+    const by = BY + N * SZ + (N + 1) * GAP + 16;
+    if (g.boton(`Deshacer (${g.deshacer})`, W / 2 - 90, by, 180, 30, { desactivado: !g.deshacer || !g.hist.length || !g.playing })) g.undoClic = true;
+    g.txt(`Piedra en ${40 - g.movs % 40} movidas`, W / 2, by + 48, { s: 1, c: '3' });
   },
 });

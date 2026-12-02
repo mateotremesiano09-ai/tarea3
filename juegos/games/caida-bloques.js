@@ -1,10 +1,10 @@
-// Caída de Bloques: bolsa de 7 piezas, pieza fantasma, reserva, rotación con desplazamientos de rescate, niveles.
+// Caída de Bloques (Phaser, pixel art): bolsa de 7 piezas, pieza fantasma, reserva, rotación con desplazamientos de rescate, niveles.
+// Rejugable: combos por limpiar líneas seguidas y, desde el nivel 4, filas de basura que suben desde abajo cada tanto.
 const C = 28, CW = 10, CH = 20, OX = 140, W = OX + CW * C + 140, H = CH * C;
 const PIEZAS = {
   I: [[0, 1], [1, 1], [2, 1], [3, 1]], O: [[1, 0], [2, 0], [1, 1], [2, 1]], T: [[1, 0], [0, 1], [1, 1], [2, 1]],
   S: [[1, 0], [2, 0], [0, 1], [1, 1]], Z: [[0, 0], [1, 0], [1, 1], [2, 1]], J: [[0, 0], [0, 1], [1, 1], [2, 1]], L: [[2, 0], [0, 1], [1, 1], [2, 1]],
 };
-const COL = { I: '#3de0ff', O: '#ffd23d', T: '#b46bff', S: '#5ee07a', Z: '#ff4d6d', J: '#4d7cff', L: '#ff9a3c' };
 
 function bolsa(g) { if (!g.bag.length) g.bag = g.shuffle(Object.keys(PIEZAS)); return g.bag.pop(); }
 function crear(g, t) { return { t, cells: PIEZAS[t].map(c => [...c]), x: 3, y: t === 'I' ? -1 : 0 }; }
@@ -25,22 +25,28 @@ function fijar(g) {
   for (const [x, y] of g.cur.cells) { const yy = g.cur.y + y; if (yy < 0) return g.over(`Nivel ${g.level} · ${g.lines} líneas`); g.b[yy][g.cur.x + x] = g.cur.t; }
   const llenas = g.b.map((r, i) => (r.every(Boolean) ? i : -1)).filter(i => i >= 0);
   if (llenas.length) {
-    for (const i of llenas) { g.b.splice(i, 1); g.b.unshift(Array(CW).fill(null)); for (let x = 0; x < CW; x++) g.burst(OX + x * C + C / 2, i * C + C / 2, '#fff', 2, 80); }
-    g.add([0, 100, 300, 500, 800][llenas.length] * g.level); g.lines += llenas.length;
+    for (const i of llenas) { g.b.splice(i, 1); g.b.unshift(Array(CW).fill(null)); for (let x = 0; x < CW; x++) g.burst(OX + x * C + C / 2, i * C + C / 2, '5', 2, 80); }
+    g.combo++;
+    g.add(([0, 100, 300, 500, 800][llenas.length] + 50 * (g.combo - 1)) * g.level); g.lines += llenas.length;
+    if (g.combo > 1) g.float(`Combo ×${g.combo}`, OX + CW * C / 2, H / 2 + 30, 'c');
     g.level = 1 + Math.floor(g.lines / 10);
     g.sfx(llenas.length === 4 ? 'power' : 'coin');
-    if (llenas.length === 4) g.float('¡Cuádruple!', OX + CW * C / 2, H / 2, '#ffd23d');
-  } else g.tone(180, 0.05, 'square', 0.03);
+    if (llenas.length === 4) { g.float('¡Cuádruple!', OX + CW * C / 2, H / 2, 'Y'); g.shake(6); }
+  } else { g.tone(180, 0.05, 'square', 0.03); g.combo = 0; }
+  // basura: desde el nivel 4, cada (14 - nivel) piezas sube una fila con un hueco
+  if (g.level >= 4 && ++g.piezas % Math.max(5, 14 - g.level) === 0) {
+    const hueco = g.ri(0, CW - 1); g.b.shift(); g.b.push(Array.from({ length: CW }, (_, x) => (x === hueco ? null : 'X'))); g.sfx('hit');
+  }
   nueva(g);
 }
 
 Kit.game({
-  w: W, h: H, bg: '#0b0e1c',
+  w: W, h: H, px: 2, bg: '0', medallas: [5000, 20000, 50000],
   controls: '← → mover · ↓ bajar · ↑/X rotar · Z rotar al revés · Espacio caída · C reserva',
   pad: ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', ' ', 'c'],
   init(g) {
     g.b = g.grid(CW, CH, null); g.bag = []; g.next = [bolsa(g), bolsa(g), bolsa(g)];
-    g.hold = null; g.lines = 0; g.level = 1; g.fall = 0; g.das = 0; nueva(g);
+    g.hold = null; g.lines = 0; g.level = 1; g.fall = 0; g.das = 0; g.combo = 0; g.piezas = 0; nueva(g);
   },
   update(g, dt) {
     const p = g.cur;
@@ -63,21 +69,22 @@ Kit.game({
     if (choca(g, p, 0, 1)) { if ((g.lockT += dt) > 0.5) fijar(g); }
     g.hud(`Nivel ${g.level} · Líneas ${g.lines}`);
   },
-  draw(g, k) {
-    g.clear();
-    const cell = (x, y, c, a = 1) => { k.globalAlpha = a; g.box(x + 1, y + 1, C - 2, C - 2, c); g.box(x + 1, y + 1, C - 2, 4, 'rgba(255,255,255,.25)'); k.globalAlpha = 1; };
-    g.box(OX, 0, CW * C, H, '#121630');
-    for (let x = 0; x <= CW; x++) g.line(OX + x * C, 0, OX + x * C, H, '#1a1f3e', 1);
-    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (g.b[y][x]) cell(OX + x * C, y * C, COL[g.b[y][x]]);
+  draw(g) {
+    const cell = (x, y, t, a = 1) => g.spr('b' + t, x, y, { ox: 0, oy: 0, a });
+    g.rect(OX - 4, 0, CW * C + 8, H, '2');
+    g.mosaico('fondo', OX, 0, CW * C, H);
+    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (g.b[y][x]) cell(OX + x * C, y * C, g.b[y][x]);
     const p = g.cur;
     if (p) {
       let gy = 0; while (!choca(g, p, 0, gy + 1)) gy++;
-      for (const [x, y] of p.cells) cell(OX + (p.x + x) * C, (p.y + y + gy) * C, COL[p.t], 0.2);
-      for (const [x, y] of p.cells) if (p.y + y >= 0) cell(OX + (p.x + x) * C, (p.y + y) * C, COL[p.t]);
+      for (const [x, y] of p.cells) cell(OX + (p.x + x) * C, (p.y + y + gy) * C, p.t, 0.25);
+      for (const [x, y] of p.cells) if (p.y + y >= 0) cell(OX + (p.x + x) * C, (p.y + y) * C, p.t);
     }
-    const mini = (t, x, y) => PIEZAS[t].forEach(([cx, cy]) => { g.box(x + cx * 18, y + cy * 18, 16, 16, COL[t]); });
-    g.text('RESERVA', 70, 24, 13, '#8b95b8'); if (g.hold) mini(g.hold, 34, 44);
-    g.text('SIGUIENTES', OX + CW * C + 70, 24, 13, '#8b95b8');
+    const mini = (t, x, y) => PIEZAS[t].forEach(([cx, cy]) => g.spr('b' + t, x + cx * 18, y + cy * 18, { ox: 0, oy: 0, s: 18 / 14 }));
+    g.panel(10, 10, 120, 90); g.txt('RESERVA', 70, 24, { c: '4', s: 1 }); if (g.hold) mini(g.hold, 34, 44);
+    g.panel(OX + CW * C + 10, 10, 120, 230); g.txt('SIGUIENTES', OX + CW * C + 70, 24, { c: '4', s: 1 });
     (g.next || []).forEach((t, i) => mini(t, OX + CW * C + 34, 44 + i * 70));
+    g.txt(`Nivel ${g.level}`, 70, 130, { c: '5' }); g.txt(`Líneas ${g.lines}`, 70, 152, { c: '4', s: 1 });
+    if (g.level >= 4) g.txt('¡Sube basura!', 70, 176, { c: 'R', s: 1 });
   },
 });

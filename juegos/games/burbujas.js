@@ -1,7 +1,9 @@
-// Burbujas: grilla hexagonal (filas desplazadas), encastre a la celda libre más cercana,
+// Burbujas (Phaser, pixel art): grilla hexagonal (filas desplazadas), encastre a la celda libre más cercana,
 // explota grupos de 3+ y después caen las que quedan colgando sin conexión al techo.
+// Rejugable: cada 12 disparos te toca una bomba (revienta todo en radio 2), combos por explosiones seguidas
+// y niveles con más colores.
 const R = 18, COLS = 12, W = COLS * R * 2 + R, H = 640, RH = R * 1.732, LIMIT = 14;
-const COLORS = ['#ff4d6d', '#4dabff', '#ffd23d', '#5ee07a', '#b46bff', '#ff9a3c'];
+const COLORS = ['R', 'B', 'Y', 'G', 'P', 'O'], BOMBA = 9;
 
 const odd = (g, r) => (r + g.par) % 2 === 1;
 const ncols = (g, r) => (odd(g, r) ? COLS - 1 : COLS);
@@ -16,7 +18,7 @@ function nivel(g) {
   g.par = 0; g.b = [];
   const nc = Math.min(3 + g.level, COLORS.length);
   for (let r = 0; r < 5 + Math.min(g.level, 3); r++) g.b.push(filaNueva(g, r, nc));
-  g.nc = nc; g.misses = 0; g.cur = siguiente(g); g.next = siguiente(g); g.fly = null;
+  g.nc = nc; g.misses = 0; g.tiros = g.tiros || 0; g.combo = 0; g.cur = siguiente(g); g.next = siguiente(g); g.fly = null;
 }
 function siguiente(g) {
   const hay = new Set(g.b.flat().filter(v => v != null));
@@ -36,13 +38,16 @@ function grupo(g, r, c, mismoColor) {
 }
 
 Kit.game({
-  w: W, h: H, bg: '#121530',
-  controls: 'Apuntá con el mouse y hacé clic para disparar. Rebota en las paredes.',
-  init(g) { g.level = 1; g.falling = []; nivel(g); },
+  w: W, h: H, px: 2, bg: '0', medallas: [2000, 6000, 12000],
+  controls: 'Apuntá con el mouse y hacé clic para disparar · rebota en las paredes · cada 12 tiros, una bomba',
+  init(g) { g.level = 1; g.falling = []; g.tiros = 0; nivel(g); },
   update(g, dt) {
     const SX = W / 2, SY = H - 40;
     g.aim = g.clamp(Math.atan2(g.mouse.y - SY, g.mouse.x - SX), -Math.PI + 0.12, -0.12);
-    if (!g.fly && g.mouse.click) { g.fly = { x: SX, y: SY, vx: Math.cos(g.aim) * 900, vy: Math.sin(g.aim) * 900, c: g.cur }; g.cur = g.next; g.next = siguiente(g); g.sfx('shoot'); }
+    if (!g.fly && g.mouse.click) {
+      g.fly = { x: SX, y: SY, vx: Math.cos(g.aim) * 900, vy: Math.sin(g.aim) * 900, c: g.cur }; g.cur = g.next; g.next = siguiente(g); g.sfx('shoot');
+      if (++g.tiros % 12 === 0) g.cur = BOMBA;
+    }
     for (const f of g.falling) { f.vy += 900 * dt; f.y += f.vy * dt; }
     g.falling = g.falling.filter(f => f.y < H + 30);
     if (!g.fly) return;
@@ -55,10 +60,10 @@ Kit.game({
       if (toca) { encastrar(g, f); break; }
     }
   },
-  draw(g, k) {
-    g.clear();
-    g.box(0, R + LIMIT * RH - R, W, 2, 'rgba(255,80,80,.4)');
-    const burbuja = (x, y, c) => { g.circle(x, y, R - 1, COLORS[c]); g.circle(x - 5, y - 6, 5, 'rgba(255,255,255,.35)'); };
+  draw(g) {
+    for (let y = 0; y < H; y += 32) g.rect(0, y, W, 16, '1', 0.25);
+    g.rect(0, R + LIMIT * RH - R, W, 2, 'R', 0.5);
+    const burbuja = (x, y, c, s = 2) => g.spr(c === BOMBA ? 'bomba' : 'b' + c, x, y, { s });
     g.b.forEach((row, r) => row.forEach((v, c) => { if (v != null) { const p = pos(g, r, c); burbuja(p.x, p.y, v); } }));
     for (const f of g.falling) burbuja(f.x, f.y, f.c);
     const SX = W / 2, SY = H - 40;
@@ -68,13 +73,16 @@ Kit.game({
       for (let i = 0; i < 90; i++) {
         x += vx; y += vy;
         if (x < R) { x = R; vx = -vx; } if (x > W - R) { x = W - R; vx = -vx; }
-        if (y < R || ocupadas.some(p => Math.hypot(p.x - x, p.y - y) < R * 1.8)) { g.circle(x, y, R - 3, 'rgba(255,255,255,.18)'); break; }
-        if (i % 2 === 0) g.circle(x, y, 2.5, `rgba(255,255,255,${0.5 - i / 220})`);
+        if (y < R || ocupadas.some(p => Math.hypot(p.x - x, p.y - y) < R * 1.8)) { g.circ(x, y, R - 3, '5', 0.18); break; }
+        if (i % 3 === 0) g.rect(x - 2, y - 2, 4, 4, '5', 0.5 - i / 220);
       }
     }
+    g.spr('canon', SX, SY + 6, { oy: 0.85, s: 3, r: (g.aim || -Math.PI / 2) + Math.PI / 2 });
     if (g.fly) burbuja(g.fly.x, g.fly.y, g.fly.c); else burbuja(SX, SY, g.cur);
-    burbuja(SX - 70, SY + 12, g.next); g.text('Siguiente', SX - 70, SY - 16, 11, '#99a');
-    g.text(`Fallos: ${g.misses}/5`, W - 60, SY + 12, 13, '#99a');
+    burbuja(SX - 80, SY + 14, g.next, 1.5); g.txt('Siguiente', SX - 80, SY - 12, { c: '3', s: 1 });
+    g.txt(`Fallos ${g.misses}/5`, W - 60, SY + 4, { c: g.misses >= 4 ? 'R' : '3', s: 1 });
+    g.txt(`Bomba en ${12 - g.tiros % 12}`, W - 60, SY + 18, { c: '3', s: 1 });
+    if (g.combo > 1) g.txt(`Combo ×${g.combo}`, 60, SY + 10, { c: 'Y' });
   },
 });
 
@@ -90,24 +98,31 @@ function encastrar(g, f) {
   if (!best) return;
   while (g.b.length <= best.r) g.b.push(Array(ncols(g, g.b.length)).fill(null));
   g.b[best.r][best.c] = f.c;
-  const grp = grupo(g, best.r, best.c, true);
-  if (grp.length >= 3) {
-    for (const [r, c] of grp) { const p = pos(g, r, c); g.burst(p.x, p.y, COLORS[g.b[r][c]], 6); g.b[r][c] = null; }
-    g.add(grp.length * 10); g.sfx('coin');
+  let grp = grupo(g, best.r, best.c, true);
+  if (f.c === BOMBA) { // radio 2: los vecinos de los vecinos
+    const k = new Set([best.r + ',' + best.c]);
+    for (const [a, b] of vecinos(g, best.r, best.c)) { k.add(a + ',' + b); for (const [c, d] of vecinos(g, a, b)) k.add(c + ',' + d); }
+    grp = [...k].map(x => x.split(',').map(Number)).filter(([r, c]) => get(g, r, c) != null);
+    g.shake(10); g.sfx('boom');
+  }
+  if (grp.length >= 3 || f.c === BOMBA) {
+    g.combo++;
+    for (const [r, c] of grp) { const p = pos(g, r, c); g.burst(p.x, p.y, COLORS[g.b[r][c]] || 'O', 6); g.b[r][c] = null; }
+    g.add(grp.length * 10 * g.combo); g.sfx('coin');
     // caen las que no están conectadas al techo
     const conect = new Set();
     g.b[0] && g.b[0].forEach((v, c) => { if (v != null) grupo(g, 0, c, false).forEach(([a, b]) => conect.add(a + ',' + b)); });
     let caen = 0;
     g.b.forEach((row, r) => row.forEach((v, c) => { if (v != null && !conect.has(r + ',' + c)) { const p = pos(g, r, c); g.falling.push({ x: p.x, y: p.y, vy: -100, c: v }); row[c] = null; caen++; } }));
-    if (caen) { g.add(caen * 20); g.float(`+${caen * 20}`, W / 2, H / 2, '#ffd84a'); }
+    if (caen) { g.add(caen * 20 * g.combo); g.float(`+${caen * 20 * g.combo}`, W / 2, H / 2, 'Y'); }
   } else {
-    g.sfx('click');
+    g.sfx('click'); g.combo = 0;
     if (++g.misses >= 5) { g.misses = 0; g.par ^= 1; g.b.unshift(filaNueva(g, 0, g.nc)); g.shake(6); }
   }
   while (g.b.length && g.b[g.b.length - 1].every(v => v == null)) g.b.pop();
   if (!g.b.length) { g.level++; g.add(500); g.sfx('win'); nivel(g); return; }
   if (g.b.length > LIMIT) return g.over(`Nivel ${g.level}`);
-  if (!g.b.flat().includes(g.cur)) g.cur = siguiente(g);
+  if (g.cur !== BOMBA && !g.b.flat().includes(g.cur)) g.cur = siguiente(g);
   if (!g.b.flat().includes(g.next)) g.next = siguiente(g);
   g.hud(`Nivel ${g.level}`);
 }
