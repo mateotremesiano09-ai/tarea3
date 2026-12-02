@@ -1,4 +1,6 @@
-// Trivia (DOM): 15 preguntas al azar de un banco de 85, 15 s por pregunta, 3 vidas. Más rápido = más puntos.
+// Trivia (Phaser, pixel art): 15 preguntas al azar de un banco de 85, 15 s por pregunta, 3 vidas. Más rápido = más puntos.
+// Rejugable: tres comodines por partida (50:50, +10 segundos y saltar), preguntas y respuestas mezcladas
+// cada vez y la presentadora que festeja tus aciertos.
 const BANCO = [
   ['Ciencia', '¿Cuál es el planeta más grande del sistema solar?', ['Júpiter', 'Saturno', 'Neptuno', 'Tierra']],
   ['Ciencia', '¿Qué gas absorben las plantas para hacer fotosíntesis?', ['Dióxido de carbono', 'Oxígeno', 'Nitrógeno', 'Helio']],
@@ -87,35 +89,63 @@ const BANCO = [
   ['Deportes', '¿En qué país se jugó el Mundial 2022?', ['Catar', 'Rusia', 'Brasil', 'Estados Unidos']],
 ];
 
+const W = 600, H = 520;
+// corta un texto en renglones de hasta n caracteres
+function renglones(t, n) { const out = []; for (const w of t.split(' ')) { if (!out.length || (out[out.length - 1] + ' ' + w).length > n) out.push(w); else out[out.length - 1] += ' ' + w; } return out; }
 function pregunta(g) {
   if (g.idx >= g.qs.length) { g.add(g.vidas * 50); return g.win(`${g.ok} de ${g.qs.length} correctas`); }
-  const [cat, q, ops] = g.qs[g.idx];
-  g.orden = g.shuffle([0, 1, 2, 3]); g.tq = 15; g.resp = false;
-  g.el.innerHTML = `<p class="ui-msg">Pregunta ${g.idx + 1} de ${g.qs.length} · <b>${cat}</b> · Vidas ${'● '.repeat(g.vidas)}</p>
-    <div class="ui-big" style="font-size:22px;margin:16px 0;min-height:60px">${q}</div>
-    <div style="display:grid;gap:8px">${g.orden.map((o, i) => `<button class="ui-btn" style="text-align:left;padding:12px" data-i="${i}">${i + 1}. ${ops[o]}</button>`).join('')}</div>
-    <div style="height:8px;background:#26304d;border-radius:4px;margin-top:12px;overflow:hidden"><div id="tv-t" style="height:100%;background:#5b8cff"></div></div>`;
-  g.el.querySelectorAll('[data-i]').forEach(b => (b.onclick = () => responder(g, +b.dataset.i)));
+  g.orden = g.shuffle([0, 1, 2, 3]); g.tq = 15; g.resp = null; g.ocultas = new Set();
 }
 function responder(g, i) {
-  if (!g.playing || g.resp) return;
-  g.resp = true;
-  const btns = g.el.querySelectorAll('[data-i]'), bien = g.orden.indexOf(0);
-  btns[bien].style.background = '#1f6a45';
-  if (i === bien) { g.ok++; g.add(10 + Math.ceil(g.tq) * 2); g.sfx('coin'); }
-  else { if (i >= 0) btns[i].style.background = '#7a2530'; g.vidas--; g.sfx('bad'); }
-  if (g.vidas <= 0) return setTimeout(() => g.over(`${g.ok} correctas`), 900);
-  g.idx++; setTimeout(() => g.playing && pregunta(g), 1100);
+  if (g.resp) return;
+  const bien = g.orden.indexOf(0);
+  g.resp = { i, bien, t: 1.1 };
+  if (i === bien) { g.ok++; g.add(10 + Math.ceil(g.tq) * 2); g.sfx('coin'); g.feliz = 1; }
+  else { g.vidas--; g.sfx('bad'); g.shake(4); }
+}
+function comodin(g, k) {
+  if (!g.comodines[k] || g.resp) return;
+  g.comodines[k] = 0; g.sfx('power');
+  if (k === 0) { const malas = g.shuffle([0, 1, 2, 3].filter(i => g.orden[i] !== 0)).slice(0, 2); malas.forEach(i => g.ocultas.add(i)); }
+  if (k === 1) g.tq += 10;
+  if (k === 2) { g.idx++; pregunta(g); }
 }
 
 Kit.game({
-  dom: true, w: 600,
-  controls: 'Clic o teclas 1-4. Cuanto más rápido respondas, más puntos.',
-  init(g) { g.qs = g.shuffle([...BANCO]).slice(0, 15); g.idx = 0; g.vidas = 3; g.ok = 0; pregunta(g); },
+  w: W, h: H, px: 4, bg: 'p', medallas: [200, 350, 480],
+  controls: 'Clic o teclas 1-4 · cuanto más rápido respondas, más puntos · comodines: Q 50:50, W +10 s, E saltar',
+  init(g) { g.qs = g.shuffle([...BANCO]).slice(0, 15); g.idx = 0; g.vidas = 3; g.ok = 0; g.comodines = [1, 1, 1]; g.feliz = 0; pregunta(g); },
   update(g, dt) {
-    for (let i = 0; i < 4; i++) if (g.hit(String(i + 1))) responder(g, i);
-    if (!g.resp) { g.tq -= dt; if (g.tq <= 0) responder(g, -1); }
-    const bar = document.getElementById('tv-t'); if (bar) bar.style.width = Math.max(0, g.tq / 15 * 100) + '%';
+    g.feliz = Math.max(0, g.feliz - dt);
+    if (g.resp) {
+      if ((g.resp.t -= dt) <= 0) { if (g.vidas <= 0) return g.over(`${g.ok} correctas`); g.idx++; pregunta(g); }
+      return;
+    }
+    for (let i = 0; i < 4; i++) if (g.hit(String(i + 1)) && !g.ocultas.has(i)) responder(g, i);
+    ['q', 'w', 'e'].forEach((k, i) => { if (g.hit(k)) comodin(g, i); });
+    if (g.pide != null) { const p = g.pide; g.pide = null; if (typeof p === 'number') responder(g, p); else comodin(g, +p.slice(1)); }
+    if ((g.tq -= dt) <= 0) responder(g, -1);
     g.hud(`Correctas ${g.ok}`);
+  },
+  draw(g) {
+    if (g.idx >= g.qs.length) return;
+    const [cat, q, ops] = g.qs[g.idx];
+    g.rect(0, 0, W, 150, '1');
+    g.spr('presentadora', 60, 90, { s: 5, f: g.feliz > 0 ? 1 : 0 });
+    g.txt(`Pregunta ${g.idx + 1}/${g.qs.length} · ${cat}`, 130, 22, { al: 'l', s: 2, c: 'Y' });
+    renglones(q, 34).forEach((r, i) => g.txt(r, 130, 54 + i * 22, { al: 'l', s: 2 }));
+    for (let i = 0; i < 3; i++) g.spr('corazon', W - 90 + i * 26, 24, { s: 3, a: i < g.vidas ? 1 : 0.2 });
+    g.rect(0, 150, W, 8, '0'); g.rect(0, 150, W * Math.max(0, g.tq) / 25, 8, g.tq < 5 ? 'R' : 'C');
+    g.orden.forEach((o, i) => {
+      const y = 176 + i * 66, oculta = g.ocultas.has(i);
+      let c = null; if (g.resp) { if (i === g.resp.bien) c = 'g'; else if (i === g.resp.i) c = 'r'; }
+      if (g.boton('', 20, y, W - 40, 56, { c, desactivado: oculta || !!g.resp || !g.playing })) g.pide = i;
+      if (!oculta) renglones(`${i + 1}. ${ops[o]}`, 42).forEach((r, k, a) => g.txt(r, 40, y + 28 + (k - (a.length - 1) / 2) * 18, { al: 'l', s: 2 }));
+    });
+    ['50:50', '+10 s', 'Saltar'].forEach((n, k) => {
+      const x = 40 + k * 180;
+      if (g.boton(n, x + 30, H - 54, 130, 40, { s: 2, desactivado: !g.comodines[k] || !!g.resp || !g.playing })) g.pide = 'c' + k;
+      g.spr('comodin', x + 14, H - 34, { s: 3, f: k, a: g.comodines[k] ? 1 : 0.3 });
+    });
   },
 });
