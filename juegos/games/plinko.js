@@ -10,11 +10,11 @@ Kit.game({
     create(g) {
       const sc = this;
       g.tex('pk-bola', 20, 20, gr => { gr.fillStyle(0xff4d8a); gr.fillCircle(10, 10, 10); gr.fillStyle(0xffffff, 0.5); gr.fillCircle(7, 7, 3); });
-      g.tex('pk-clavo', 12, 12, gr => { gr.fillStyle(0xc5cbe8); gr.fillCircle(6, 6, 6); });
+      g.tex('pk-clavo', 14, 14, gr => { gr.fillStyle(0xc5cbe8); gr.fillCircle(6, 6, 6); });
       sc.matter.world.setBounds(0, 0, W, H, 40, true, true, false, true);
       for (let r = 0; r < 11; r++) {
         const n = r % 2 ? 9 : 10, off = r % 2 ? W / 10 : W / 20;
-        for (let i = 0; i < n; i++) sc.matter.add.image(off + i * W / 10, 120 + r * 40, 'pk-clavo', null, { isStatic: true, shape: { type: 'circle', radius: 6 }, restitution: 0.5 });
+        for (let i = 0; i < n; i++) sc.matter.add.image(off + i * W / 10, 120 + r * 40, 'pk-clavo', null, { isStatic: true, shape: { type: 'circle', radius: 6 }, restitution: 0.5 }).setScale(1);
       }
       const sw = W / PREMIOS.length;
       for (let i = 0; i <= PREMIOS.length; i++) sc.matter.add.rectangle(i * sw, SLOT_Y + 15, 6, 70, { isStatic: true });

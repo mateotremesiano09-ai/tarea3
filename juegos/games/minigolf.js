@@ -26,6 +26,13 @@ function preparar(g) {
 function cargar(g) {
   const h = g.hoyos[g.hole];
   g.ball = { x: h.s[0], y: h.s[1], vx: 0, vy: 0 }; g.last = [h.s[0], h.s[1]]; g.strokes = 0; g.in = 0;
+  // decoración (no choca): arbustos, flores y piedras en lugares libres de paredes, agua, arena, hoyo y salida
+  const ocupado = (x, y, m) => [...h.walls, ...h.sand, ...h.water].some(r => x > r[0] - m && x < r[0] + r[2] + m && y > r[1] - m && y < r[1] + r[3] + m) || Math.hypot(x - h.h[0], y - h.h[1]) < 60 || Math.hypot(x - h.s[0], y - h.s[1]) < 50;
+  g.deco = [];
+  for (let k = 0; k < 400 && g.deco.length < 22; k++) {
+    const tipo = g.pick(['flor', 'flor', 'flor', 'arbusto', 'piedra']), x = g.rnd(16, W - 16), y = g.rnd(16, H - 16);
+    if (!ocupado(x, y, tipo === 'arbusto' ? 24 : 10) && g.deco.every(d => Math.hypot(d.x - x, d.y - y) > 26)) g.deco.push({ tipo, x, y, f: g.ri(0, 2) });
+  }
 }
 function paredes(g) {
   const h = g.hoyos[g.hole], ws = h.walls.map(w => ({ x: w[0], y: w[1], w: w[2], h: w[3] }));
@@ -91,9 +98,11 @@ Kit.game({
   draw(g) {
     g.mosaico('cesped', 0, 0, W, H, { s: 2 });
     const h = g.hoyos[g.hole];
+    for (const d of g.deco) g.spr(d.tipo, d.x, d.y, { s: d.tipo === 'flor' ? 2.4 : 2.6, f: d.tipo === 'flor' ? d.f : 0, a: d.tipo === 'arbusto' ? 0.95 : 1 });
     for (const r of h.water) { g.rect(r[0] - 2, r[1] - 2, r[2] + 4, r[3] + 4, 'B'); g.mosaico('agua', r[0], r[1], r[2], r[3], { s: 2, f: Math.floor(g.t * 2) % 2 }); }
     for (const r of h.sand) { g.rect(r[0] - 2, r[1] - 2, r[2] + 4, r[3] + 4, 'Y'); g.mosaico('arena', r[0], r[1], r[2], r[3], { s: 2 }); }
     for (const w of paredes(g)) { g.rect(w.x + 3, w.y + 3, w.w, w.h, '0', 0.35); g.mosaico('madera', w.x, w.y, w.w, w.h, { s: 2 }); g.rect(w.x, w.y, w.w, 2, 'k', 0.6); }
+    for (const [x, y, w, hh] of [[0, 0, W, 6], [0, H - 6, W, 6], [0, 0, 6, H], [W - 6, 0, 6, H]]) { g.mosaico('madera', x, y, w, hh, { s: 2 }); g.rect(x, y, w, hh, '0', 0.15); }
     g.spr('hoyo', h.h[0], h.h[1], { s: 2.4 });
     g.spr('bandera', h.h[0], h.h[1], { ox: 0.125, oy: 1, s: 4, f: Math.floor(g.t * 4) % 2 });
     const b = g.ball;

@@ -21,7 +21,7 @@ function nivel(g) {
 const igual = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
 Kit.game({
-  w: W, h: H, px: 4, bg: '0', medallas: [700, 1000, 1200],
+  w: W, h: H, px: 4, bg: 'k', medallas: [700, 1000, 1200],
   controls: 'Clic pinta · clic derecho pone X · podés arrastrar · los números dicen los bloques seguidos de cada fila y columna · P pista',
   init(g) { g.lvl = 1; nivel(g); },
   update(g, dt) {
@@ -47,18 +47,18 @@ Kit.game({
   draw(g) {
     const { n, cs, ox, oy } = g;
     const bin = g.m.map(r => r.map(v => (v === 1 ? 1 : 0)));
-    g.rows.forEach((r, i) => { const ok = igual(pistas(bin[i]), r); g.txt(r.join(' '), ox - 8, oy + i * cs + cs / 2, { al: 'r', s: 2, c: ok ? '3' : '5' }); });
-    g.cols.forEach((c, x) => { const ok = igual(pistas(col(bin, x)), c); c.forEach((v, j) => g.txt(v, ox + x * cs + cs / 2, oy - 12 - (c.length - 1 - j) * 20, { s: 2, c: ok ? '3' : '5' })); });
-    g.txt(`Nivel ${Math.min(4, g.lvl)}/4`, 10, 14, { al: 'l', s: 2, c: '4' });
+    g.rows.forEach((r, i) => { const ok = igual(pistas(bin[i]), r); g.txt(r.join(' '), ox - 8, oy + i * cs + cs / 2, { al: 'r', s: 2, c: ok ? '4' : '0', sombra: false }); });
+    g.cols.forEach((c, x) => { const ok = igual(pistas(col(bin, x)), c); c.forEach((v, j) => g.txt(v, ox + x * cs + cs / 2, oy - 12 - (c.length - 1 - j) * 20, { s: 2, c: ok ? '4' : '0', sombra: false })); });
+    g.txt(`Nivel ${Math.min(4, g.lvl)}/4`, 10, 14, { al: 'l', s: 2, c: 'n', sombra: false });
     if (g.boton(`Pista ${g.pista}`, 10, 30, 90, 26, { s: 1, desactivado: !g.pista || !g.playing || g.revela > 0 })) g.pedir = true;
-    g.rect(ox - 3, oy - 3, n * cs + 6, n * cs + 6, '3');
+    g.rect(ox - 6, oy - 6, n * cs + 12, n * cs + 12, '0', 0.25); g.rect(ox - 3, oy - 3, n * cs + 6, n * cs + 6, '1');
     if (g.revela > 0) { g.spr(g.dib, ox, oy, { ox: 0, oy: 0, s: cs * Math.min(1, 1.6 - g.revela + 0.3) }); return; }
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const px = ox + x * cs, py = oy + y * cs, v = g.m[y][x];
-      g.rect(px, py, cs, cs, (x + y) % 2 ? '2' : '1');
-      if (v === 1) { g.rect(px + 1, py + 1, cs - 2, cs - 2, 'b'); g.rect(px + 1, py + 1, cs - 2, 3, 'C', 0.6); }
+      g.rect(px, py, cs, cs, (x + y) % 2 ? '4' : '5'); g.rect(px, py, cs, 1, '3', 0.5); g.rect(px, py, 1, cs, '3', 0.5);
+      if (v === 1) { g.rect(px + 1, py + 1, cs - 2, cs - 2, '1'); g.rect(px + 1, py + 1, cs - 2, 3, '2'); g.rect(px + 3, py + 3, 3, 3, '3'); }
       if (v === 2) g.txt('×', px + cs / 2, py + cs / 2 + 1, { s: Math.max(2, Math.floor(cs / 14)), c: 'r', sombra: false });
     }
-    for (let i = 0; i <= n; i += 5) { g.rect(ox + i * cs - 1, oy, 2, n * cs, '4'); g.rect(ox, oy + i * cs - 1, n * cs, 2, '4'); }
+    for (let i = 0; i <= n; i += 5) { g.rect(ox + i * cs - 1, oy, 2, n * cs, '1'); g.rect(ox, oy + i * cs - 1, n * cs, 2, '1'); }
   },
 });

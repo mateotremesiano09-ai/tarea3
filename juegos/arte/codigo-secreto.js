@@ -1,6 +1,15 @@
 // Código secreto (px 3): ficha de 10x10 en grises (se tiñe), hueco vacío, pistas negra y blanca, candado.
 module.exports = {
   sprites: {
+    escenario: `
+      NNNNNNNNNNNNNNNN
+      NNNnNNNNNNNNNNNN
+      NNNNNNNNNNnNNNNN
+      nnnnnnnnnnnnnnnn
+      NNNNNNNNNNNNNNNN
+      NNNNNNnNNNNNNNNN
+      NNNNNNNNNNNNNkNN
+      nnnnnnnnnnnnnnnn`,
     ficha: `
       ...0000...
       .00555400.

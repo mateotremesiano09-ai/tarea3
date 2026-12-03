@@ -20,6 +20,7 @@ module.exports = {
       03444430
       00000000`,
     // baldosa de 40x40 (5 celdas): línea tenue arriba e izquierda, punto en cada cruce de celda
-    grilla: Array.from({ length: 40 }, (_, y) => Array.from({ length: 40 }, (_, x) => (x === 0 || y === 0 ? '1' : x % 8 === 0 && y % 8 === 0 ? '2' : '0')).join('')).join('\n'),
+    // grilla neón de 40x40: celdas violeta oscuro, líneas azules y cruces celestes en las esquinas
+    grilla: Array.from({ length: 40 }, (_, y) => Array.from({ length: 40 }, (_, x) => (x % 20 === 0 && y % 20 === 0 ? 'c' : x === 0 || y === 0 ? 'b' : (x + y) % 2 === 0 && (x < 2 || y < 2) ? 'B' : '1')).join('')).join('\n'),
   },
 };

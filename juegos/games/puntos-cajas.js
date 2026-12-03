@@ -38,7 +38,7 @@ function cpu(g) {
 }
 
 Kit.game({
-  w: W, h: H, px: 4, bg: '1', medallas: [20, 45, 75],
+  w: W, h: H, px: 4, bg: '5', medallas: [20, 45, 75],
   controls: 'Clic sobre el espacio entre dos puntos para trazar una línea · si cerrás una caja, volvés a jugar · el tablero crece con cada victoria',
   init(g) { g.tab = 0; tableroPC(g); },
   update(g, dt) {
@@ -65,18 +65,18 @@ Kit.game({
     if (g.mouse.click && best) { const c = jugar(g, best.l, 1); if (!c) { g.turn = 2; g.wait = 0.4; } }
   },
   draw(g) {
-    for (let y = 0; y < H; y += 20) g.rect(0, y, W, 1, 'b', 0.35); // hoja cuadriculada
+    g.rect(36, 0, 2, H, 'R', 0.6); // margen rojo de la hoja (los renglones son el 'escenario')
     for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) if (g.dueño[y][x]) {
-      const d = g.dueño[y][x]; g.rect(M + x * S + 4, M + y * S + 4, S - 8, S - 8, d === 1 ? 'b' : 'p', 0.6);
+      const d = g.dueño[y][x]; g.rect(M + x * S + 4, M + y * S + 4, S - 8, S - 8, d === 1 ? 'C' : 'm', 0.7);
       g.spr(d === 1 ? 'vos' : 'cpu', M + x * S + S / 2, M + y * S + S / 2, { s: S / 20 });
     }
     const dib = (l, c, w, a = 1) => { const [t, x, y] = l; g.rect(M + x * S - w / 2, M + y * S - w / 2, t === 'h' ? S + w : w, t === 'v' ? S + w : w, c, a); };
-    for (const l of lineas(g)) if (tiene(g, l)) dib(l, '4', 6);
+    for (const l of lineas(g)) if (tiene(g, l)) dib(l, 'b', 6);
     if (g.ultima) dib(g.ultima, 'Y', 6);
-    if (g.hover && g.turn === 1) dib(g.hover, 'C', 6, 0.5 + Math.sin(g.t * 8) * 0.2);
+    if (g.hover && g.turn === 1) dib(g.hover, 'B', 6, 0.5 + Math.sin(g.t * 8) * 0.2);
     for (let y = 0; y <= B; y++) for (let x = 0; x <= B; x++) g.spr('punto', M + x * S, M + y * S, { s: 4 });
-    g.txt(g.turn === 1 ? 'Tu turno' : 'Juega la CPU...', W / 2, H - 18, { s: 2 });
-    g.txt(`Tablero ${B}×${B} (${g.tab + 1}/4)`, W / 2, 20, { s: 2, c: '4' });
+    g.txt(g.turn === 1 ? 'Tu turno' : 'Juega la CPU...', W / 2, H - 18, { s: 2, c: '1', sombra: false });
+    g.txt(`Tablero ${B}×${B} (${g.tab + 1}/4)`, W / 2, 20, { s: 2, c: '1', sombra: false });
   },
 });
 

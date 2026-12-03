@@ -47,7 +47,7 @@ Kit.game({
     }
     for (let r = 0; r < TRIES; r++) {
       const y = top + 8 + r * fila, h = g.hist[r], act = r === g.hist.length && g.playing;
-      g.rect(x0 - 10, y - 2, W - 2 * x0 + 20, fila - 4, act ? '2' : '1', act ? 1 : 0.6);
+      g.rect(x0 - 10, y - 2, W - 2 * x0 + 20, fila - 4, act ? 'k' : 'n', act ? 0.9 : 0.75); g.rect(x0 - 10, y - 2, W - 2 * x0 + 20, 2, '0', 0.4);
       g.txt(r + 1, x0 - 30, y + 17, { s: 1, c: '3' });
       const fichas = h ? h.gu : act ? g.cur : [];
       for (let i = 0; i < g.len; i++) {

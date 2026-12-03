@@ -89,6 +89,16 @@ const D = {
     ...O..O...`,
 };
 module.exports = {
-  sprites: D,
+  sprites: { ...D,
+    escenario: `
+      kkkkkkkk
+      kkkkkkkk
+      kkkkkkkk
+      kkkkkkkK
+      kkkkkkkk
+      kkkkkkkk
+      kkkkkkkk
+      kkkKkkkk`,
+  },
   extra: { dibujos: Object.fromEntries(Object.entries(D).map(([k, v]) => [k, v.trim().split('\n').map(r => r.trim().split('').map(c => (c === '.' ? 0 : 1)))])) },
 };

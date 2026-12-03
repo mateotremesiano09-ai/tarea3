@@ -1,6 +1,12 @@
 // Puntos y cajas (px 4): clavo, tiza azul/roja para las líneas (se estiran), carita tuya y robot de la CPU.
 module.exports = {
   sprites: {
+    escenario: `
+      55555555
+      55555555
+      55555555
+      55555555
+      CCCCCCCC`,
     punto: `
       .00.
       0540

@@ -49,9 +49,8 @@ Kit.game({
     if (g.ai >= META) return g.over(`${g.me} a ${g.ai}`);
   },
   draw(g) {
-    g.mosaico('cancha');
-    for (let y = 8; y < H; y += 24) g.rect(W / 2 - 2, y, 4, 12, '2');
-    g.txt(g.me, W / 2 - 60, 44, { s: 6, c: '2', sombra: false }); g.txt(g.ai, W / 2 + 60, 44, { s: 6, c: '2', sombra: false });
+    g.spr('cancha', 0, 0, { ox: 0, oy: 0, s: 4 });
+    g.txt(g.me, W / 2 - 60, 44, { s: 6, c: 'C', a: 0.6, sombra: false }); g.txt(g.ai, W / 2 + 60, 44, { s: 6, c: 'C', a: 0.6, sombra: false });
     for (const k of g.bloques) g.spr('bloque', k.x, k.y, { ox: 0, oy: 0 });
     g.spr('paletaA', 24, g.pl, { ox: 0, oy: 0 }); g.spr('paletaB', W - 24 - PW, g.cpu, { ox: 0, oy: 0 });
     g.estela.forEach(([x, y], i) => g.rect(x - 3, y - 3, 6, 6, '4', i / g.estela.length * 0.4));
