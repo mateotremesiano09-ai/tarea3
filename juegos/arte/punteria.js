@@ -1,6 +1,23 @@
 // Puntería (px 4): diana de 16x16, diana dorada, cartel de "no disparar" (rehén), mira y agujero de bala.
 module.exports = {
   sprites: {
+    escenario: `
+      nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+      NNNNNNNNNNNNNNNkNNNNNNNNNNNNNNNN
+      NNNNkNNNNNNNNNNNNNNNNNNNNNNkNNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NNNNNNNNN0NNNNNNNNNNNNNNNNNNNNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+      nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNkNNNNNNN
+      NNNNNNNNNNkNNNNNNNNNNNNNNNNNNNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNN0NNNN
+      NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+      nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+      nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn`,
     diana: `
       .....000000.....
       ...0055555500...

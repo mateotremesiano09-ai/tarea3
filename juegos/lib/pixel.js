@@ -1,6 +1,6 @@
 'use strict';
 // Kit pixel: carcasa común de los juegos, todo sobre Phaser 3 con pixel art.
-// - Menú, pausa, fin, récord, medallas (bronce/plata/oro) y desafío del día (semilla igual para todos ese día).
+// - Menú, pausa, fin, récord y medallas (bronce/plata/oro).
 // - Arte: carga los PNG generados por tools/arte.js (assets/comun.js + assets/<id>.js).
 // - Dos formas de programar un juego:
 //   a) "inmediato": init(g) / update(g, dt) / draw(g). En draw se pide qué dibujar cada cuadro
@@ -9,7 +9,7 @@
 const Kit = (() => {
   const $ = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; };
 
-  // ---------- utilidades (usan Math.random, que en el desafío del día queda sembrado) ----------
+  // ---------- utilidades ----------
   const U = {
     rnd: (a, b) => a + Math.random() * (b - a),
     ri: (a, b) => Math.floor(a + Math.random() * (b - a + 1)),
@@ -27,7 +27,6 @@ const Kit = (() => {
     return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
   const hash = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
-  const hoy = () => new Date().toISOString().slice(0, 10);
 
   // ---------- colores: acepta letra de la paleta, #rgb, #rrggbb, rgb(), rgba(), hsl(), hsla() o número ----------
   const cacheCol = new Map();
@@ -46,36 +45,84 @@ const Kit = (() => {
   }
 
   // ---------- sonido ----------
-  let ac = null, muted = localStorage.getItem('kit-mute') === '1';
-  function actx() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); return ac; } catch (e) { return null; } }
-  function tone(f, d = 0.1, type = 'square', vol = 0.05, f2 = 0, delay = 0) {
+  // Todo sale de un bus maestro (efectos + música) con un compresor suave para que no sature.
+  let ac = null, master = null, busMus = null, muted = localStorage.getItem('kit-mute') === '1';
+  let musicaOn = localStorage.getItem('kit-musica') !== '0';
+  function actx() {
+    try {
+      if (!ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+        master = ac.createGain(); master.gain.value = 0.9; master.connect(comp).connect(ac.destination);
+        busMus = ac.createGain(); busMus.gain.value = 0.55; busMus.connect(master);
+      }
+      if (ac.state === 'suspended') ac.resume();
+      return ac;
+    } catch (e) { return null; }
+  }
+  // nota con envolvente (ataque corto, caída exponencial), barrido de frecuencia opcional y vibrato opcional
+  function tone(f, d = 0.1, type = 'square', vol = 0.05, f2 = 0, delay = 0, destino, vib = 0) {
     if (muted) return; const a = actx(); if (!a) return;
     const t = a.currentTime + delay, o = a.createOscillator(), gn = a.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t);
-    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-    gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(gn).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+    if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d);
+    if (vib) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = 6; lg.gain.value = vib; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + d + 0.05); }
+    gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + 0.008); gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(gn).connect(destino || master); o.start(t); o.stop(t + d + 0.03);
   }
-  function noise(d = 0.3, vol = 0.12) {
+  // ruido blanco filtrado (explosiones, golpes, platillos); el filtro puede barrer de f a f2
+  function noise(d = 0.3, vol = 0.12, tipo = 'lowpass', f = 1800, f2 = 120, delay = 0, destino) {
     if (muted) return; const a = actx(); if (!a) return;
-    const b = a.createBuffer(1, a.sampleRate * d, a.sampleRate), data = b.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (azarOriginal() * 2 - 1) * (1 - i / data.length);
-    const s = a.createBufferSource(), gn = a.createGain(); gn.gain.value = vol;
-    s.buffer = b; s.connect(gn).connect(a.destination); s.start();
+    const t = a.currentTime + delay, b = a.createBuffer(1, Math.max(1, a.sampleRate * d), a.sampleRate), data = b.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = azarOriginal() * 2 - 1;
+    const src = a.createBufferSource(), fl = a.createBiquadFilter(), gn = a.createGain();
+    fl.type = tipo; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + d);
+    gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    src.buffer = b; src.connect(fl).connect(gn).connect(destino || master); src.start(t); src.stop(t + d + 0.02);
   }
+  const arp = (fs, paso, d, tipo, vol) => fs.forEach((f, i) => tone(f, d, tipo, vol, 0, i * paso));
   const SFX = {
-    click: () => tone(620, 0.04, 'square', 0.03),
-    coin: () => { tone(988, 0.07); tone(1319, 0.12, 'square', 0.05, 0, 0.07); },
-    jump: () => tone(300, 0.15, 'square', 0.04, 700),
-    shoot: () => tone(900, 0.1, 'sawtooth', 0.03, 200),
-    hit: () => tone(220, 0.15, 'sawtooth', 0.06, 60),
-    boom: () => noise(0.4, 0.18),
-    power: () => [0, 1, 2, 3].forEach(i => tone(400 + i * 200, 0.08, 'square', 0.04, 0, i * 0.06)),
-    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'triangle', 0.08, 0, i * 0.12)),
-    lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.22, 'triangle', 0.08, 0, i * 0.15)),
-    bad: () => tone(140, 0.2, 'square', 0.04),
+    click: () => { tone(1200, 0.03, 'square', 0.025); tone(600, 0.04, 'triangle', 0.03, 0, 0.01); },
+    coin: () => { tone(988, 0.06, 'square', 0.045); tone(1319, 0.18, 'square', 0.045, 0, 0.06, null, 8); },
+    jump: () => tone(260, 0.18, 'square', 0.04, 820),
+    shoot: () => { tone(1400, 0.09, 'sawtooth', 0.03, 240); noise(0.05, 0.03, 'highpass', 3000, 0); },
+    hit: () => { tone(260, 0.12, 'square', 0.05, 70); noise(0.08, 0.08, 'bandpass', 900, 300); },
+    boom: () => { noise(0.55, 0.22, 'lowpass', 2400, 60); tone(110, 0.4, 'sine', 0.12, 35); },
+    power: () => arp([523, 659, 784, 1047, 1319], 0.05, 0.1, 'square', 0.035),
+    win: () => { arp([523, 659, 784, 1047], 0.1, 0.16, 'square', 0.04); arp([262, 330, 392, 523], 0.1, 0.18, 'triangle', 0.06); tone(1047, 0.5, 'square', 0.035, 0, 0.42, null, 10); },
+    lose: () => { arp([494, 440, 392, 330], 0.14, 0.2, 'square', 0.035); tone(247, 0.6, 'triangle', 0.07, 165, 0.56); },
+    bad: () => { tone(180, 0.12, 'square', 0.04); tone(120, 0.18, 'square', 0.04, 0, 0.09); },
     note: f => tone(f || 440, 0.3, 'triangle', 0.08),
   };
+
+  // música chiptune de fondo: un loop de 4 compases generado con una semilla del juego
+  // (bajo + arpegio + melodía en escala pentatónica), así cada juego tiene su tema.
+  const ESCALA = [0, 2, 4, 7, 9];
+  const notaF = n => 440 * Math.pow(2, (n - 69) / 12);
+  let musica = null;
+  function crearTema(id) {
+    const r = sembrado(hash(id)), tonica = 45 + Math.floor(r() * 10), tempo = 96 + Math.floor(r() * 50);
+    const prog = [[0, 4, 7], [5, 9, 12], [7, 11, 14], [3, 7, 10]].sort(() => r() - 0.5).slice(0, 4);
+    prog[0] = [0, 4, 7]; // empieza en la tónica
+    const mel = [];
+    for (let i = 0; i < 32; i++) mel.push(r() < 0.62 ? 12 + ESCALA[Math.floor(r() * 5)] + (r() < 0.25 ? 12 : 0) : null);
+    return { tonica, paso: 60 / tempo / 2, prog, mel, onda: r() < 0.5 ? 'square' : 'triangle' };
+  }
+  function musicaPaso(tema, i, t) {
+    const a = ac, comp = Math.floor(i / 8) % 4, acorde = tema.prog[comp], k = i % 8, base = tema.tonica;
+    const nota = (n, d, tipo, vol, delay) => tone(notaF(n), d, tipo, vol, 0, delay, busMus);
+    const delay = Math.max(0, t - a.currentTime);
+    if (k % 4 === 0) nota(base - 12 + acorde[0], tema.paso * 3.5, 'triangle', 0.09, delay); // bajo
+    nota(base + 12 + acorde[k % 3], tema.paso * 0.9, 'square', 0.012, delay);                // arpegio
+    const m = tema.mel[i % 32]; if (m != null) nota(base + m, tema.paso * 1.8, tema.onda, 0.03, delay); // melodía
+    if (k % 2 === 1) noise(0.04, 0.025, 'highpass', 6000, 0, delay, busMus);                  // hi-hat
+  }
+  function musicaStart(id) {
+    musicaStop(); if (muted || !musicaOn) return; const a = actx(); if (!a) return;
+    const tema = crearTema(id); let i = 0, prox = a.currentTime + 0.1;
+    musica = setInterval(() => { while (prox < ac.currentTime + 0.25) { musicaPaso(tema, i++, prox); prox += tema.paso; } }, 60);
+  }
+  function musicaStop() { if (musica) { clearInterval(musica); musica = null; } }
   const PAD_LABEL = { ArrowLeft: '◀', ArrowRight: '▶', ArrowUp: '▲', ArrowDown: '▼', ' ': 'Acción', Enter: 'OK' };
   const MEDALLAS = ['', 'Bronce', 'Plata', 'Oro'];
 
@@ -98,6 +145,7 @@ const Kit = (() => {
       <div class="kit-actions">
         <button class="kit-btn" data-a="pause" title="Pausa (Esc)">Pausa</button>
         <button class="kit-btn" data-a="mute" title="Sonido"></button>
+        <button class="kit-btn" data-a="musica" title="Música de fondo"></button>
         ${prev ? `<a class="kit-btn" href="jugar.html?j=${prev.id}" title="Anterior">‹</a>` : ''}
         ${next ? `<a class="kit-btn" href="jugar.html?j=${next.id}" title="Siguiente">›</a>` : ''}
       </div>`;
@@ -105,7 +153,11 @@ const Kit = (() => {
     const muteBtn = bar.querySelector('[data-a=mute]');
     const setMuteLabel = () => (muteBtn.textContent = muted ? 'Sonido: no' : 'Sonido: sí');
     setMuteLabel();
-    muteBtn.onclick = () => { muted = !muted; localStorage.setItem('kit-mute', muted ? '1' : '0'); setMuteLabel(); muteBtn.blur(); };
+    muteBtn.onclick = () => { muted = !muted; localStorage.setItem('kit-mute', muted ? '1' : '0'); setMuteLabel(); muteBtn.blur(); muted ? musicaStop() : g.state === 'play' && musicaStart(def.id); };
+    const musBtn = bar.querySelector('[data-a=musica]');
+    const setMusLabel = () => (musBtn.textContent = musicaOn ? 'Música: sí' : 'Música: no');
+    setMusLabel();
+    musBtn.onclick = () => { musicaOn = !musicaOn; localStorage.setItem('kit-musica', musicaOn ? '1' : '0'); setMusLabel(); musBtn.blur(); musicaOn && g.state === 'play' ? musicaStart(def.id) : musicaStop(); };
     bar.querySelector('[data-a=pause]').onclick = e => { togglePause(); e.target.blur(); };
     const wrap = $('div', 'kit-wrap', root);
     const stage = $('div', 'kit-stage', wrap);
@@ -114,10 +166,9 @@ const Kit = (() => {
     stage.style.aspectRatio = `${def.w} / ${def.h}`;
     const help = $('p', 'kit-help', root); help.textContent = def.controls;
 
-    // ---------- récords, medallas y desafío del día ----------
-    const bestKey = 'kit-best-' + def.id, medKey = 'kit-medalla-' + def.id, diaKey = 'kit-diario-' + def.id;
+    // ---------- récords y medallas ----------
+    const bestKey = 'kit-best-' + def.id, medKey = 'kit-medalla-' + def.id;
     const getBest = () => { const v = localStorage.getItem(bestKey); return v == null ? null : +v; };
-    const getDia = () => { try { const d = JSON.parse(localStorage.getItem(diaKey)); return d && d.fecha === hoy() ? d.best : null; } catch (e) { return null; } };
     const mejor = (a, b) => (b == null ? true : def.lowerIsBetter ? a < b : a > b);
     function medallaDe(s, gano) {
       const m = def.medallas; if (!m || def.noScore || (def.lowerIsBetter && !gano)) return 0;
@@ -283,6 +334,8 @@ const Kit = (() => {
             this.cache.bitmapFont.add('pix', Phaser.GameObjects.RetroFont.Parse(this, { image: 'fuente', width: 5, height: 8, chars, charsPerRow: chars.length, spacing: { x: 0, y: 0 }, lineSpacing: 2 }));
           }
           this.cameras.main.setBackgroundColor(color(def.bg)[0]);
+          // fondo opcional: si el arte trae un sprite 'escenario' se repite detrás de todo (def.fondoVel lo desplaza)
+          g.escenario = this.textures.exists('escenario') ? this.add.tileSprite(0, 0, def.w, def.h, 'escenario').setOrigin(0).setScrollFactor(0).setDepth(-1000).setTileScale(def.fondoEsc || g.px) : null;
           if (P.create) P.create.call(this, g); else if (def.init) def.init(g);
           inited = true;
         }
@@ -291,6 +344,7 @@ const Kit = (() => {
           inicioCuadro();
           if (g.state === 'play') {
             g.t += dt;
+            if (g.escenario && def.fondoVel) { g.escenario.tilePositionX += (def.fondoVel[0] || 0) * dt; g.escenario.tilePositionY += (def.fondoVel[1] || 0) * dt; }
             if (P.update) P.update.call(this, g, dt); else if (def.update) def.update(g, dt);
           }
           if (inited && def.draw && g.scene === this) def.draw(g);
@@ -315,10 +369,10 @@ const Kit = (() => {
     }
 
     function hud() {
-      if (def.noScore) { scoreEl.textContent = ''; bestEl.textContent = modo === 'diario' ? 'Desafío del día' : ''; return; }
+      if (def.noScore) { scoreEl.textContent = ''; bestEl.textContent = ''; return; }
       scoreEl.textContent = (def.scoreLabel || 'Puntos') + ': ' + g._score;
-      const b = modo === 'diario' ? getDia() : getBest();
-      bestEl.textContent = (modo === 'diario' ? 'Hoy: ' : 'Récord: ') + (b == null ? '-' : b);
+      const b = getBest();
+      bestEl.textContent = 'Récord: ' + (b == null ? '-' : b);
     }
 
     // ---------- overlay ----------
@@ -335,19 +389,18 @@ const Kit = (() => {
       return `<p class="kit-med">${[1, 2, 3].map(i => `<span class="m${i} ${m >= i ? 'on' : ''}" title="${MEDALLAS[i]}: ${def.medallas[i - 1]}">${MEDALLAS[i]} ${def.lowerIsBetter ? '≤' : '≥'} ${def.medallas[i - 1]}</span>`).join('')}</p>`;
     };
     function menu() {
-      const b = getBest(), d = getDia();
+      const b = getBest();
       showOv(`<h2>${def.title}</h2><p>${def.desc || ''}</p><p class="kit-ctrl">${def.controls}</p>${!def.noScore && b != null ? `<p>Récord: <b>${b}</b></p>` : ''}${medHtml()}`,
-        [['Jugar', () => start('normal')], [`Desafío del día${d != null ? ' (hoy: ' + d + ')' : ''}`, () => start('diario')]]);
+        [['Jugar', () => start()]]);
     }
     function end(msg, won) {
       if (g.state !== 'play') return;
-      g.state = 'over';
+      g.state = 'over'; musicaStop();
       const s = g._score;
       let rec = false, medTxt = '';
       if (!def.noScore) {
         const valido = def.lowerIsBetter ? won : s > 0;
-        if (modo === 'diario') { if (valido && mejor(s, getDia())) { localStorage.setItem(diaKey, JSON.stringify({ fecha: hoy(), best: s })); rec = true; } }
-        else if (valido && mejor(s, getBest())) { localStorage.setItem(bestKey, s); rec = true; }
+        if (valido && mejor(s, getBest())) { localStorage.setItem(bestKey, s); rec = true; }
         const m = medallaDe(s, won), antes = +(localStorage.getItem(medKey) || 0);
         if (m > antes) localStorage.setItem(medKey, m);
         if (def.medallas) {
@@ -358,20 +411,18 @@ const Kit = (() => {
       hud();
       g.sfx(won ? 'win' : 'lose');
       if (escena) escena.scene.pause();
-      const titulo = modo === 'diario' ? 'Desafío del día' : won ? '¡Ganaste!' : 'Fin del juego';
-      setTimeout(() => showOv(`<h2>${titulo}</h2><p>${msg || ''}</p>${def.noScore ? '' : `<p>${def.scoreLabel || 'Puntos'}: <b>${s}</b> · ${modo === 'diario' ? 'Mejor de hoy' : 'Récord'}: <b>${(modo === 'diario' ? getDia() : getBest()) ?? '-'}</b></p>`}${rec ? '<p class="kit-rec">¡Nuevo récord!</p>' : ''}${medTxt}`,
-        [['Jugar de nuevo', () => start(modo)], [modo === 'diario' ? 'Modo normal' : 'Desafío del día', () => start(modo === 'diario' ? 'normal' : 'diario')]]), 350);
+      const titulo = won ? '¡Ganaste!' : 'Fin del juego';
+      setTimeout(() => showOv(`<h2>${titulo}</h2><p>${msg || ''}</p>${def.noScore ? '' : `<p>${def.scoreLabel || 'Puntos'}: <b>${s}</b> · Récord: <b>${getBest() ?? '-'}</b></p>`}${rec ? '<p class="kit-rec">¡Nuevo récord!</p>' : ''}${medTxt}`,
+        [['Jugar de nuevo', () => start()], ['Otros juegos', () => (location.href = 'index.html')]]), 350);
     }
     function togglePause() {
-      if (g.state === 'play') { g.state = 'pause'; if (escena) escena.scene.pause(); showOv('<h2>Pausa</h2>', [['Continuar', togglePause]]); }
-      else if (g.state === 'pause') { ov.hidden = true; g.state = 'play'; g.keys.clear(); if (escena) escena.scene.resume(); }
+      if (g.state === 'play') { g.state = 'pause'; musicaStop(); if (escena) escena.scene.pause(); showOv('<h2>Pausa</h2>', [['Continuar', togglePause]]); }
+      else if (g.state === 'pause') { ov.hidden = true; g.state = 'play'; g.keys.clear(); if (escena) escena.scene.resume(); musicaStart(def.id); }
     }
-    function start(m) {
-      modo = g.modo = m || 'normal';
-      Math.random = modo === 'diario' ? sembrado(hash(hoy() + def.id)) : azarOriginal;
+    function start() {
       ov.hidden = true; g.state = 'play'; g.t = 0; g._score = 0; parts = [];
       g.keys.clear(); g.pressed.clear(); extraEl.textContent = ''; hud();
-      startPhaser();
+      startPhaser(); musicaStart(def.id);
     }
 
     // ---------- entrada ----------

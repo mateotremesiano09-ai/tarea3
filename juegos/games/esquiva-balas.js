@@ -3,7 +3,7 @@
 const W = 520, H = 640;
 
 Kit.game({
-  w: W, h: H, bg: '#0a0618',
+  w: W, h: H, bg: '#0a0618', fondoEsc: 3, fondoVel: [0, -12],
   controls: 'Flechas / WASD o mouse para moverte · Shift: modo lento · Solo el punto blanco del centro recibe daño',
   pad: ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'],
   scoreLabel: 'Puntos',

@@ -14,7 +14,7 @@ incluido en `lib/` y los PNG van embebidos en `assets/` (funciona abriendo el ar
   # abrir http://localhost:8000
   ```
 
-En el lanzador podés filtrar por categoría y buscar por nombre; cada tarjeta muestra tu récord y tu medalla.
+El lanzador es una grilla de miniaturas reales de cada juego (estilo portal): el nombre aparece al pasar el mouse y la medalla en la esquina. Podés filtrar por categoría y buscar.
 Dentro de cada juego: **Esc** pausa, **‹ ›** pasan al juego anterior/siguiente.
 
 ## Para volver a jugar
@@ -22,7 +22,7 @@ Dentro de cada juego: **Esc** pausa, **‹ ›** pasan al juego anterior/siguien
 Todos los juegos comparten lo mismo desde el kit:
 
 - **Medallas** de bronce, plata y oro con metas propias de cada juego.
-- **Desafío del día:** la misma partida "al azar" para todos ese día (semilla por fecha).
+- **Música chiptune** propia de cada juego (generada a partir de su nombre) y efectos de sonido sintetizados; se apagan desde la barra.
 - **Récord** guardado en el navegador.
 
 Y cada juego suma variedad propia: niveles o tableros generados, eventos, rachas y combos, comodines,
@@ -37,6 +37,7 @@ juegos/
 ├── lista.js          catálogo de los 100 (id, título, categoría, descripción)
 ├── arte/             el arte a mano: un archivo por juego (grillas de caracteres + paleta en _paleta.js)
 ├── assets/           PNG generados (embebidos como data URI en un .js por juego)
+├── miniaturas/       capturas de cada juego para el lanzador (240x180)
 ├── tools/
 │   ├── arte.js       convierte arte/*.js en PNG:  node tools/arte.js [juegos...]
 │   └── marcar.js     estado de la conversión:     node tools/marcar.js --estado
@@ -66,6 +67,8 @@ module.exports = {
   },
 };
 ```
+
+Si el arte trae un sprite `escenario`, el kit lo repite de fondo detrás de todo.
 
 `node tools/arte.js mi-juego` genera `assets/mi-juego/moneda.png` y `assets/mi-juego.js`.
 

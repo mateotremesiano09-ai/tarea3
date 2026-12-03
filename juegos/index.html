@@ -3,56 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pack de 100 juegos</title>
-  <link rel="stylesheet" href="lib/kit.css">
+  <title>Pack de 100 juegos pixel</title>
   <style>
-    header { padding: 28px 20px 10px; text-align: center; }
-    header h1 { margin: 0; font-size: 34px; letter-spacing: .5px; }
-    header p { color: var(--mut); margin: 6px 0 0; }
-    .filtros { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 14px 16px; position: sticky; top: 0; background: var(--bg); z-index: 2; border-bottom: 1px solid var(--line); }
-    .filtros .kit-btn.on { background: var(--acc); border-color: var(--acc); color: #fff; }
-    .filtros input { min-width: 220px; }
-    main { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; padding: 16px; max-width: 1300px; margin: 0 auto; }
-    .card { display: flex; flex-direction: column; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-decoration: none; transition: transform .12s, border-color .12s; }
-    .card:hover { transform: translateY(-2px); border-color: var(--acc); }
-    .card .top { display: flex; justify-content: space-between; align-items: center; color: var(--mut); font-size: 12px; font-weight: 600; }
-    .card h3 { margin: 0; font-size: 17px; }
-    .card p { margin: 0; color: #aab3d4; font-size: 13px; line-height: 1.35; flex: 1; }
-    .tag { padding: 2px 7px; border-radius: 6px; background: #1d2540; }
-    .tag.Phaser { background: #3b2a66; color: #d9c8ff; }
-    .best { color: var(--acc2); font-size: 12px; font-weight: 600; }
-    .vacio { grid-column: 1/-1; text-align: center; color: var(--mut); }
-    footer { text-align: center; color: var(--mut); font-size: 13px; padding: 20px; }
+    /* Lanzador estilo portal de juegos: una grilla densa de miniaturas reales; el título aparece al pasar el mouse. */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: #fff; font-family: 'Trebuchet MS', system-ui, sans-serif;
+      background-color: #2a1f5a; background-image: radial-gradient(circle at 20% 0%, #5b3fb8 0, transparent 45%), radial-gradient(circle at 90% 30%, #1f7ab8 0, transparent 40%);
+      background-attachment: fixed;
+    }
+    body::before { /* cuadriculado pixel suave de fondo */
+      content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .12;
+      background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px); background-size: 16px 16px;
+    }
+    header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; max-width: 1240px; margin: 0 auto; padding: 18px 16px 8px; }
+    .logo { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: #fff; }
+    .logo b { font-size: 40px; letter-spacing: 2px; color: #ffd23d; text-shadow: 3px 3px 0 #c2410c, 6px 6px 0 #0e0b1a; }
+    .logo span { font-size: 18px; font-weight: 700; color: #c7f0ff; text-shadow: 2px 2px 0 #0e0b1a; }
+    #buscar { width: min(320px, 100%); padding: 10px 14px; border: 3px solid #0e0b1a; border-radius: 22px; font: 700 15px inherit; outline: none; box-shadow: 3px 3px 0 #0e0b1a; }
+    nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 10px 16px; background: #1c1440ee; border-block: 3px solid #0e0b1a; }
+    nav button { border: 3px solid #0e0b1a; border-radius: 16px; padding: 5px 12px; font: 700 13px inherit; color: #0e0b1a; background: #e7e3ff; cursor: pointer; box-shadow: 2px 2px 0 #0e0b1a; }
+    nav button:hover { transform: translateY(-1px); }
+    nav button.on { background: #ffd23d; }
+    main { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); grid-auto-flow: dense; gap: 12px; max-width: 1240px; margin: 14px auto; padding: 0 16px; }
+    .juego { position: relative; display: block; color: #fff; text-decoration: none; aspect-ratio: 4 / 3; border: 4px solid #fff; border-radius: 12px; overflow: hidden; background: #0e0b1a;
+      box-shadow: 0 4px 0 #0e0b1a, 0 6px 14px #0008; transition: transform .12s, border-color .12s; }
+    .juego img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: pixelated; }
+    .juego:hover, .juego:focus-visible { transform: scale(1.12) rotate(-1deg); z-index: 3; border-color: #ffd23d; outline: none; }
+    .juego .nombre { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 5px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.1;
+      background: linear-gradient(transparent, #0e0b1aee 45%); opacity: 0; transform: translateY(6px); transition: .12s; text-shadow: 1px 1px 0 #000; }
+    .juego:hover .nombre, .juego:focus-visible .nombre { opacity: 1; transform: none; }
+    .juego .med { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #0e0b1a; font: 700 11px/18px sans-serif; text-align: center; color: #0e0b1a; }
+    .med.m1 { background: #d08a4a; } .med.m2 { background: #d8dce8; } .med.m3 { background: #ffd23d; }
+    .juego.grande { grid-column: span 2; grid-row: span 2; }
+    .juego.grande .nombre { opacity: 1; transform: none; font-size: 16px; }
+    .vacio { grid-column: 1/-1; text-align: center; font-weight: 700; padding: 40px; }
+    footer { position: relative; text-align: center; color: #c7c2ef; font-size: 13px; padding: 18px; }
   </style>
 </head>
 <body>
   <header>
-    <h1>Pack de 100 juegos</h1>
-    <p>HTML, CSS, JavaScript y Phaser · sin instalar nada · récords guardados en el navegador</p>
+    <a class="logo" href="index.html"><b>PACK 100</b><span>juegos pixel</span></a>
+    <input id="buscar" placeholder="Buscar juego..." autocomplete="off">
   </header>
-  <div class="filtros" id="filtros">
-    <input class="ui-input" id="buscar" placeholder="Buscar juego..." autocomplete="off">
-  </div>
+  <nav id="cats"></nav>
   <main id="grilla"></main>
-  <footer><span id="total"></span></footer>
+  <footer><span id="total"></span> · sin instalar nada · tus récords y medallas quedan guardados en el navegador</footer>
   <script src="lista.js"></script>
   <script>
-    const filtros = document.getElementById('filtros'), grilla = document.getElementById('grilla'), buscar = document.getElementById('buscar');
+    const nav = document.getElementById('cats'), grilla = document.getElementById('grilla'), buscar = document.getElementById('buscar');
     const cats = ['Todos', ...new Set(LISTA.map(j => j.cat))];
     let cat = 'Todos';
-    const boton = (txt, fn) => { const b = document.createElement('button'); b.className = 'kit-btn'; b.textContent = txt; b.onclick = () => fn(b); filtros.appendChild(b); return b; };
-    const catBtns = cats.map(c => boton(c, b => { cat = c; catBtns.forEach(x => x.classList.toggle('on', x === b)); pintar(); }));
-    catBtns[0].classList.add('on');
+    const btns = cats.map(c => { const b = document.createElement('button'); b.textContent = c; b.onclick = () => { cat = c; btns.forEach(x => x.classList.toggle('on', x === b)); pintar(); }; nav.appendChild(b); return b; });
+    btns[0].classList.add('on');
     buscar.oninput = pintar;
+    // destacados (en grande): los que tienen más para ver, uno cada tanto para romper la grilla como en los portales
+    const DESTACADOS = new Set(['plataformas', 'carrera-3d', 'laberinto-3d', 'tragamonedas', 'gemas', 'invasores', 'bombas', 'cruzar-calle']);
     function pintar() {
-      const q = buscar.value.trim().toLowerCase();
-      const vis = LISTA.filter(j => (cat === 'Todos' || j.cat === cat) && (!q || (j.title + ' ' + j.desc).toLowerCase().includes(q)));
+      const q = buscar.value.trim().toLowerCase(), filtrando = q || cat !== 'Todos';
+      const vis = LISTA.filter(j => (cat === 'Todos' || j.cat === cat) && (!q || (j.title + ' ' + j.desc + ' ' + j.cat).toLowerCase().includes(q)));
       grilla.innerHTML = vis.map(j => {
-        const best = localStorage.getItem('kit-best-' + j.id);
-        const med = ['', 'Bronce', 'Plata', 'Oro'][+localStorage.getItem('kit-medalla-' + j.id) || 0];
-        return `<a class="card" href="jugar.html?j=${j.id}">
-          <div class="top"><span>#${j.n} · ${j.cat}</span><span class="tag Phaser">pixel</span></div>
-          <h3>${j.title}</h3><p>${j.desc}</p>${best != null ? `<span class="best">Récord: ${best}${med ? ' · ' + med : ''}</span>` : ''}</a>`;
+        const best = localStorage.getItem('kit-best-' + j.id), m = +localStorage.getItem('kit-medalla-' + j.id) || 0;
+        const tip = `${j.title} · ${j.cat}\n${j.desc}${best != null ? '\nRécord: ' + best : ''}`;
+        return `<a class="juego ${!filtrando && DESTACADOS.has(j.id) ? 'grande' : ''}" href="jugar.html?j=${j.id}" title="${tip.replace(/"/g, '&quot;')}">
+          <img src="miniaturas/${j.id}.jpg" alt="${j.title}" loading="lazy">
+          ${m ? `<span class="med m${m}" title="Medalla">${['', 'B', 'P', 'O'][m]}</span>` : ''}
+          <span class="nombre">${j.title}</span></a>`;
       }).join('') || '<p class="vacio">No hay juegos con ese filtro.</p>';
       document.getElementById('total').textContent = `${vis.length} de ${LISTA.length} juegos`;
     }

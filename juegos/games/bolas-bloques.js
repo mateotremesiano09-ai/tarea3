@@ -69,7 +69,7 @@ Kit.game({
     g.hud(`Bolas: ${g.nballs}${g.turbo > 1 && g.balls.length ? ` · Velocidad ×${g.turbo}` : ""}`);
   },
   draw(g) {
-    g.clear('1');
+    // el fondo es el 'escenario' del arte (lo pone el kit)
     for (let x = 0; x <= W; x += CS) g.rect(x, TOPY, 1, H - TOPY - 14, '2');
     for (const bl of g.blocks) {
       const r = brect(bl), f = Math.min(bl.hp / (g.turn * 2), 1);

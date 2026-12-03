@@ -38,8 +38,7 @@ Kit.game({
     g.hud(`Blanco ${Math.min(g.n, TOTAL)}/${TOTAL} · Aciertos ${g.hits}`);
   },
   draw(g) {
-    for (let x = 0; x < W; x += 40) g.rect(x, 0, 1, H, '2', 0.5);
-    for (let y = 0; y < H; y += 40) g.rect(0, y, W, 1, '2', 0.5);
+    g.rect(0, H - 40, W, 40, 'g'); g.rect(0, H - 40, W, 4, 'G'); // pasto del polígono (la pared de tablas es el 'escenario')
     const t = g.target;
     if (t && t.r > 0 && g.n <= TOTAL) g.spr(t.tipo, t.x, t.y, { s: t.r / 8 });
     for (const m of g.marks) g.spr('agujero', m.x, m.y, { s: 2, a: m.a });
