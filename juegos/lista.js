@@ -1,5 +1,5 @@
 // Catálogo del pack. id = nombre del archivo en games/<id>.js
-// engine: todos son 'Phaser' (pixel art con lib/pixel.js); se deja el campo por compatibilidad del catálogo.
+// engine: 'Phaser' (pixel art 2D con lib/pixel.js) o 'Three' (3D con three.js sobre el mismo kit).
 window.LISTA = [
   // ---------- Arcade / Acción / Habilidad ----------
   ['serpiente', 'Serpiente', 'Arcade', 'Phaser', 'Comé manzanas y crecé sin chocarte. La velocidad sube con cada bocado.'],
@@ -59,12 +59,10 @@ window.LISTA = [
   ['batalla-naval', 'Batalla Naval', 'Mesa', 'Phaser', 'Ubicá tu flota y hundí la de la CPU, que caza tus barcos cuando acierta.'],
   ['serpientes-escaleras', 'Serpientes y Escaleras', 'Mesa', 'Phaser', 'Tirá el dado y corré hasta la casilla 100 contra 3 rivales.'],
   ['ppt', 'Piedra, Papel o Tijera', 'Mesa', 'Phaser', 'Contra una IA que aprende de tus patrones. ¿Podés ganarle?'],
-  ['nim', 'Nim', 'Mesa', 'Phaser', 'Sacá fósforos de una fila. Quien saca el último pierde.'],
   // ---------- Cartas y azar ----------
   ['blackjack', 'Blackjack', 'Cartas', 'Phaser', 'Llegá a 21 sin pasarte. Apuestas, doblar y banca que planta en 17.'],
   ['mayor-menor', 'Mayor o Menor', 'Cartas', 'Phaser', 'Adiviná si la próxima carta es mayor o menor y acumulá racha.'],
   ['tragamonedas', 'Tragamonedas', 'Azar', 'Phaser', 'Tres rodillos animados, tabla de premios y saldo que se guarda.'],
-  ['caracoles', 'Carrera de Caracoles', 'Azar', 'Phaser', 'Apostá por un caracol con cuotas distintas y mirá la carrera.'],
   // ---------- Palabras y mente ----------
   ['ahorcado', 'Ahorcado', 'Palabras', 'Phaser', 'Adiviná la palabra letra por letra antes de que se revienten los seis globos.'],
   ['palabra-oculta', 'Palabra Oculta', 'Palabras', 'Phaser', 'Adiviná la palabra de 5 letras en 6 intentos con pistas de colores.'],
@@ -73,8 +71,6 @@ window.LISTA = [
   ['quiz-mate', 'Cálculo Rápido', 'Mente', 'Phaser', 'Respondé cuentas contrarreloj. Cada acierto suma tiempo.'],
   ['trivia', 'Trivia', 'Mente', 'Phaser', 'Preguntas de cultura general, ciencia e informática con 3 vidas.'],
   ['stroop', 'Colores Stroop', 'Mente', 'Phaser', 'Elegí el color de la tinta, no lo que dice la palabra.'],
-  ['reaccion', 'Reacción', 'Mente', 'Phaser', 'Hacé clic apenas el semáforo se ponga verde (ojo con la luz amarilla). Promedio de 5 intentos.'],
-  ['memoria-numeros', 'Memoria de Números', 'Mente', 'Phaser', 'Memorizá dónde están los números y tocalos en orden.'],
   ['golpea-topo', 'Golpea al Topo', 'Habilidad', 'Phaser', 'Golpeá a los topos que asoman, pero no a los que tienen casco.'],
   ['punteria', 'Puntería', 'Habilidad', 'Phaser', 'Blancos que se achican: hacé clic rápido y preciso.'],
   ['ritmo', 'Teclas al Ritmo', 'Ritmo', 'Phaser', 'Tocá D F J K cuando las notas pasan por la línea.'],
@@ -83,7 +79,6 @@ window.LISTA = [
   ['limonada', 'Puesto de Limonada', 'Simulación', 'Phaser', 'Comprá insumos, fijá precio según el clima y hacé crecer el negocio en 20 días.'],
   ['mascota', 'Mascota Virtual', 'Simulación', 'Phaser', 'Alimentá, jugá y bañá a tu mascota. Sus necesidades bajan aunque cierres el juego.'],
   ['comercio-estelar', 'Comercio Estelar', 'Simulación', 'Phaser', 'Comprá barato y vendé caro entre planetas con eventos y piratas. 30 días.'],
-  ['aventura-texto', 'Aventura de Texto', 'RPG', 'Phaser', 'Explorá una mansión escribiendo órdenes: ir norte, tomar llave, usar...'],
   ['rpg-turnos', 'Combate por Turnos', 'RPG', 'Phaser', 'Héroe contra oleadas de monstruos: atacar, magia, pociones y niveles.'],
   ['cocina', 'Cocina Rápida', 'Simulación', 'Phaser', 'Armá los pedidos de los clientes con los ingredientes correctos antes de que se vayan.'],
   ['arena', 'Arena Mágica', 'Sandbox', 'Phaser', 'Simulación de partículas: arena, agua, piedra y fuego que interactúan.'],
@@ -108,4 +103,9 @@ window.LISTA = [
   ['pesca', 'Pesca', 'Habilidad', 'Phaser', 'Tirá el anzuelo, esperá que piquen y mantené el pez en la zona para sacarlo.'],
   ['catapulta', 'Catapulta', 'Física', 'Phaser', 'Lanzá piedras con física Matter para derribar las estructuras enemigas.'],
   ['corredor', 'Corredor', 'Plataformas', 'Phaser', 'Runner infinito con doble salto, monedas y obstáculos cada vez más rápidos.'],
-].map(([id, title, cat, engine, desc], i) => ({ n: i + 1, id, title, cat, engine, desc, libs: { Cartas: ['lib/cartas.js'], Palabras: ['lib/palabras.js'] }[cat] || [] }));
+  ['tunel-3d', 'Túnel Veloz 3D', '3D', 'Three', 'Corré por un túnel neón en 3D: cambiá de carril, saltá barreras y juntá monedas cada vez más rápido.'],
+  ['bolos-3d', 'Bolos 3D', '3D', 'Three', 'Bowling en 3D con física de pinos: elegí posición, ángulo, fuerza y efecto. 10 cuadros con puntaje real.'],
+  ['vuelo-3d', 'Vuelo de Aros 3D', '3D', 'Three', 'Pilotá una nave en 3D: pasá por los aros para ganar tiempo y esquivá el campo de asteroides.'],
+  ['canica-3d', 'Canica Laberinto 3D', '3D', 'Three', 'Inclinás el tablero para que la canica llegue a la meta. Agujeros, gemas y laberintos cada vez más grandes.'],
+  ['apilar-3d', 'Torre Apilada 3D', '3D', 'Three', 'Frená las losas justo encima de la anterior: lo que sobresale se corta. Encajá perfecto para que la torre crezca.'],
+].map(([id, title, cat, engine, desc], i) => ({ n: i + 1, id, title, cat, engine, desc, libs: [...({ Cartas: ['lib/cartas.js'], Palabras: ['lib/palabras.js'] }[cat] || []), ...(engine === 'Three' ? ['lib/three.min.js'] : [])] }));

@@ -216,6 +216,7 @@ const Kit = (() => {
         const gr = sc.make.graphics({ x: 0, y: 0, add: false }); fn(gr); gr.generateTexture(key, w, h); gr.destroy(); return key;
       },
       hayArte: key => !!(escena && escena.textures.exists(key)),
+      texturaPixel: (k, rx, ry) => texturaPixel(k, rx, ry),
       // texto persistente con la fuente pixel (para juegos Phaser nativos): devuelve un BitmapText de Phaser
       texto(x, y, str, o = {}) {
         const t = escena.add.bitmapText(x, y, 'pix', String(str)).setScale(o.s || 2).setOrigin(0.5);
@@ -317,6 +318,36 @@ const Kit = (() => {
     // ---------- Phaser ----------
     let pg = null;
     const P = def.phaser || {};
+    // ---------- 3D con three.js (def.tres = { crear(g, THREE), actualizar(g, dt) }) ----------
+    // Se dibuja a baja resolución (def.res3, por defecto la mitad) y el navegador lo agranda sin suavizar: look pixel.
+    function iniciarTres(sc) {
+      const T = window.THREE;
+      if (!g.ren3) {
+        g.ren3 = new T.WebGLRenderer({ antialias: false });
+        const c = g.ren3.domElement; c.className = 'kit-3d';
+        Object.assign(c.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', imageRendering: 'pixelated', zIndex: '0' });
+        stage.style.position = 'relative'; stage.insertBefore(c, stage.firstChild);
+        const f = def.res3 || 0.5; g.ren3.setSize(Math.round(def.w * f), Math.round(def.h * f), false);
+        g.ren3.setClearColor(color(def.bg)[0]);
+        sc.game.canvas.style.position = 'relative'; sc.game.canvas.style.zIndex = '1';
+      }
+      g.escena3 = new T.Scene(); g.escena3.fog = new T.Fog(color(def.bg)[0], def.niebla || 30, (def.niebla || 30) * 2.2);
+      g.cam3 = new T.PerspectiveCamera(def.fov || 60, def.w / def.h, 0.1, 300);
+      g.T = T;
+      def.tres.crear(g, T);
+    }
+    // textura pixel (sin suavizar) a partir de un sprite del arte del juego
+    const texCache = {};
+    function texturaPixel(key, rx = 1, ry = 1) {
+      const T = window.THREE, ck = key + rx + 'x' + ry;
+      if (texCache[ck]) return texCache[ck];
+      const arte = Object.assign({}, (window.ARTE || {}).comun, (window.ARTE || {})[def.id]);
+      const t = new T.TextureLoader().load(arte[key] ? arte[key][0] : '');
+      t.magFilter = T.NearestFilter; t.minFilter = T.NearestFilter; t.generateMipmaps = false;
+      if (rx !== 1 || ry !== 1) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); }
+      return (texCache[ck] = t);
+    }
+
     function startPhaser() {
       if (pg) { escena.scene.restart(); return; }
       class Main extends Phaser.Scene {
@@ -333,7 +364,7 @@ const Kit = (() => {
             const chars = window.ARTE.fuente.__extra.chars;
             this.cache.bitmapFont.add('pix', Phaser.GameObjects.RetroFont.Parse(this, { image: 'fuente', width: 5, height: 8, chars, charsPerRow: chars.length, spacing: { x: 0, y: 0 }, lineSpacing: 2 }));
           }
-          this.cameras.main.setBackgroundColor(color(def.bg)[0]);
+          if (def.tres) iniciarTres(this); else this.cameras.main.setBackgroundColor(color(def.bg)[0]);
           // fondo opcional: si el arte trae un sprite 'escenario' se repite detrás de todo (def.fondoVel lo desplaza)
           g.escenario = this.textures.exists('escenario') ? this.add.tileSprite(0, 0, def.w, def.h, 'escenario').setOrigin(0).setScrollFactor(0).setDepth(-1000).setTileScale(def.fondoEsc || g.px) : null;
           if (P.create) P.create.call(this, g); else if (def.init) def.init(g);
@@ -345,8 +376,10 @@ const Kit = (() => {
           if (g.state === 'play') {
             g.t += dt;
             if (g.escenario && def.fondoVel) { g.escenario.tilePositionX += (def.fondoVel[0] || 0) * dt; g.escenario.tilePositionY += (def.fondoVel[1] || 0) * dt; }
-            if (P.update) P.update.call(this, g, dt); else if (def.update) def.update(g, dt);
+            if (def.tres) def.tres.actualizar(g, dt);
+            else if (P.update) P.update.call(this, g, dt); else if (def.update) def.update(g, dt);
           }
+          if (def.tres && g.ren3 && g.escena3) g.ren3.render(g.escena3, g.cam3);
           if (inited && def.draw && g.scene === this) def.draw(g);
           // partículas: cuadraditos de un píxel de arte y textos flotantes
           if (g.state === 'play') { for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; if (!p.text) p.vy += 220 * dt; p.life -= dt; } parts = parts.filter(p => p.life > 0); }
@@ -361,7 +394,7 @@ const Kit = (() => {
       }
       pg = new Phaser.Game({
         type: Phaser.AUTO, width: def.w, height: def.h, parent: stage, backgroundColor: color(def.bg)[0], banner: false,
-        pixelArt: true, roundPixels: true, audio: { noAudio: true },
+        pixelArt: true, roundPixels: true, audio: { noAudio: true }, transparent: !!def.tres,
         physics: def.physics || { default: 'arcade', arcade: { gravity: { y: def.gravity || 0 }, debug: false } },
         scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
         scene: Main,
@@ -371,6 +404,7 @@ const Kit = (() => {
     function hud() {
       if (def.noScore) { scoreEl.textContent = ''; bestEl.textContent = ''; return; }
       scoreEl.textContent = (def.scoreLabel || 'Puntos') + ': ' + g._score;
+      if (g._score !== hud.ult) { if (hud.ult != null && g._score > hud.ult) { scoreEl.classList.remove('pop'); void scoreEl.offsetWidth; scoreEl.classList.add('pop'); } hud.ult = g._score; }
       const b = getBest();
       bestEl.textContent = 'Récord: ' + (b == null ? '-' : b);
     }
@@ -389,6 +423,9 @@ const Kit = (() => {
       return `<p class="kit-med">${[1, 2, 3].map(i => `<span class="m${i} ${m >= i ? 'on' : ''}" title="${MEDALLAS[i]}: ${def.medallas[i - 1]}">${MEDALLAS[i]} ${def.lowerIsBetter ? '≤' : '≥'} ${def.medallas[i - 1]}</span>`).join('')}</p>`;
     };
     function menu() {
+      // de fondo, la miniatura del juego en acción (oscurecida) para ver de qué se trata antes de jugar
+      ov.style.backgroundImage = `linear-gradient(rgba(20,10,50,.55), rgba(20,10,50,.55)), url(miniaturas/${def.id}.jpg)`;
+      ov.style.backgroundSize = 'cover'; ov.style.backgroundPosition = 'center'; ov.style.imageRendering = 'pixelated';
       const b = getBest();
       showOv(`<h2>${def.title}</h2><p>${def.desc || ''}</p><p class="kit-ctrl">${def.controls}</p>${!def.noScore && b != null ? `<p>Récord: <b>${b}</b></p>` : ''}${medHtml()}`,
         [['Jugar', () => start()]]);
@@ -420,6 +457,7 @@ const Kit = (() => {
       else if (g.state === 'pause') { ov.hidden = true; g.state = 'play'; g.keys.clear(); if (escena) escena.scene.resume(); musicaStart(def.id); }
     }
     function start() {
+      ov.style.backgroundImage = '';
       ov.hidden = true; g.state = 'play'; g.t = 0; g._score = 0; parts = [];
       g.keys.clear(); g.pressed.clear(); extraEl.textContent = ''; hud();
       startPhaser(); musicaStart(def.id);

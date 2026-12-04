@@ -67,3 +67,29 @@ a { color: inherit; }
 .kit-med span.on.m2 { color: #1a1a24; background: #c9cbd8; border-color: #8f91a4; }
 .kit-med span.on.m3 { color: #2a1f00; background: #ffd23d; border-color: #c79416; }
 .kit-stage canvas { image-rendering: pixelated; }
+
+/* ---------- estilo portal (igual que el lanzador): violeta, botones redondos con borde negro y sombra ---------- */
+html, body { background-color: #2a1f5a; background-image: radial-gradient(circle at 15% 0%, #5b3fb8 0, transparent 45%), radial-gradient(circle at 90% 40%, #1f7ab8 0, transparent 40%); background-attachment: fixed; min-height: 100%; font-family: 'Trebuchet MS', system-ui, sans-serif; }
+.kit-bar { background: #1c1440ee; border-bottom: 3px solid #0e0b1a; padding: 10px 14px; }
+.kit-title b { font-size: 18px; color: #ffd23d; text-shadow: 2px 2px 0 #0e0b1a; }
+.kit-title small { color: #c7c2ef; }
+.kit-btn { border-radius: 16px !important; border: 3px solid #0e0b1a; background: #e7e3ff; color: #0e0b1a; font: 700 13px 'Trebuchet MS', system-ui, sans-serif; box-shadow: 2px 2px 0 #0e0b1a; padding: 5px 12px; }
+.kit-btn:hover { background: #ffd23d; border-color: #0e0b1a; transform: translateY(-1px); }
+.kit-hud { font-size: 17px; text-shadow: 2px 2px 0 #0e0b1a; }
+.kit-hud .kit-score { display: inline-block; }
+.kit-hud .kit-score.pop { animation: kit-pop .28s ease-out; }
+@keyframes kit-pop { 0% { transform: scale(1); color: #fff; } 40% { transform: scale(1.35); color: #7dff6b; } 100% { transform: scale(1); } }
+.kit-stage { border: 4px solid #fff; border-radius: 12px !important; box-shadow: 0 6px 0 #0e0b1a, 0 10px 30px #0008; }
+.kit-help { color: #e7e3ff; text-shadow: 1px 1px 0 #0e0b1a; font-weight: 600; }
+.kit-ov { background: rgba(20, 10, 50, .62); }
+.kit-card { border-radius: 18px !important; border: 4px solid #0e0b1a; background: #f4f1ff; color: #1c1440; box-shadow: 0 8px 0 #0e0b1a; animation: kit-entra .22s ease-out; }
+.kit-card h2 { color: #5b3fb8; font-size: 30px; }
+.kit-card p { color: #2e2660; }
+.kit-card .kit-ctrl, .kit-card small { color: #6b6496; }
+.kit-rec { color: #c2410c !important; }
+.kit-play { border-radius: 22px !important; border: 3px solid #0e0b1a; background: #7dff6b; color: #0e0b1a; font: 800 17px 'Trebuchet MS', system-ui, sans-serif; box-shadow: 0 4px 0 #0e0b1a; }
+.kit-play:hover { background: #a6ff94; filter: none; }
+.kit-play:active { transform: translateY(3px); box-shadow: 0 1px 0 #0e0b1a; }
+.kit-sec { background: #e7e3ff; }
+.kit-med span { border-radius: 10px; }
+@keyframes kit-entra { from { transform: scale(.85) translateY(10px); opacity: 0; } }

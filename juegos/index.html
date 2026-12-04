@@ -35,6 +35,7 @@
     .juego:hover .nombre, .juego:focus-visible .nombre { opacity: 1; transform: none; }
     .juego .med { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #0e0b1a; font: 700 11px/18px sans-serif; text-align: center; color: #0e0b1a; }
     .med.m1 { background: #d08a4a; } .med.m2 { background: #d8dce8; } .med.m3 { background: #ffd23d; }
+    .juego .tres { position: absolute; top: 6px; left: 6px; padding: 2px 8px; border: 2px solid #0e0b1a; border-radius: 10px; background: #ff4d8a; color: #fff; font: 800 12px sans-serif; box-shadow: 2px 2px 0 #0e0b1a; }
     .juego.grande { grid-column: span 2; grid-row: span 2; }
     .juego.grande .nombre { opacity: 1; transform: none; font-size: 16px; }
     .vacio { grid-column: 1/-1; text-align: center; font-weight: 700; padding: 40px; }
@@ -58,15 +59,17 @@
     btns[0].classList.add('on');
     buscar.oninput = pintar;
     // destacados (en grande): los que tienen más para ver, uno cada tanto para romper la grilla como en los portales
-    const DESTACADOS = new Set(['plataformas', 'carrera-3d', 'laberinto-3d', 'tragamonedas', 'gemas', 'invasores', 'bombas', 'cruzar-calle']);
+    const DESTACADOS = new Set(['tunel-3d', 'bolos-3d', 'vuelo-3d', 'canica-3d', 'apilar-3d', 'plataformas', 'carrera-3d', 'gemas', 'invasores', 'bombas', 'cruzar-calle']);
     function pintar() {
       const q = buscar.value.trim().toLowerCase(), filtrando = q || cat !== 'Todos';
       const vis = LISTA.filter(j => (cat === 'Todos' || j.cat === cat) && (!q || (j.title + ' ' + j.desc + ' ' + j.cat).toLowerCase().includes(q)));
+      if (!filtrando) vis.sort((a, b) => (b.engine === 'Three') - (a.engine === 'Three')); // los 3D, primero
       grilla.innerHTML = vis.map(j => {
         const best = localStorage.getItem('kit-best-' + j.id), m = +localStorage.getItem('kit-medalla-' + j.id) || 0;
         const tip = `${j.title} · ${j.cat}\n${j.desc}${best != null ? '\nRécord: ' + best : ''}`;
         return `<a class="juego ${!filtrando && DESTACADOS.has(j.id) ? 'grande' : ''}" href="jugar.html?j=${j.id}" title="${tip.replace(/"/g, '&quot;')}">
           <img src="miniaturas/${j.id}.jpg" alt="${j.title}" loading="lazy">
+          ${j.engine === 'Three' ? '<span class="tres">3D</span>' : ''}
           ${m ? `<span class="med m${m}" title="Medalla">${['', 'B', 'P', 'O'][m]}</span>` : ''}
           <span class="nombre">${j.title}</span></a>`;
       }).join('') || '<p class="vacio">No hay juegos con ese filtro.</p>';

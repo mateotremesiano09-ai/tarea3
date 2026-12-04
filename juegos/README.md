@@ -1,4 +1,4 @@
-# Pack de 100 juegos pixel art (HTML · CSS · JavaScript · Phaser)
+# Pack de 100 juegos pixel art (HTML · CSS · JavaScript · Phaser · three.js)
 
 100 juegos jugables hechos con **Phaser 3** y **pixel art dibujado a mano**: cada sprite es una grilla de
 caracteres en `arte/` que se convierte a PNG. No hace falta instalar nada ni tener internet: Phaser está
@@ -28,6 +28,20 @@ Todos los juegos comparten lo mismo desde el kit:
 Y cada juego suma variedad propia: niveles o tableros generados, eventos, rachas y combos, comodines,
 enemigos que mejoran con cada victoria, etc. (está anotado en la cabecera de cada archivo de `games/`).
 
+## Juegos 3D (three.js)
+
+Cinco juegos usan **three.js** (`lib/three.min.js`, r149, licencia MIT en `lib/three.LICENSE`) sobre el mismo kit:
+menú, medallas, música y pausa son iguales a los 2D. El 3D se dibuja a media resolución y se agranda sin
+suavizar (look pixel), las texturas salen del mismo arte a mano, y encima va una capa transparente de Phaser
+para los textos y las partículas. Un juego 3D define `tres: { crear(g, THREE), actualizar(g, dt) }` y usa
+`g.escena3`, `g.cam3` y `g.texturaPixel(clave)`.
+
+## Test de diversión
+
+`node tools/diversion.js` hace que un bot juegue cada juego 20 segundos y mide movimiento en pantalla, respuesta
+a lo que tocás, feedback (sonidos, partículas, textos), progreso del puntaje y variedad de sprites. El informe
+de la última corrida y las decisiones que se tomaron están en `DIVERSION.md`.
+
 ## Estructura
 
 ```
@@ -40,13 +54,15 @@ juegos/
 ├── miniaturas/       capturas de cada juego para el lanzador (240x180)
 ├── tools/
 │   ├── arte.js       convierte arte/*.js en PNG:  node tools/arte.js [juegos...]
-│   └── marcar.js     estado de la conversión:     node tools/marcar.js --estado
+│   ├── marcar.js     estado de la conversión:     node tools/marcar.js --estado
+│   └── diversion.js  test de diversión con un bot: node tools/diversion.js
 ├── lib/
 │   ├── pixel.js      kit sobre Phaser: menú, pausa, medallas, desafío del día, dibujo inmediato, sonido, input
 │   ├── kit.css       estilos de la carcasa
 │   ├── cartas.js     cartas pixel compartidas (Blackjack, Mayor o Menor)
 │   ├── palabras.js   banco de palabras en español
-│   └── phaser.min.js Phaser 3.80.1
+│   ├── phaser.min.js Phaser 3.80.1
+│   └── three.min.js  three.js r149 (solo lo cargan los juegos 3D)
 └── games/            un archivo .js por juego
 ```
 
@@ -158,48 +174,48 @@ Tip para investigar: en la consola del navegador, `kitGame` es el estado del jue
 | 53 | [Batalla Naval](jugar.html?j=batalla-naval) — Ubicá tu flota y hundí la de la CPU, que caza tus barcos cuando acierta. | Mesa |
 | 54 | [Serpientes y Escaleras](jugar.html?j=serpientes-escaleras) — Tirá el dado y corré hasta la casilla 100 contra 3 rivales. | Mesa |
 | 55 | [Piedra, Papel o Tijera](jugar.html?j=ppt) — Contra una IA que aprende de tus patrones. ¿Podés ganarle? | Mesa |
-| 56 | [Nim](jugar.html?j=nim) — Sacá fósforos de una fila. Quien saca el último pierde. | Mesa |
-| 57 | [Blackjack](jugar.html?j=blackjack) — Llegá a 21 sin pasarte. Apuestas, doblar y banca que planta en 17. | Cartas |
-| 58 | [Mayor o Menor](jugar.html?j=mayor-menor) — Adiviná si la próxima carta es mayor o menor y acumulá racha. | Cartas |
-| 59 | [Tragamonedas](jugar.html?j=tragamonedas) — Tres rodillos animados, tabla de premios y saldo que se guarda. | Azar |
-| 60 | [Carrera de Caracoles](jugar.html?j=caracoles) — Apostá por un caracol con cuotas distintas y mirá la carrera. | Azar |
-| 61 | [Ahorcado](jugar.html?j=ahorcado) — Adiviná la palabra letra por letra antes de que se revienten los seis globos. | Palabras |
-| 62 | [Palabra Oculta](jugar.html?j=palabra-oculta) — Adiviná la palabra de 5 letras en 6 intentos con pistas de colores. | Palabras |
-| 63 | [Sopa de Letras](jugar.html?j=sopa-letras) — Encontrá las palabras escondidas arrastrando sobre la grilla. | Palabras |
-| 64 | [Mecanografía](jugar.html?j=mecanografia) — Escribí las palabras que caen antes de que toquen el piso. | Palabras |
-| 65 | [Cálculo Rápido](jugar.html?j=quiz-mate) — Respondé cuentas contrarreloj. Cada acierto suma tiempo. | Mente |
-| 66 | [Trivia](jugar.html?j=trivia) — Preguntas de cultura general, ciencia e informática con 3 vidas. | Mente |
-| 67 | [Colores Stroop](jugar.html?j=stroop) — Elegí el color de la tinta, no lo que dice la palabra. | Mente |
-| 68 | [Reacción](jugar.html?j=reaccion) — Hacé clic apenas el semáforo se ponga verde (ojo con la luz amarilla). Promedio de 5 intentos. | Mente |
-| 69 | [Memoria de Números](jugar.html?j=memoria-numeros) — Memorizá dónde están los números y tocalos en orden. | Mente |
-| 70 | [Golpea al Topo](jugar.html?j=golpea-topo) — Golpeá a los topos que asoman, pero no a los que tienen casco. | Habilidad |
-| 71 | [Puntería](jugar.html?j=punteria) — Blancos que se achican: hacé clic rápido y preciso. | Habilidad |
-| 72 | [Teclas al Ritmo](jugar.html?j=ritmo) — Tocá D F J K cuando las notas pasan por la línea. | Ritmo |
-| 73 | [Fábrica de Galletas](jugar.html?j=clicker) — Juego incremental: hacé clic, comprá mejoras y producí en automático. Se guarda solo. | Simulación |
-| 74 | [Puesto de Limonada](jugar.html?j=limonada) — Comprá insumos, fijá precio según el clima y hacé crecer el negocio en 20 días. | Simulación |
-| 75 | [Mascota Virtual](jugar.html?j=mascota) — Alimentá, jugá y bañá a tu mascota. Sus necesidades bajan aunque cierres el juego. | Simulación |
-| 76 | [Comercio Estelar](jugar.html?j=comercio-estelar) — Comprá barato y vendé caro entre planetas con eventos y piratas. 30 días. | Simulación |
-| 77 | [Aventura de Texto](jugar.html?j=aventura-texto) — Explorá una mansión escribiendo órdenes: ir norte, tomar llave, usar... | RPG |
-| 78 | [Combate por Turnos](jugar.html?j=rpg-turnos) — Héroe contra oleadas de monstruos: atacar, magia, pociones y niveles. | RPG |
-| 79 | [Cocina Rápida](jugar.html?j=cocina) — Armá los pedidos de los clientes con los ingredientes correctos antes de que se vayan. | Simulación |
-| 80 | [Arena Mágica](jugar.html?j=arena) — Simulación de partículas: arena, agua, piedra y fuego que interactúan. | Sandbox |
-| 81 | [Plataformas](jugar.html?j=plataformas) — Saltá entre plataformas, juntá monedas, pisá enemigos y llegá a la bandera. Niveles nuevos cada partida. | Plataformas |
-| 82 | [Nave Vertical](jugar.html?j=nave-vertical) — Shooter vertical con oleadas, mejoras de disparo y jefe. | Acción |
-| 83 | [Salto al Cielo](jugar.html?j=salto-cielo) — Rebotá de plataforma en plataforma hacia arriba sin caerte. | Plataformas |
-| 84 | [Zombis](jugar.html?j=zombis) — Vista cenital: apuntá con el mouse y sobreviví a las hordas. | Acción |
-| 85 | [Tráfico](jugar.html?j=trafico) — Manejá por la ruta esquivando autos y juntando combustible. | Acción |
-| 86 | [Plinko](jugar.html?j=plinko) — Soltá bolas con física Matter entre clavos y apuntá a los mejores premios. | Física |
-| 87 | [Torre Física](jugar.html?j=torre-fisica) — Apilá bloques con física real sin que la torre se caiga. | Física |
-| 88 | [Mazmorra](jugar.html?j=mazmorra) — Recorré salas, buscá la llave y escapá de los esqueletos. | Acción |
-| 89 | [Bombas](jugar.html?j=bombas) — Poné bombas para abrir camino y eliminar a todos los enemigos. | Acción |
-| 90 | [Básquet](jugar.html?j=basquet) — Arrastrá para lanzar la pelota al aro. El aro se mueve con los puntos. | Física |
-| 91 | [Penales](jugar.html?j=penales) — Apuntá y elegí la potencia contra un arquero que se tira. | Habilidad |
-| 92 | [Vóley](jugar.html?j=voley) — Vóley de a uno contra la CPU. Primero a 7. | Física |
-| 93 | [Submarinos](jugar.html?j=submarinos) — Desde el barco, tirá cargas de profundidad y esquivá sus minas. | Acción |
-| 94 | [Defensa del Castillo](jugar.html?j=castillo) — Disparale con el arco a los enemigos antes de que lleguen a la muralla. | Acción |
-| 95 | [Gravedad Invertida](jugar.html?j=gravedad-invertida) — Runner donde invertís la gravedad para evitar los pinchos. | Plataformas |
-| 96 | [Granja](jugar.html?j=granja) — Plantá, regá y cosechá para cumplir pedidos antes de que se termine el día. | Simulación |
-| 97 | [Esquiva Balas](jugar.html?j=esquiva-balas) — Infierno de balas: sobreviví a los patrones el mayor tiempo posible. | Acción |
-| 98 | [Pesca](jugar.html?j=pesca) — Tirá el anzuelo, esperá que piquen y mantené el pez en la zona para sacarlo. | Habilidad |
-| 99 | [Catapulta](jugar.html?j=catapulta) — Lanzá piedras con física Matter para derribar las estructuras enemigas. | Física |
-| 100 | [Corredor](jugar.html?j=corredor) — Runner infinito con doble salto, monedas y obstáculos cada vez más rápidos. | Plataformas |
+| 56 | [Blackjack](jugar.html?j=blackjack) — Llegá a 21 sin pasarte. Apuestas, doblar y banca que planta en 17. | Cartas |
+| 57 | [Mayor o Menor](jugar.html?j=mayor-menor) — Adiviná si la próxima carta es mayor o menor y acumulá racha. | Cartas |
+| 58 | [Tragamonedas](jugar.html?j=tragamonedas) — Tres rodillos animados, tabla de premios y saldo que se guarda. | Azar |
+| 59 | [Ahorcado](jugar.html?j=ahorcado) — Adiviná la palabra letra por letra antes de que se revienten los seis globos. | Palabras |
+| 60 | [Palabra Oculta](jugar.html?j=palabra-oculta) — Adiviná la palabra de 5 letras en 6 intentos con pistas de colores. | Palabras |
+| 61 | [Sopa de Letras](jugar.html?j=sopa-letras) — Encontrá las palabras escondidas arrastrando sobre la grilla. | Palabras |
+| 62 | [Mecanografía](jugar.html?j=mecanografia) — Escribí las palabras que caen antes de que toquen el piso. | Palabras |
+| 63 | [Cálculo Rápido](jugar.html?j=quiz-mate) — Respondé cuentas contrarreloj. Cada acierto suma tiempo. | Mente |
+| 64 | [Trivia](jugar.html?j=trivia) — Preguntas de cultura general, ciencia e informática con 3 vidas. | Mente |
+| 65 | [Colores Stroop](jugar.html?j=stroop) — Elegí el color de la tinta, no lo que dice la palabra. | Mente |
+| 66 | [Golpea al Topo](jugar.html?j=golpea-topo) — Golpeá a los topos que asoman, pero no a los que tienen casco. | Habilidad |
+| 67 | [Puntería](jugar.html?j=punteria) — Blancos que se achican: hacé clic rápido y preciso. | Habilidad |
+| 68 | [Teclas al Ritmo](jugar.html?j=ritmo) — Tocá D F J K cuando las notas pasan por la línea. | Ritmo |
+| 69 | [Fábrica de Galletas](jugar.html?j=clicker) — Juego incremental: hacé clic, comprá mejoras y producí en automático. Se guarda solo. | Simulación |
+| 70 | [Puesto de Limonada](jugar.html?j=limonada) — Comprá insumos, fijá precio según el clima y hacé crecer el negocio en 20 días. | Simulación |
+| 71 | [Mascota Virtual](jugar.html?j=mascota) — Alimentá, jugá y bañá a tu mascota. Sus necesidades bajan aunque cierres el juego. | Simulación |
+| 72 | [Comercio Estelar](jugar.html?j=comercio-estelar) — Comprá barato y vendé caro entre planetas con eventos y piratas. 30 días. | Simulación |
+| 73 | [Combate por Turnos](jugar.html?j=rpg-turnos) — Héroe contra oleadas de monstruos: atacar, magia, pociones y niveles. | RPG |
+| 74 | [Cocina Rápida](jugar.html?j=cocina) — Armá los pedidos de los clientes con los ingredientes correctos antes de que se vayan. | Simulación |
+| 75 | [Arena Mágica](jugar.html?j=arena) — Simulación de partículas: arena, agua, piedra y fuego que interactúan. | Sandbox |
+| 76 | [Plataformas](jugar.html?j=plataformas) — Saltá entre plataformas, juntá monedas, pisá enemigos y llegá a la bandera. Niveles nuevos cada partida. | Plataformas |
+| 77 | [Nave Vertical](jugar.html?j=nave-vertical) — Shooter vertical con oleadas, mejoras de disparo y jefe. | Acción |
+| 78 | [Salto al Cielo](jugar.html?j=salto-cielo) — Rebotá de plataforma en plataforma hacia arriba sin caerte. | Plataformas |
+| 79 | [Zombis](jugar.html?j=zombis) — Vista cenital: apuntá con el mouse y sobreviví a las hordas. | Acción |
+| 80 | [Tráfico](jugar.html?j=trafico) — Manejá por la ruta esquivando autos y juntando combustible. | Acción |
+| 81 | [Plinko](jugar.html?j=plinko) — Soltá bolas con física Matter entre clavos y apuntá a los mejores premios. | Física |
+| 82 | [Torre Física](jugar.html?j=torre-fisica) — Apilá bloques con física real sin que la torre se caiga. | Física |
+| 83 | [Mazmorra](jugar.html?j=mazmorra) — Recorré salas, buscá la llave y escapá de los esqueletos. | Acción |
+| 84 | [Bombas](jugar.html?j=bombas) — Poné bombas para abrir camino y eliminar a todos los enemigos. | Acción |
+| 85 | [Básquet](jugar.html?j=basquet) — Arrastrá para lanzar la pelota al aro. El aro se mueve con los puntos. | Física |
+| 86 | [Penales](jugar.html?j=penales) — Apuntá y elegí la potencia contra un arquero que se tira. | Habilidad |
+| 87 | [Vóley](jugar.html?j=voley) — Vóley de a uno contra la CPU. Primero a 7. | Física |
+| 88 | [Submarinos](jugar.html?j=submarinos) — Desde el barco, tirá cargas de profundidad y esquivá sus minas. | Acción |
+| 89 | [Defensa del Castillo](jugar.html?j=castillo) — Disparale con el arco a los enemigos antes de que lleguen a la muralla. | Acción |
+| 90 | [Gravedad Invertida](jugar.html?j=gravedad-invertida) — Runner donde invertís la gravedad para evitar los pinchos. | Plataformas |
+| 91 | [Granja](jugar.html?j=granja) — Plantá, regá y cosechá para cumplir pedidos antes de que se termine el día. | Simulación |
+| 92 | [Esquiva Balas](jugar.html?j=esquiva-balas) — Infierno de balas: sobreviví a los patrones el mayor tiempo posible. | Acción |
+| 93 | [Pesca](jugar.html?j=pesca) — Tirá el anzuelo, esperá que piquen y mantené el pez en la zona para sacarlo. | Habilidad |
+| 94 | [Catapulta](jugar.html?j=catapulta) — Lanzá piedras con física Matter para derribar las estructuras enemigas. | Física |
+| 95 | [Corredor](jugar.html?j=corredor) — Runner infinito con doble salto, monedas y obstáculos cada vez más rápidos. | Plataformas |
+| 96 | [Túnel Veloz 3D](jugar.html?j=tunel-3d) — Corré por un túnel neón en 3D: cambiá de carril, saltá barreras y juntá monedas cada vez más rápido. | 3D |
+| 97 | [Bolos 3D](jugar.html?j=bolos-3d) — Bowling en 3D con física de pinos: elegí posición, ángulo, fuerza y efecto. 10 cuadros con puntaje real. | 3D |
+| 98 | [Vuelo de Aros 3D](jugar.html?j=vuelo-3d) — Pilotá una nave en 3D: pasá por los aros para ganar tiempo y esquivá el campo de asteroides. | 3D |
+| 99 | [Canica Laberinto 3D](jugar.html?j=canica-3d) — Inclinás el tablero para que la canica llegue a la meta. Agujeros, gemas y laberintos cada vez más grandes. | 3D |
+| 100 | [Torre Apilada 3D](jugar.html?j=apilar-3d) — Frená las losas justo encima de la anterior: lo que sobresale se corta. Encajá perfecto para que la torre crezca. | 3D |
