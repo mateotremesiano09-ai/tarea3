@@ -3,6 +3,7 @@
 const W = 400, H = 640;
 
 Kit.game({
+  medallas: [100, 300, 600],
   w: W, h: H, bg: '#cfe8ff', gravity: 900,
   controls: '← → o mové el mouse. Si salís por un costado, aparecés del otro lado.',
   pad: ['ArrowLeft', 'ArrowRight'],

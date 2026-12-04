@@ -3,6 +3,7 @@
 const W = 480, H = 640, BASE_Y = H - 40;
 
 Kit.game({
+  medallas: [15, 30, 45],
   w: W, h: H, bg: '#1b2140',
   physics: { default: 'matter', matter: { gravity: { y: 1 }, debug: false } },
   controls: 'Clic o Espacio para soltar el bloque de la grúa. Construí lo más alto posible.',

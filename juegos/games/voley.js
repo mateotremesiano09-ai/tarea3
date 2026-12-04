@@ -14,6 +14,7 @@ function caida(g) { // predicción simple del x donde la pelota baja a la altura
 }
 
 Kit.game({
+  medallas: [3, 5, 7],
   w: W, h: H, bg: '#ffe8a3',
   controls: '← → / A D moverse · ↑ / W saltar. Que la pelota no toque el piso de tu lado. Primero a 7.',
   pad: ['ArrowLeft', 'ArrowUp', 'ArrowRight'],

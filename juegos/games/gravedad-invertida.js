@@ -3,6 +3,7 @@
 const W = 760, H = 400, TOP = 40, BOT = H - 40, G = 2200;
 
 Kit.game({
+  medallas: [200, 500, 1000],
   w: W, h: H, bg: '#14102a',
   controls: 'Espacio, ↑ o clic para invertir la gravedad. Esquivá los pinchos y juntá cristales.',
   pad: [' '],

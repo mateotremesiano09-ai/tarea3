@@ -44,6 +44,7 @@ function explotar(g, b) {
 }
 
 Kit.game({
+  medallas: [300, 800, 1600],
   w: W, h: H, bg: '#2f6b3a',
   controls: 'Flechas / WASD moverse · Espacio poner bomba · Eliminá a todos los enemigos',
   pad: ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight', ' '],

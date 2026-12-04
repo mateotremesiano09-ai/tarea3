@@ -14,7 +14,7 @@ incluido en `lib/` y los PNG van embebidos en `assets/` (funciona abriendo el ar
   # abrir http://localhost:8000
   ```
 
-El lanzador es una grilla de miniaturas reales de cada juego (estilo portal): el nombre aparece al pasar el mouse y la medalla en la esquina. Podés filtrar por categoría y buscar.
+El lanzador es una grilla de miniaturas reales de cada juego (estilo portal): el nombre aparece al pasar el mouse y la medalla en la esquina. Podés filtrar por categoría y buscar. Arriba se ve el total de medallas de oro, plata y bronce, y la categoría **Recientes** junta los últimos juegos que abriste.
 Dentro de cada juego: **Esc** pausa, **‹ ›** pasan al juego anterior/siguiente.
 
 ## Para volver a jugar
@@ -35,6 +35,11 @@ menú, medallas, música y pausa son iguales a los 2D. El 3D se dibuja a media r
 suavizar (look pixel), las texturas salen del mismo arte a mano, y encima va una capa transparente de Phaser
 para los textos y las partículas. Un juego 3D define `tres: { crear(g, THREE), actualizar(g, dt) }` y usa
 `g.escena3`, `g.cam3` y `g.texturaPixel(clave)`.
+Para objetos que aparecen durante la partida (obstáculos, balas, baldosas) usá `g.geo('BoxGeometry', 1, 1, 1)`
+en vez de `new THREE.BoxGeometry(...)`: devuelve una geometría compartida por tipo y medidas. Crear una por objeto
+llena la memoria de la placa de video (three.js no la libera sola al sacar el objeto de la escena). Al reiniciar,
+el kit libera las geometrías de la partida anterior, y si el navegador no tiene WebGL muestra un aviso en vez de
+quedar la pantalla en negro.
 
 ## Test de diversión
 

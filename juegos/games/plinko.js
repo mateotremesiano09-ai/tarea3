@@ -2,6 +2,7 @@
 const W = 480, H = 680, PREMIOS = [50, 10, 5, 2, 1, 2, 5, 10, 50], SLOT_Y = H - 50;
 
 Kit.game({
+  medallas: [60, 120, 250],
   w: W, h: H, bg: '#14102a',
   physics: { default: 'matter', matter: { gravity: { y: 1 }, debug: false } },
   controls: 'Mové el mouse (o ← →) para apuntar y hacé clic o Espacio para soltar. Tenés 15 bolas.',

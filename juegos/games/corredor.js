@@ -3,6 +3,7 @@
 const W = 800, H = 420, PISO = H - 60;
 
 Kit.game({
+  medallas: [300, 800, 1500],
   w: W, h: H, bg: '#ffd8a8', gravity: 1800,
   controls: 'Espacio, ↑ o clic para saltar (doble salto en el aire) · ↓ para caer rápido',
   pad: [' ', 'ArrowDown'],

@@ -3,6 +3,7 @@
 const W = 640, H = 480, MW = 1400, MH = 1000;
 
 Kit.game({
+  medallas: [20, 50, 100],
   w: W, h: H, bg: '#2e3b2a',
   controls: 'WASD moverse · Mouse apuntar · Clic disparar (mantener) · R recargar',
   scoreLabel: 'Muertes',

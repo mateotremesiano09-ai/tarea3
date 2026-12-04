@@ -7,8 +7,8 @@ const W = 640, H = 480, RIELES = [{ z: -4, y: 0.4, pts: 10 }, { z: -8, y: 1.9, p
 function blanco(g) {
   const T = g.T, r = g.ri(0, 2), riel = RIELES[r], dir = g.ri(0, 1) ? 1 : -1, tirada = Math.random();
   const tipo = tirada < 0.12 ? 'bomba' : tirada < 0.2 ? 'reloj' : 'diana';
-  const m = new T.Mesh(new T.CircleGeometry(0.7, 16), g.mats[tipo]);
-  const palo = new T.Mesh(new T.BoxGeometry(0.08, 0.8, 0.08), g.matPalo); palo.position.y = -0.95; m.add(palo);
+  const m = new T.Mesh(g.geo('CircleGeometry', 0.7, 16), g.mats[tipo]);
+  const palo = new T.Mesh(g.geo('BoxGeometry', 0.08, 0.8, 0.08), g.matPalo); palo.position.y = -0.95; m.add(palo);
   const ancho = 6 + Math.abs(riel.z) * 0.55; // los rieles del fondo se ven más anchos
   m.position.set(-dir * ancho, riel.y, riel.z); g.escena3.add(m);
   g.blancos.push({ m, tipo, riel, dir, ancho, vel: g.rnd(1.6, 2.6) * (1 + g.t2 / 60), salta: g.t2 > 20 && Math.random() < 0.3, fase: Math.random() * 6, giro: 0 });

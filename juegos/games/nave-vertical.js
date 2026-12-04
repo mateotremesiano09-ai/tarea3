@@ -3,6 +3,7 @@
 const W = 480, H = 640;
 
 Kit.game({
+  medallas: [500, 1500, 3000],
   w: W, h: H, bg: '#05060f', fondoEsc: 3, fondoVel: [0, -25],
   controls: 'Flechas / WASD moverse · Espacio disparar (mantener) · Juntá P (mejor disparo) y S (escudo)',
   pad: ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight', ' '],

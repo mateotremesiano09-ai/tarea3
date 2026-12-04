@@ -6,7 +6,7 @@ const W = 640, H = 400, LIM_X = 6, LIM_Y = 3.6, LEJOS = -140;
 
 function crearAro(g, z) {
   const T = g.T, dorado = Math.random() < 0.15;
-  const a = new T.Mesh(new T.TorusGeometry(1.4, 0.18, 6, 16), dorado ? g.mat.aroOro : g.mat.aro);
+  const a = new T.Mesh(g.geo('TorusGeometry', 1.4, 0.18, 6, 16), dorado ? g.mat.aroOro : g.mat.aro);
   a.position.set(g.rnd(-LIM_X + 1.5, LIM_X - 1.5), g.rnd(-LIM_Y + 1.2, LIM_Y - 1.2), z); a.dorado = dorado;
   g.escena3.add(a); g.aros.push(a);
 }

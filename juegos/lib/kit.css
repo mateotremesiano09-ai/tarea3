@@ -18,7 +18,7 @@ a { color: inherit; }
 /* ---------- escenario ---------- */
 .kit-wrap { position: relative; display: flex; justify-content: center; padding: 12px; }
 .kit-stage { position: relative; user-select: none; -webkit-user-select: none; background: #000; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.kit-stage canvas { display: block; width: 100% !important; height: 100% !important; image-rendering: auto; }
+.kit-stage canvas { display: block; width: 100% !important; height: 100% !important; margin: 0 !important; /* Phaser FIT le pone margen para centrar; acá ya ocupa todo el escenario */ image-rendering: auto; }
 .kit-dom { background: var(--panel); padding: 16px; min-height: 300px; }
 .kit-help { text-align: center; color: var(--mut); font-size: 14px; margin: 0 12px 12px; }
 
@@ -93,3 +93,6 @@ html, body { background-color: #2a1f5a; background-image: radial-gradient(circle
 .kit-sec { background: #e7e3ff; }
 .kit-med span { border-radius: 10px; }
 @keyframes kit-entra { from { transform: scale(.85) translateY(10px); opacity: 0; } }
+
+/* aviso cuando el navegador no tiene WebGL (juegos 3D) */
+.kit-sin3d { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px; text-align: center; font: 700 16px/1.5 system-ui, sans-serif; color: #fff; background: #1c1440; }

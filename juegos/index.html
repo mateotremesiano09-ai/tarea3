@@ -20,6 +20,8 @@
     .logo { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: #fff; }
     .logo b { font-size: 40px; letter-spacing: 2px; color: #ffd23d; text-shadow: 3px 3px 0 #c2410c, 6px 6px 0 #0e0b1a; }
     .logo span { font-size: 18px; font-weight: 700; color: #c7f0ff; text-shadow: 2px 2px 0 #0e0b1a; }
+    #progreso { display: flex; gap: 8px; align-items: center; font: 800 15px inherit; padding: 6px 12px; border: 3px solid #0e0b1a; border-radius: 22px; background: #1c1440; box-shadow: 3px 3px 0 #0e0b1a; }
+    #progreso i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #0e0b1a; vertical-align: -2px; margin-right: 3px; }
     #buscar { width: min(320px, 100%); padding: 10px 14px; border: 3px solid #0e0b1a; border-radius: 22px; font: 700 15px inherit; outline: none; box-shadow: 3px 3px 0 #0e0b1a; }
     nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 10px 16px; background: #1c1440ee; border-block: 3px solid #0e0b1a; }
     nav button { border: 3px solid #0e0b1a; border-radius: 16px; padding: 5px 12px; font: 700 13px inherit; color: #0e0b1a; background: #e7e3ff; cursor: pointer; box-shadow: 2px 2px 0 #0e0b1a; }
@@ -45,6 +47,7 @@
 <body>
   <header>
     <a class="logo" href="index.html"><b>PACK 100</b><span>juegos pixel</span></a>
+    <div id="progreso" title="Medallas ganadas (bronce, plata, oro)"></div>
     <input id="buscar" placeholder="Buscar juego..." autocomplete="off">
   </header>
   <nav id="cats"></nav>
@@ -53,7 +56,9 @@
   <script src="lista.js"></script>
   <script>
     const nav = document.getElementById('cats'), grilla = document.getElementById('grilla'), buscar = document.getElementById('buscar');
-    const cats = ['Todos', ...new Set(LISTA.map(j => j.cat))];
+    let recientes = []; try { recientes = JSON.parse(localStorage.getItem('kit-recientes') || '[]'); } catch (e) {}
+    recientes = recientes.filter(id => LISTA.some(j => j.id === id)); // por si un juego se sacó del pack
+    const cats = ['Todos', ...(recientes.length ? ['Recientes'] : []), ...new Set(LISTA.map(j => j.cat))];
     let cat = 'Todos';
     const btns = cats.map(c => { const b = document.createElement('button'); b.textContent = c; b.onclick = () => { cat = c; btns.forEach(x => x.classList.toggle('on', x === b)); pintar(); }; nav.appendChild(b); return b; });
     btns[0].classList.add('on');
@@ -62,7 +67,8 @@
     const DESTACADOS = new Set(['tunel-3d', 'bolos-3d', 'vuelo-3d', 'canica-3d', 'apilar-3d', 'serpiente-3d', 'esqui-3d', 'galeria-3d', 'ladrillos-3d', 'saltos-3d', 'plataformas', 'carrera-3d', 'invasores']);
     function pintar() {
       const q = buscar.value.trim().toLowerCase(), filtrando = q || cat !== 'Todos';
-      const vis = LISTA.filter(j => (cat === 'Todos' || j.cat === cat) && (!q || (j.title + ' ' + j.desc + ' ' + j.cat).toLowerCase().includes(q)));
+      const enCat = cat === 'Recientes' ? recientes.map(id => LISTA.find(j => j.id === id)) : LISTA.filter(j => cat === 'Todos' || j.cat === cat);
+      const vis = enCat.filter(j => !q || (j.title + ' ' + j.desc + ' ' + j.cat).toLowerCase().includes(q));
       if (!filtrando) vis.sort((a, b) => (b.engine === 'Three') - (a.engine === 'Three')); // los 3D, primero
       grilla.innerHTML = vis.map(j => {
         const best = localStorage.getItem('kit-best-' + j.id), m = +localStorage.getItem('kit-medalla-' + j.id) || 0;
@@ -75,6 +81,9 @@
       }).join('') || '<p class="vacio">No hay juegos con ese filtro.</p>';
       document.getElementById('total').textContent = `${vis.length} de ${LISTA.length} juegos`;
     }
+    // progreso global: cuántas medallas de cada tipo tenés en todo el pack
+    const med = [0, 0, 0, 0]; LISTA.forEach(j => med[+localStorage.getItem('kit-medalla-' + j.id) || 0]++);
+    document.getElementById('progreso').innerHTML = `Medallas &nbsp;<span><i style="background:#ffd23d"></i>${med[3]}</span><span><i style="background:#d8dce8"></i>${med[2]}</span><span><i style="background:#d08a4a"></i>${med[1]}</span>`;
     pintar();
   </script>
 </body>

@@ -3,6 +3,7 @@
 const W = 480, H = 680, GRAV = 1100;
 
 Kit.game({
+  medallas: [10, 25, 50],
   w: W, h: H, bg: '#1d2340', gravity: GRAV,
   controls: 'Arrastrá desde la pelota hacia atrás y soltá para tirar. Entrar limpio vale doble.',
   phaser: {

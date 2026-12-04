@@ -29,7 +29,7 @@ function nivel(g) {
   g.vel = Math.min(15, 9 + g.nivel * 0.6);
 }
 function nuevaBola(g, pegada, x = 0, z = PZ - 0.6, vx = 0, vz = 0) {
-  const m = new g.T.Mesh(new g.T.SphereGeometry(R, 12, 8), g.matBola); g.escena3.add(m);
+  const m = new g.T.Mesh(g.geo('SphereGeometry', R, 12, 8), g.matBola); g.escena3.add(m);
   g.bolas.push({ m, x, z, vx, vz, pegada });
 }
 
@@ -91,7 +91,7 @@ Kit.game({
             g.tone(440 + Math.min(12, g.combo) * 60, 0.07, 'square', 0.05);
             g.voladores.push({ m: l.m, vy: 6, vx: g.rnd(-2, 2), giro: g.rnd(-6, 6) });
             if (g.combo >= 3) g.float(`×${Math.min(8, g.combo)}`, W / 2 + (l.x / AX) * 200, 120, 'Y');
-            if (Math.random() < 0.12) { const tipo = Math.random() < 0.5 ? 'ancha' : 'multi'; const c = new T.Mesh(new T.CylinderGeometry(0.25, 0.25, 0.8, 8), new T.MeshLambertMaterial({ color: tipo === 'ancha' ? 0x4ad66d : 0xff4d8a, emissive: 0x222222 })); c.rotation.z = Math.PI / 2; c.position.set(l.x, 0.3, l.z); g.escena3.add(c); g.capsulas.push({ m: c, tipo }); }
+            if (Math.random() < 0.12) { const tipo = Math.random() < 0.5 ? 'ancha' : 'multi'; const c = new T.Mesh(g.geo('CylinderGeometry', 0.25, 0.25, 0.8, 8), new T.MeshLambertMaterial({ color: tipo === 'ancha' ? 0x4ad66d : 0xff4d8a, emissive: 0x222222 })); c.rotation.z = Math.PI / 2; c.position.set(l.x, 0.3, l.z); g.escena3.add(c); g.capsulas.push({ m: c, tipo }); }
             break;
           }
         }

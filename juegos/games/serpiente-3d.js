@@ -5,9 +5,9 @@ const W = 640, H = 480, N = 16;
 
 function libre(g) { for (;;) { const x = g.ri(0, N - 1), z = g.ri(0, N - 1); if (!g.cuerpo.some(c => c.x === x && c.z === z) && !g.rocas.some(r => r.x === x && r.z === z)) return { x, z }; } }
 const pos = v => (v - (N - 1) / 2);
-function bloque(g, mat, x, z, alto = 0.9) { const m = new g.T.Mesh(new g.T.BoxGeometry(0.9, alto, 0.9), mat); m.position.set(pos(x), alto / 2, pos(z)); g.escena3.add(m); return m; }
+function bloque(g, mat, x, z, alto = 0.9) { const m = new g.T.Mesh(g.geo('BoxGeometry', 0.9, alto, 0.9), mat); m.position.set(pos(x), alto / 2, pos(z)); g.escena3.add(m); return m; }
 function ponerManzana(g, dorada) {
-  const p = libre(g), m = new g.T.Mesh(new g.T.SphereGeometry(dorada ? 0.42 : 0.38, 10, 8), dorada ? g.mat.dorada : g.mat.manzana);
+  const p = libre(g), m = new g.T.Mesh(g.geo('SphereGeometry', dorada ? 0.42 : 0.38, 10, 8), dorada ? g.mat.dorada : g.mat.manzana);
   m.position.set(pos(p.x), 0.45, pos(p.z)); g.escena3.add(m); return { ...p, m, dorada, vida: dorada ? 6 : Infinity };
 }
 

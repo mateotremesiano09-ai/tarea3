@@ -217,6 +217,7 @@ const Kit = (() => {
       },
       hayArte: key => !!(escena && escena.textures.exists(key)),
       texturaPixel: (k, rx, ry) => texturaPixel(k, rx, ry),
+      geo: (tipo, ...a) => geo(tipo, ...a),
       // texto persistente con la fuente pixel (para juegos Phaser nativos): devuelve un BitmapText de Phaser
       texto(x, y, str, o = {}) {
         const t = escena.add.bitmapText(x, y, 'pix', String(str)).setScale(o.s || 2).setOrigin(0.5);
@@ -322,8 +323,14 @@ const Kit = (() => {
     // Se dibuja a baja resolución (def.res3, por defecto la mitad) y el navegador lo agranda sin suavizar: look pixel.
     function iniciarTres(sc) {
       const T = window.THREE;
+      if (g.sin3d) return;
       if (!g.ren3) {
-        g.ren3 = new T.WebGLRenderer({ antialias: false });
+        try { g.ren3 = new T.WebGLRenderer({ antialias: false }); } catch (e) {
+          // sin WebGL (placa de video vieja o bloqueada): se avisa en vez de quedar la pantalla negra
+          g.sin3d = true; console.warn('Sin WebGL:', e);
+          stage.insertAdjacentHTML('beforeend', '<div class="kit-sin3d">Este juego necesita 3D (WebGL) y este navegador no lo tiene activado.<br>Probá con Chrome o Firefox actualizados, o elegí otro juego.</div>');
+          return;
+        }
         const c = g.ren3.domElement; c.className = 'kit-3d';
         Object.assign(c.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', imageRendering: 'pixelated', zIndex: '0' });
         stage.style.position = 'relative'; stage.insertBefore(c, stage.firstChild);
@@ -331,11 +338,16 @@ const Kit = (() => {
         g.ren3.setClearColor(color(def.bg)[0]);
         sc.game.canvas.style.position = 'relative'; sc.game.canvas.style.zIndex = '1';
       }
+      // al reiniciar se liberan en la GPU las geometrías de la partida anterior (las cacheadas con g.geo se reusan)
+      if (g.escena3) { const usadas = new Set(Object.values(geoCache)); g.escena3.traverse(o => { if (o.geometry && !usadas.has(o.geometry)) o.geometry.dispose(); }); g.ren3.renderLists.dispose(); }
       g.escena3 = new T.Scene(); g.escena3.fog = new T.Fog(color(def.bg)[0], def.niebla || 30, (def.niebla || 30) * 2.2);
       g.cam3 = new T.PerspectiveCamera(def.fov || 60, def.w / def.h, 0.1, 300);
       g.T = T;
       def.tres.crear(g, T);
     }
+    // geometría compartida por tipo y medidas: crear una por objeto (cada pino, cada bala) llena la GPU y nunca se libera
+    const geoCache = {};
+    function geo(tipo, ...a) { const k = tipo + ':' + a.join(','); return geoCache[k] || (geoCache[k] = new window.THREE[tipo](...a)); }
     // textura pixel (sin suavizar) a partir de un sprite del arte del juego
     const texCache = {};
     function texturaPixel(key, rx = 1, ry = 1) {
@@ -376,11 +388,11 @@ const Kit = (() => {
           if (g.state === 'play') {
             g.t += dt;
             if (g.escenario && def.fondoVel) { g.escenario.tilePositionX += (def.fondoVel[0] || 0) * dt; g.escenario.tilePositionY += (def.fondoVel[1] || 0) * dt; }
-            if (def.tres) def.tres.actualizar(g, dt);
+            if (def.tres) { if (!g.sin3d) def.tres.actualizar(g, dt); }
             else if (P.update) P.update.call(this, g, dt); else if (def.update) def.update(g, dt);
           }
           if (def.tres && g.ren3 && g.escena3) g.ren3.render(g.escena3, g.cam3);
-          if (inited && def.draw && g.scene === this) def.draw(g);
+          if (inited && def.draw && g.scene === this && !g.sin3d) def.draw(g);
           // partículas: cuadraditos de un píxel de arte y textos flotantes
           if (g.state === 'play') { for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; if (!p.text) p.vy += 220 * dt; p.life -= dt; } parts = parts.filter(p => p.life > 0); }
           for (const p of parts) {
@@ -503,6 +515,8 @@ const Kit = (() => {
 
     hud(); menu();
     window.kitGame = g; // para inspeccionar el estado desde la consola
+    // últimos juegos abiertos (los muestra el lanzador en "Recientes")
+    try { const r = JSON.parse(localStorage.getItem('kit-recientes') || '[]').filter(x => x !== def.id); localStorage.setItem('kit-recientes', JSON.stringify([def.id, ...r].slice(0, 12))); } catch (e) { localStorage.removeItem('kit-recientes'); }
     return g;
   }
 

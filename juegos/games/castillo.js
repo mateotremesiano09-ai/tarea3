@@ -6,6 +6,7 @@ const TIPOS = [
 ];
 
 Kit.game({
+  medallas: [300, 900, 2000],
   w: W, h: H, bg: '#9fd3ff', gravity: 500,
   controls: 'Apuntá con el mouse, mantené apretado para cargar y soltá para disparar',
   phaser: {

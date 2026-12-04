@@ -27,6 +27,7 @@ function nivel(g) {
 }
 
 Kit.game({
+  medallas: [800, 2500, 5000],
   w: W, h: H, bg: '#a5d8ff',
   physics: { default: 'matter', matter: { gravity: { y: 1 }, debug: false } },
   controls: 'Arrastrá desde la piedra hacia atrás y soltá. Derribá a todos los enemigos verdes.',

@@ -3,6 +3,7 @@
 const W = 420, H = 640, CARRIL = [90, 170, 250, 330];
 
 Kit.game({
+  medallas: [600, 1500, 3000],
   w: W, h: H, bg: '#3a7d44',
   controls: '← → cambiar de carril · ↑ acelerar · ↓ frenar · No te quedes sin combustible',
   pad: ['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'],

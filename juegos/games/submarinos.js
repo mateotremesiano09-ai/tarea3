@@ -3,6 +3,7 @@
 const W = 720, H = 520, MAR = 110;
 
 Kit.game({
+  medallas: [150, 400, 800],
   w: W, h: H, bg: '#0b3d6b',
   controls: '← → mover el barco · Espacio o clic soltar carga · Esquivá las minas que suben',
   pad: ['ArrowLeft', ' ', 'ArrowRight'],

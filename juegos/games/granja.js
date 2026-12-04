@@ -17,6 +17,7 @@ function pedido(g) {
 }
 
 Kit.game({
+  medallas: [150, 300, 500],
   w: W, h: H, bg: '#6fbf4a',
   controls: 'Elegí herramienta (1 zanahoria, 2 tomate, 3 zapallo, 4 regar, 5 cosechar) y hacé clic en las parcelas. Cumplí pedidos.',
   scoreLabel: 'Plata',

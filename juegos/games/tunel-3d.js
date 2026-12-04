@@ -10,13 +10,13 @@ function fila(g, z) {
   t.forEach((v, c) => {
     const x = (c - 1) * CARRIL;
     if (v) {
-      const alto = v === 1 ? 0.8 : 2.4, m = new g.T.Mesh(new g.T.BoxGeometry(1.8, alto, 0.8), g.mat[v === 1 ? 'barrera' : 'bloque']);
+      const alto = v === 1 ? 0.8 : 2.4, m = new g.T.Mesh(g.geo('BoxGeometry', 1.8, alto, 0.8), g.mat[v === 1 ? 'barrera' : 'bloque']);
       m.position.set(x, alto / 2, z); m.tipo = v; g.escena3.add(m); g.obs.push(m);
     } else if (Math.random() < 0.6) {
       for (let k = 0; k < 3; k++) { const mo = new g.T.Mesh(g.geoMoneda, g.mat.moneda); mo.position.set(x, 0.9, z - k * 2.2); g.escena3.add(mo); g.monedas.push(mo); }
     }
   });
-  if (Math.random() < 0.06) { const im = new g.T.Mesh(new g.T.OctahedronGeometry(0.5), g.mat.iman); im.position.set((g.ri(0, 2) - 1) * CARRIL, 1, z - 4); im.iman = true; g.escena3.add(im); g.monedas.push(im); }
+  if (Math.random() < 0.06) { const im = new g.T.Mesh(g.geo('OctahedronGeometry', 0.5), g.mat.iman); im.position.set((g.ri(0, 2) - 1) * CARRIL, 1, z - 4); im.iman = true; g.escena3.add(im); g.monedas.push(im); }
 }
 
 Kit.game({

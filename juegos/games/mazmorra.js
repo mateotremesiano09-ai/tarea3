@@ -31,6 +31,7 @@ function generar(g) {
 }
 
 Kit.game({
+  medallas: [400, 1000, 1800],
   w: W, h: H, bg: '#111',
   controls: 'Flechas / WASD moverse · Espacio atacar con la espada · Buscá la llave y la escalera',
   pad: ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight', ' '],

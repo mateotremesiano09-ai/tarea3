@@ -3,6 +3,7 @@
 const W = 640, H = 480, ARCO = { x: 170, y: 90, w: 300, h: 130 };
 
 Kit.game({
+  medallas: [7, 9, 10],
   w: W, h: H, bg: '#3f9b3f',
   controls: 'Mové el mouse para apuntar, clic para fijar dirección y clic de nuevo para la potencia',
   scoreLabel: 'Goles',

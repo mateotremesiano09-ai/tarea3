@@ -9,6 +9,7 @@ const PECES = [
 ];
 
 Kit.game({
+  medallas: [150, 300, 500],
   w: W, h: H, bg: '#87ceeb',
   controls: 'Mantené apretado (clic o Espacio) para cargar el lanzamiento. Cuando aparezca "¡!" apretá rápido. Para traerlo, mantené apretado para subir la barra verde.',
   pad: [' '],

@@ -8,9 +8,9 @@ function puerta(g, z) {
   const T = g.T, x = g.clamp((g.ultX || 0) + g.rnd(-6, 6), -ANCHO + 3, ANCHO - 3), ancho = g.rnd(Math.max(2.4, 4.2 - g.puertas * 0.05), 4.6);
   g.ultX = x; const color = g.puertas % 2 ? 0x2b5bd7 : 0xe03131, p = { x, z, ancho, banderas: [] };
   for (const lado of [-1, 1]) {
-    const palo = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 1.6, 4), new T.MeshLambertMaterial({ color: 0x222222 }));
+    const palo = new T.Mesh(g.geo('CylinderGeometry', 0.05, 0.05, 1.6, 4), new T.MeshLambertMaterial({ color: 0x222222 }));
     palo.position.set(x + lado * ancho / 2, 0.8, z); g.escena3.add(palo);
-    const tela = new T.Mesh(new T.PlaneGeometry(0.7, 0.5), new T.MeshLambertMaterial({ map: g.texturaPixel('bandera'), color, side: T.DoubleSide }));
+    const tela = new T.Mesh(g.geo('PlaneGeometry', 0.7, 0.5), new T.MeshLambertMaterial({ map: g.texturaPixel('bandera'), color, side: T.DoubleSide }));
     tela.position.set(x + lado * ancho / 2 + lado * 0.35, 1.35, z); g.escena3.add(tela);
     p.banderas.push(palo, tela);
   }
@@ -20,9 +20,9 @@ function pino(g, z) {
   const T = g.T, x = g.rnd(-ANCHO - 6, ANCHO + 6);
   if (g.lista.some(p => p.banderas && Math.abs(p.z - z) < 4 && Math.abs(p.x - x) < p.ancho / 2 + 1.5)) return; // no tapar puertas
   const grupo = new T.Group(), esc = g.rnd(0.8, 1.5);
-  const copa = new T.Mesh(new T.ConeGeometry(1, 2.6, 6), g.matPino); copa.position.y = 2; grupo.add(copa);
-  const copa2 = new T.Mesh(new T.ConeGeometry(0.75, 1.8, 6), g.matPino); copa2.position.y = 3; grupo.add(copa2);
-  const tronco = new T.Mesh(new T.CylinderGeometry(0.18, 0.22, 0.8, 5), new T.MeshLambertMaterial({ color: 0x6b4420 })); tronco.position.y = 0.4; grupo.add(tronco);
+  const copa = new T.Mesh(g.geo('ConeGeometry', 1, 2.6, 6), g.matPino); copa.position.y = 2; grupo.add(copa);
+  const copa2 = new T.Mesh(g.geo('ConeGeometry', 0.75, 1.8, 6), g.matPino); copa2.position.y = 3; grupo.add(copa2);
+  const tronco = new T.Mesh(g.geo('CylinderGeometry', 0.18, 0.22, 0.8, 5), new T.MeshLambertMaterial({ color: 0x6b4420 })); tronco.position.y = 0.4; grupo.add(tronco);
   grupo.scale.setScalar(esc); grupo.position.set(x, 0, z); g.escena3.add(grupo); g.lista.push({ x, z, pino: grupo, r: 0.7 * esc });
 }
 

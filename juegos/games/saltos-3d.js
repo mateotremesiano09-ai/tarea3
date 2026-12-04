@@ -10,10 +10,10 @@ function baldosa(g) {
   const x = k < 3 ? 0 : g.clamp((ant ? ant.x0 : 0) + g.rnd(-salto, salto), -4, 4);
   const tir = Math.random(), mueve = k > 15 && tir < 0.12 + dif * 0.15, chica = !mueve && k > 25 && tir < 0.35;
   const w = chica ? 1.1 : 2;
-  const m = new T.Mesh(new T.BoxGeometry(w, 0.3, w), new T.MeshLambertMaterial({ map: g.texB, color: g.colorTramo(k) }));
+  const m = new T.Mesh(g.geo('BoxGeometry', w, 0.3, w), new T.MeshLambertMaterial({ map: g.texB, color: g.colorTramo(k) }));
   m.position.set(x, -0.15, -k * SP); g.escena3.add(m);
   const b = { k, x, x0: x, w, m, mueve, fase: Math.random() * 6 };
-  if (k > 3 && Math.random() < 0.22) { b.gema = new T.Mesh(new T.OctahedronGeometry(0.35), g.matGema); b.gema.position.set(x, 1.4, -k * SP); g.escena3.add(b.gema); }
+  if (k > 3 && Math.random() < 0.22) { b.gema = new T.Mesh(g.geo('OctahedronGeometry', 0.35), g.matGema); b.gema.position.set(x, 1.4, -k * SP); g.escena3.add(b.gema); }
   g.baldosas.push(b);
 }
 
