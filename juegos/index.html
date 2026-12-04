@@ -59,7 +59,7 @@
     btns[0].classList.add('on');
     buscar.oninput = pintar;
     // destacados (en grande): los que tienen más para ver, uno cada tanto para romper la grilla como en los portales
-    const DESTACADOS = new Set(['tunel-3d', 'bolos-3d', 'vuelo-3d', 'canica-3d', 'apilar-3d', 'plataformas', 'carrera-3d', 'gemas', 'invasores', 'bombas', 'cruzar-calle']);
+    const DESTACADOS = new Set(['tunel-3d', 'bolos-3d', 'vuelo-3d', 'canica-3d', 'apilar-3d', 'serpiente-3d', 'esqui-3d', 'galeria-3d', 'ladrillos-3d', 'saltos-3d', 'plataformas', 'carrera-3d', 'invasores']);
     function pintar() {
       const q = buscar.value.trim().toLowerCase(), filtrando = q || cat !== 'Todos';
       const vis = LISTA.filter(j => (cat === 'Todos' || j.cat === cat) && (!q || (j.title + ' ' + j.desc + ' ' + j.cat).toLowerCase().includes(q)));

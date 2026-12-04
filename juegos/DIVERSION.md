@@ -65,3 +65,25 @@ El bot no piensa: en juegos de estrategia, memoria o los que tienen un menú pro
 | Caracoles | medio | Apostar y mirar: casi no hay control |
 
 En su lugar entraron cinco juegos 3D con three.js: Túnel Veloz, Bolos, Vuelo de Aros, Canica Laberinto y Torre Apilada.
+
+## Segunda ronda
+
+Con el mismo criterio (nota baja + revisión de diseño) salieron otros cinco:
+
+| Salió | Motivo |
+|---|---|
+| Piedra, Papel o Tijera | Una decisión cada tanto y nada que mirar en pantalla |
+| Mayor o Menor | Puro azar: adivinar sin poder mejorar |
+| Colores Stroop | Ejercicio de laboratorio más que juego |
+| Cálculo Rápido | Cuentas contrarreloj: se siente tarea del liceo |
+| Torre de Hanoi | Puzzle con una única solución conocida: una vez resuelto, no se vuelve |
+
+Entraron cinco 3D nuevos. Su nota medida contra los 100 de la tabla de arriba:
+
+| Nota | Juego | Puesto (de 105) | Comentario |
+|---|---|---|---|
+| 80 | Ladrillos 3D | 1.º | Mucho feedback y respuesta: el mejor de todo el pack |
+| 66 | Saltarín 3D | 13.º | Ritmo constante y progreso seguido |
+| 65 | Esquí 3D | 17.º | Mucho movimiento y feedback; el bot pierde puertas pero la partida sigue |
+| 60 | Galería de Tiro 3D | 25.º | El bot dispara al azar y casi no acierta, por eso el progreso da 0 |
+| 35 | Serpiente 3D | 74.º | El bot al azar se choca enseguida (le pasa igual a la Serpiente 2D) |

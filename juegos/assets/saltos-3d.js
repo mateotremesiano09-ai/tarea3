@@ -1,0 +1,2 @@
+// generado por tools/arte.js desde arte/saltos-3d.js — no editar a mano
+(window.ARTE = window.ARTE || {})['saltos-3d'] = {"baldosa":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAATElEQVR42mPIzpjwnxLMACK+fPpPFkYxYMWyYyRhrAYQazNeA4ixmaABhGwmygB8NhNtAC6b6WcARV6gKBApikaKEhJFSZmizEQJBgAEckUiEw6H/gAAAABJRU5ErkJggg==",16,16,1],"pelota":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+XAAAAH0lEQVR42mO4Z2PznxLMQLEBXz79/08JptyA0TD4DwArXY5QxGHL9AAAAABJRU5ErkJggg==",16,8,1]};

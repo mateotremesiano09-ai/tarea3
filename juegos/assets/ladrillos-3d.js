@@ -1,0 +1,2 @@
+// generado por tools/arte.js desde arte/ladrillos-3d.js — no editar a mano
+(window.ARTE = window.ARTE || {})['ladrillos-3d'] = {"ladrillo":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+XAAAAIklEQVR42mP48un/f0owA4hYsewYWTg7Y8KoAVQxAERQggHE4IxQ/QgV8AAAAABJRU5ErkJggg==",16,8,1],"cancha":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAIUlEQVR42mNQU3D4TwlmABF2VnFk4VEDRg0YNYDaBlCCAZAXwlCRAvDKAAAAAElFTkSuQmCC",16,16,1]};

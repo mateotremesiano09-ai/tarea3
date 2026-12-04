@@ -186,7 +186,7 @@ const Kit = (() => {
       add(n = 1) { this.score = this._score + n; },
       hud(txt) { extraEl.textContent = txt || ''; },
       sfx(name, arg) { SFX[name] && SFX[name](arg); },
-      tone,
+      tone, noise,
       down(...k) { return k.some(x => this.keys.has(x)); },
       hit(...k) { return k.some(x => this.pressed.has(x)); },
       over(msg) { end(msg, false); },
